@@ -92,13 +92,15 @@ Entities / models should:
 
 ---
 
-## 4. Redis usage
+## 4. Redis usage, workers, and reliability
 
 Redis is used for:
 
 - Caching (e.g., frequently read data, computed views).
 - Rate limiting (e.g., per-user or per-API key).
-- Coordination for background jobs (e.g., enqueuing scheduled posts).
+- **First-class worker reliability**:
+  - Coordination for background jobs (e.g., enqueuing scheduled posts).
+  - Tracking job state for recovery and retries.
 
 Guidelines:
 
@@ -108,9 +110,11 @@ Guidelines:
   - Key naming conventions (prefixes by domain/module).
   - Default TTLs for cached data.
   - Serialization format (JSON with versioning if necessary).
-- For rate limiting and locks:
-  - Use atomic operations or Lua scripts where necessary.
-  - Ensure idempotency for scheduled jobs.
+- Workers and jobs:
+  - Treat worker reliability as a **first-class concern**:
+    - Jobs must be idempotent.
+    - Use robust retry policies with backoff.
+    - Implement a recovery scanner to detect and handle stuck or failed jobs.
 
 Avoid:
 
