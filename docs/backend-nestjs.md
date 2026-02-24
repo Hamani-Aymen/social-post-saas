@@ -4,9 +4,9 @@ This document defines how the NestJS backend should be structured and how to wor
 
 ---
 
-## 1. Project structure
+## 1. Project structure and layers
 
-Expected backend layout:
+Expected backend layout (aligned with DDD + hexagonal principles):
 
 - `backend/src/main.ts`
   - Bootstraps the NestJS application.
@@ -19,19 +19,19 @@ Expected backend layout:
     - Domain modules under `src/modules/`.
     - Infrastructure modules for config, database, and cache.
 - `backend/src/modules/`
-  - Domain modules such as:
+  - Feature/domain-focused modules such as:
     - `auth/`
     - `users/`
     - `posts/`
     - `scheduling/`
     - `integrations/`
     - `billing/`
-  - Each module should follow a consistent pattern:
-    - `*.controller.ts` – HTTP or message endpoints.
-    - `*.service.ts` – business logic.
-    - `dto/` – DTOs for inputs/outputs.
-    - `entities/` or `models/` – persistence models if colocated.
-    - Additional providers (e.g., platform-specific services).
+  - Each module should follow a consistent internal layout inspired by Clean/Hexagonal Architecture:
+    - `domain/` – entities, value objects, domain services, repository **interfaces**.
+    - `application/` – use cases, application services, orchestration logic, using the Result pattern.
+    - `infrastructure/` – repository implementations, external clients, BullMQ job definitions.
+    - `presentation/` – controllers, DTOs, listeners, HTTP and job entrypoints.
+    - `[module].module.ts` – NestJS wiring for this bounded context.
 - `backend/src/common/`
   - `dto/` – shared DTOs.
   - `guards/` – authentication/authorization guards.
