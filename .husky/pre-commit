@@ -1,7 +1,8 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-# Run ESLint autofix and Prettier on staged files as a fallback when lint-staged fails
-npx --no-install eslint "src/**/*.{ts,tsx}" --fix || true
-npx --no-install prettier --write "src/**/*.{ts,tsx}" || true
+# Run ESLint autofix and Prettier on backend TypeScript files as a fallback when lint-staged fails.
+# NOTE: Backend code is expected under backend/src/. Frontend (Flutter) has its own tooling.
+npx --no-install eslint "backend/src/**/*.ts" --fix || true
+npx --no-install prettier --write "backend/src/**/*.ts" || true
 
