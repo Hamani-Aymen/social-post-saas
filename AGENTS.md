@@ -36,6 +36,10 @@ If you cannot complete this checklist or the docs do not cover your change, **up
 
 When working on this repo, you MUST:
 
+- **Scope your work (backend vs frontend)**
+  - If the task is **backend-only**, focus on `backend/` and backend docs; do not refactor or touch Flutter code unless the user explicitly asks for a cross-cutting change.
+  - If the task is **frontend-only**, focus on `frontend/` and frontend docs; do not change backend code unless required by the task (e.g., adding a matching API).
+  - For cross-cutting tasks, clearly separate backend and frontend changes in your plan and explanation.
 - **Respect architecture boundaries**
   - Do not bypass existing modules or shared layers without a documented reason.
   - Keep NestJS modules cohesive and avoid circular dependencies.
