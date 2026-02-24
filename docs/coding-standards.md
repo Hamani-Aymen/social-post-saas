@@ -102,11 +102,11 @@ Any new dependency must be:
   - Dart analyzer (`flutter analyze`).
   - Built-in formatter (`dart format` / `flutter format`).
 
-### 4.2 Husky & lint-staged (TypeScript)
+### 4.2 Husky & lint-staged (TypeScript – backend)
 
-For the Node/TypeScript part of the project, we follow a Husky + lint-staged workflow:
+For the **backend** (NestJS/TypeScript), we follow a Husky + lint-staged workflow. Backend code is expected under `backend/src/`.
 
-Example setup (to be applied once `package.json` exists):
+Example setup (to be applied once `backend/package.json` exists, or at the root if you keep a single workspace):
 
 ```bash
 npm install --save-dev husky lint-staged prettier eslint
@@ -118,12 +118,12 @@ npx husky add .husky/pre-commit "npx lint-staged"
 `package.json` should include:
 
 ```json
-"lint-staged": {
-  "src/**/*.ts": [
-    "eslint --fix",
-    "prettier --write"
-  ]
-}
+  "lint-staged": {
+    "backend/src/**/*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ]
+  }
 ```
 
 This ensures all staged TypeScript files are linted and formatted before commit and helps prevent messy commits.
