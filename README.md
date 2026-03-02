@@ -97,6 +97,7 @@ Planned structure (will evolve as the product grows):
 - `backend/` – NestJS application, database migrations, backend tests
 - `frontend/` – Flutter application, UI, domain logic, frontend tests
 - `docs/` – Architecture, coding standards, testing, security, performance
+  - `docs/learning-roadmap.md` – **8-week phased learning plan and phase gates** (mandatory read)
 - `README.md` – You are here
 - `CONTRIBUTING.md` – How to work on this project
 - `AGENTS.md` – **Mandatory guide for AI assistants and automation**
@@ -108,10 +109,11 @@ Planned structure (will evolve as the product grows):
 **Any human contributor _or_ automated agent MUST read the following _before_ planning or editing anything in this repository:**
 
 1. `AGENTS.md`
-2. `docs/architecture.md`
-3. `docs/coding-standards.md`
-4. `docs/backend-nestjs.md` and/or `docs/frontend-flutter.md` (depending on what you touch)
-5. `docs/testing.md`
+2. `docs/learning-roadmap.md` ← **read this second** — defines the active phase and what is in/out of scope
+3. `docs/architecture.md`
+4. `docs/coding-standards.md`
+5. `docs/backend-nestjs.md` and/or `docs/frontend-flutter.md` (depending on what you touch)
+6. `docs/testing.md`
 
 If you cannot follow these documents, **do not make changes**.
 
