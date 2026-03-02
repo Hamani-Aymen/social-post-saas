@@ -2,7 +2,70 @@
 
 NestJS + Flutter SaaS for composing, scheduling, and publishing social media posts, backed by PostgreSQL and Redis.
 
-This repository is intentionally designed to follow **high-end engineering practices** for architecture, testing, security, and performance.
+This repository is intentionally designed to follow **high-end engineering practices** for architecture, testing, security, performance, and worker reliability.
+
+---
+
+## Key features (target architecture)
+
+### Architecture & design
+
+- **Domain-Driven Design (DDD)** with clear boundaries between:
+  - Domain (entities, value objects, domain services)
+  - Application (use cases, orchestrating domain logic)
+  - Infrastructure (PostgreSQL, Redis, external APIs, workers)
+  - Presentation (NestJS controllers, background job handlers)
+- **Hexagonal / Ports & Adapters**:
+  - Domain and application code depend on abstractions, not concrete tools.
+  - Infrastructure (e.g., Postgres repositories, Redis caches, BullMQ workers) plug in via adapters.
+- **Clean Architecture principles**:
+  - Core business logic independent from frameworks.
+  - Frameworks (NestJS, BullMQ, TypeORM/ORM, Redis client) are delivery details.
+- **Result pattern** (planned):
+  - Type-safe success/error handling across the application layer.
+  - Consistent error mapping at the HTTP boundary.
+
+### Technology stack
+
+- **Backend**: NestJS (TypeScript) with modular, DDD-friendly structure.
+- **Database**: PostgreSQL as the system of record, with migrations.
+- **Cache / workers**: Redis + BullMQ for:
+  - Background jobs (e.g., publishing, recovery scans).
+  - Idempotency and distributed locking for critical flows.
+- **Frontend**: Flutter app (mobile-first, web-capable).
+- **Tooling**:
+  - ESLint + Prettier, Husky pre-commit hooks for backend.
+  - Dart analyzer and formatter for frontend.
+  - Jest for backend tests, Flutter test suite for frontend.
+
+### Quality assurance
+
+- Jest-based unit, integration, and E2E tests for backend.
+- Flutter unit, widget, and integration tests for key user flows.
+- Documentation-driven development:
+  - Architecture, coding standards, testing, and security captured in `docs/`.
+  - Agents and contributors must align changes with documentation.
+
+### Advanced engineering focus
+
+- **Strict idempotency** for worker flows (e.g., scheduled publishing) using Redis and job metadata.
+- Background **recovery scanners** to detect and compensate failed or stuck jobs.
+- Clear separation between:
+  - Commands (state-changing operations, often via jobs).
+  - Queries (fast, read-optimized access, potentially using caching).
+
+### Security & best practices
+
+- JWT-based or equivalent authentication (documented in `docs/security.md`).
+- Input validation via DTOs and Nest validation pipes.
+- Strong environment configuration and secret handling.
+- Rate limiting and safe defaults for HTTP security headers.
+
+### Engineering & DevOps (direction)
+
+- GitHub Issues + Projects + Labels as lightweight project management.
+- Husky + lint-staged (documented in `docs/coding-standards.md`) to keep backend commits clean.
+- CI-ready structure (tests, linting, and coverage scripts are defined for backend once dependencies are installed).
 
 ---
 
