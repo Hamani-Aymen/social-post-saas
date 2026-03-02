@@ -32,6 +32,8 @@ If you cannot follow or reconcile your proposal with these documents, **do not p
 - **Default branch**: `main` (or as configured in the repo).
 - **Feature branches**:
   - Use descriptive names, e.g. `feature/post-scheduling`, `fix/auth-refresh-tokens`.
+- **Branch cleanup**:
+  - Always delete old or unused branches both locally (`git branch -D <branch>`) and remotely (`git push origin --delete <branch>`) when they are no longer needed (e.g., after renaming a branch or merging a PR).
 - **Pull requests**:
   - Keep them **small and focused**.
   - Include a clear description, checklist results, and links to relevant docs.
