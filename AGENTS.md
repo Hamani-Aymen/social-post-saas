@@ -42,6 +42,10 @@ If you cannot complete this checklist or the docs do not cover your change, **up
 
 When working on this repo, you MUST:
 
+- **Provide reasoning, alternatives, and learning sources**
+  - Whenever you suggest code, design patterns, or architectural changes, you MUST explain **why** you chose that route.
+  - You MUST outline alternative approaches or paths that were considered and why they were rejected (e.g., trade-offs in performance, complexity, or alignment with the learning phase).
+  - You MUST provide the best available learning sources (documentation links, articles, or books) so the user can read and verify the concepts themselves. This is a learning-first repository.
 - **Never auto-commit unless explicitly asked**
   - Do NOT run `git commit` or `git push` unless the user explicitly tells you to do so.
   - Leave changes uncommitted (or staged) so the user can review them first.
