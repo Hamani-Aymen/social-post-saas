@@ -98,6 +98,17 @@ Any new dependency must be:
 - Backend:
   - **ESLint** for linting TypeScript.
   - **Prettier** for formatting.
+
+### 4.2 Line Endings
+
+To avoid "Delete `␍`" errors (CRLF vs LF issues) across different operating systems:
+
+- **Enforced LF**: All text files in this repository must use **LF** line endings.
+- **Git Config**: A [.gitattributes](file:///.gitattributes) file is provided in the root to ensure Git handles this automatically.
+- **Prettier Config**: The [backend/.prettierrc](file:///backend/.prettierrc) is configured with `"endOfLine": "lf"` to enforce this during formatting.
+- **Local Setup**:
+  - Windows users should set their editor to use `LF` by default.
+  - Run `git config --global core.autocrlf input` to prevent Git from converting LF to CRLF locally.
 - Frontend:
   - Dart analyzer (`flutter analyze`).
   - Built-in formatter (`dart format` / `flutter format`).
@@ -148,15 +159,15 @@ For a solo or small team inside GitHub, the workflow is:
 
 Example **Week 1** tasks:
 
-| Task                          | Type | Notes                                  |
-|-------------------------------|------|----------------------------------------|
-| Create Week1 architecture docs| Docs | Markdown + placeholders for diagrams   |
-| Draw Post/PostTarget ERD      | Docs | Use draw.io                            |
-| Draw PostTarget state machine | Docs | Use draw.io                            |
-| Setup GitHub repository       | Dev  | Initialize local + remote              |
-| Configure develop & feature branches | Dev | Branch strategy                  |
-| Setup pre-commit hooks        | Dev  | Linting + formatting                   |
-| Scaffold NestJS project       | Dev  | Basic `src/api` + `src/worker`         |
+| Task                                 | Type | Notes                                |
+| ------------------------------------ | ---- | ------------------------------------ |
+| Create Week1 architecture docs       | Docs | Markdown + placeholders for diagrams |
+| Draw Post/PostTarget ERD             | Docs | Use draw.io                          |
+| Draw PostTarget state machine        | Docs | Use draw.io                          |
+| Setup GitHub repository              | Dev  | Initialize local + remote            |
+| Configure develop & feature branches | Dev  | Branch strategy                      |
+| Setup pre-commit hooks               | Dev  | Linting + formatting                 |
+| Scaffold NestJS project              | Dev  | Basic `src/api` + `src/worker`       |
 
 Contributors (humans and agents) should:
 
@@ -180,4 +191,3 @@ When making changes:
 - Keep Issues/Projects updated if using GitHub for planning.
 
 Any time you introduce a new pattern or dev-tooling convention, update this document (or the relevant doc) so that future work remains consistent.
-
