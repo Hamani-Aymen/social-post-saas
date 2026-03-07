@@ -139,6 +139,7 @@ Most engineers (and agents) skip the last 40%. Don't.
 - `RedisModule` + `RedisService` (wrapped, not scattered)
 - Caching for frequently-read endpoints
 - Job queue for scheduled posts (enqueue, process, retry)
+- Add PostTarget CRUD + workers (publishing coordination)
 - Make the app stateless (no in-process state)
 
 **Learning materials for this phase:**

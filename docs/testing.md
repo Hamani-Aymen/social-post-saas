@@ -44,6 +44,17 @@ Test types:
    - Examples:
      - Register → login → create post → schedule → verify status.
 
+⚠️ **Important Troubleshooting Note**:
+Before running Integration or E2E tests locally, **you MUST ensure the Docker containers are running**.
+If the database isn't running, Prisma connection will fail with `P1001` or similar errors.
+- Start the DB: `npm run db:up` (or `docker compose up -d`)
+- Stop the DB: `npm run db:down`
+
+If you encounter `Cannot read properties of undefined (reading 'user')` (or similar Prisma entity undefined errors) during E2E tests:
+- This is often caused by `PrismaService` failing to initialize or complete Dependency Injection.
+- Ensure all NestJS decorators (e.g., `@Injectable()`, `@Inject()`) are properly imported from `@nestjs/common`. Missing imports will cause silent DI failures or TS compiler errors.
+- Always run `npm run build` or `npm run test` after structural changes to catch missing imports early.
+
 Structure:
 
 - Either:

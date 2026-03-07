@@ -32,7 +32,7 @@ Expected backend layout (aligned with DDD + hexagonal principles):
     - `infrastructure/` – repository implementations, external clients, BullMQ job definitions.
     - `presentation/` – controllers, DTOs, listeners, HTTP and job entrypoints.
     - `[module].module.ts` – NestJS wiring for this bounded context.
-- `backend/src/common/`
+- `backend/src/common/` (Migrated from `core/` to align with NestJS conventions)
   - `dto/` – shared DTOs.
   - `guards/` – authentication/authorization guards.
   - `interceptors/` – logging, transformation, timeout, etc.
@@ -110,6 +110,11 @@ Too low level for this phase. Raw SQL is faster to execute but removes the type-
 - Avoid:
   - Using `PrismaClient` directly in controllers or use-cases.
   - Scattering `prisma.user.findMany(...)` calls across the codebase.
+- **Troubleshooting Prisma 7 & Type Errors**:
+  - Prisma 7 requires driver adapters (e.g., `@prisma/adapter-pg` + `pg`) to configure the database connection rather than the old `datasources.db.url` approach.
+  - If you see a TypeScript error like `Object literal may only specify known properties, and 'datasources' does not exist in type 'Subset<PrismaClientOptions, PrismaClientOptions>'`, it typically means:
+    1. You need to run `npx prisma generate` so Prisma can generate the client options types correctly.
+    2. You need to use the `adapter` property in `PrismaClient` constructor instead.
 
 Entities / models should:
 
@@ -213,6 +218,15 @@ See `docs/testing.md` for details. At a high level:
 
 Conventions:
 
-- Test files should mirror the source structure (e.g., `src/modules/posts/posts.service.spec.ts` or `test/unit/posts/posts.service.spec.ts`).
-- Critical paths (auth, posting, scheduling, billing) should have end-to-end coverage.
+---
+
+## 9. Performance & Security Trade-offs (Phase 1)
+
+- **Performance**:
+  - No caching (Redis) is used in Phase 1 to keep the architecture simple and focus on core CRUD.
+  - No database indexing optimization yet (Phase 2).
+- **Security**:
+  - Access tokens only; no refresh tokens yet (Phase 2).
+  - Basic JWT secret fallback for development (production requires environment variables).
+  - Synchronous password hashing with bcrypt (salt rounds = 10).
 
