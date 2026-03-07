@@ -9,5 +9,16 @@ export class InMemoryPostRepository implements PostRepository {
   async save(post: Post): Promise<void> {
     this.items.set(post.id, post);
   }
-}
 
+  async findById(id: string): Promise<Post | null> {
+    return this.items.get(id) ?? null;
+  }
+
+  async findByUserId(userId: string): Promise<Post[]> {
+    return Array.from(this.items.values()).filter((post) => post.userId === userId);
+  }
+
+  async delete(id: string): Promise<void> {
+    this.items.delete(id);
+  }
+}
