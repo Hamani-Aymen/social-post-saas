@@ -6,7 +6,6 @@ export class PostTarget {
     public readonly postId: string,
     public readonly platform: string,
     public readonly userId: string,
-    public readonly status: PostTargetStatus
+    public readonly status: PostTargetStatus,
   ) {}
 }
-
