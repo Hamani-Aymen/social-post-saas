@@ -98,6 +98,9 @@ Planned structure (will evolve as the product grows):
 - `frontend/` – Flutter application, UI, domain logic, frontend tests
 - `docs/` – Architecture, coding standards, testing, security, performance
   - `docs/learning-roadmap.md` – **8-week phased learning plan and phase gates** (mandatory read)
+- `CHANGELOG.md` – Tracks project versioning and history.
+- `AGENTS_LOG.md` – Tracks AI agent interactions, decisions, and session context.
+- `AGENTS.md` – Mandatory pre-flight checklist for AI assistants and bots.
 - `README.md` – You are here
 - `CONTRIBUTING.md` – How to work on this project
 - `AGENTS.md` – **Mandatory guide for AI assistants and automation**

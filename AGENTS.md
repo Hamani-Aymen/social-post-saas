@@ -17,7 +17,10 @@ Before you propose a plan, modify files, or run write-capable tools, you MUST:
    - `docs/architecture.md`
    - `docs/coding-standards.md`
    - `docs/testing.md`
-2. **Read area-specific docs:**
+2. **Read previous agent decisions:**
+   - `AGENTS_LOG.md` ← **Check this for recent work and decisions**
+   - `CHANGELOG.md`
+3. **Read area-specific docs:**
    - Backend work → `docs/backend-nestjs.md`
    - Frontend work → `docs/frontend-flutter.md`
 3. **Respect phase gates (from `docs/learning-roadmap.md`):**
