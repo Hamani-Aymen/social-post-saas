@@ -30,37 +30,32 @@ If you cannot follow or reconcile your proposal with these documents, **do not p
 ## 2. Branching and workflow
 
 - **Default branch**: `main` (or as configured in the repo).
-- **Feature branches**:
-  - Use descriptive names, e.g. `feature/post-scheduling`, `fix/auth-refresh-tokens`.
+- **Branch naming**:
+  - All branches MUST reference a Jira issue key.
+  - **Format**: `<type>/<JIRA-KEY>-<description>`
+  - **Example**: `feature/SP-24-create-post-endpoint`, `bugfix/SP-52-fix-login`.
+- **Commit convention**:
+  - We use conventional commits prefixed with the Jira issue key.
+  - **Format**: `<JIRA-KEY> <type>(scope): <description>`
+  - **Example**: `SP-24 feat(post): add create post endpoint`.
+- **Branch cleanup**:
+  - Always delete old or unused branches both locally (`git branch -D <branch>`) and remotely (`git push origin --delete <branch>`) when they are no longer needed.
 - **Pull requests**:
   - Keep them **small and focused**.
-  - Include a clear description, checklist results, and links to relevant docs.
+  - Title must include the Jira key: `SP-24 feat(post): implement create post endpoint`.
+  - Fill out the PR template from `.github/pull_request_template.md`.
   - Mention if the change is **backend**, **frontend**, or **both**.
 
 ---
 
-## 3. Tasks and project management
+## 3. Jira and project management
 
-For a solo or small team using GitHub:
+We use **Jira** for tracking work and automating our workflow:
 
-- **GitHub Issues** act like Jira tickets.
-- **GitHub Projects** provide a Kanban board for sprints / weekly goals.
-- **Labels** mimic Jira tags, for example:
-  - `backend`, `frontend`, `docs`, `ERD`, `worker`, `todo`.
-
-Example Week 1 tasks:
-
-| Task                          | Type | Notes                                  |
-|-------------------------------|------|----------------------------------------|
-| Create Week1 architecture docs| Docs | Markdown + placeholders for diagrams   |
-| Draw Post/PostTarget ERD      | Docs | Use draw.io                            |
-| Draw PostTarget state machine | Docs | Use draw.io                            |
-| Setup GitHub repository       | Dev  | Initialize local + remote              |
-| Configure develop & feature branches | Dev | Branch strategy                  |
-| Setup pre-commit hooks        | Dev  | Linting + formatting                   |
-| Scaffold NestJS project       | Dev  | Basic `src/api` + `src/worker`         |
-
-Keep Issues and Projects in sync with the actual work being done so that planning and tracking remain accurate.
+- **Jira Issues** are the source of truth for all dev tasks.
+- **Smart Commits**: Update Jira issues directly from commit messages using `#comment`, `#time`, and `#transition`.
+- **VS Code Integration**: Use the **Atlassian for VS Code** extension to manage issues and branches directly.
+- **GitHub Integration**: Merging PRs will automatically transition Jira issues to **DONE**.
 
 ---
 

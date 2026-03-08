@@ -36,6 +36,15 @@ If you cannot complete this checklist or the docs do not cover your change, **up
 
 When working on this repo, you MUST:
 
+- **Never auto-commit unless explicitly asked**
+  - Do NOT run `git commit` or `git push` unless the user explicitly tells you to do so.
+  - Leave changes uncommitted (or staged) so the user can review them first.
+  - If a user asks you to implement a feature, do the changes locally and notify the user for review.
+- **Enforce Jira Workflow**
+  - All branches MUST reference a Jira issue key: `<type>/<JIRA-KEY>-<description>`.
+  - All commit messages MUST follow the pattern: `<JIRA-KEY> <type>(scope): <description>`.
+  - PR titles MUST include the Jira key.
+  - Use `npm run commit` for guided commits if needed.
 - **Scope your work (backend vs frontend)**
   - If the task is **backend-only**, focus on `backend/` and backend docs; do not refactor or touch Flutter code unless the user explicitly asks for a cross-cutting change.
   - If the task is **frontend-only**, focus on `frontend/` and frontend docs; do not change backend code unless required by the task (e.g., adding a matching API).
