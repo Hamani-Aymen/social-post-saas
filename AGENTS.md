@@ -23,15 +23,15 @@ Before you propose a plan, modify files, or run write-capable tools, you MUST:
 3. **Read area-specific docs:**
    - Backend work → `docs/backend-nestjs.md`
    - Frontend work → `docs/frontend-flutter.md`
-3. **Respect phase gates (from `docs/learning-roadmap.md`):**
+4. **Respect phase gates (from `docs/learning-roadmap.md`):**
    - Identify the current active phase before planning.
    - Do **not** propose or implement features belonging to a future phase, even if they seem useful (e.g., no Redis in Phase 1, no queues in Phase 2).
    - If the user explicitly asks you to cross a phase gate, call it out clearly and confirm.
-4. **Search for context:**
+5. **Search for context:**
    - Search within `docs/` and the relevant code folder (`backend/` or `frontend/`) for:
      - The feature name you are touching (e.g., `posts`, `auth`, `scheduling`).
      - The modules or services involved.
-5. **Summarize your understanding in your own words**, including:
+6. **Summarize your understanding in your own words**, including:
    - The current active phase and what is in / out of scope.
    - The relevant architectural boundaries.
    - The expected patterns (DTOs, services, modules, widgets, state management, etc.).
@@ -136,4 +136,3 @@ Your goal as an agent is not just to “make it work”, but to keep this codeba
 - Safe to change over time
 
 Following this guide strictly is part of that responsibility.
-
