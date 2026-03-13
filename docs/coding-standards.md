@@ -143,37 +143,29 @@ The existing `.husky/pre-commit` script may run additional or fallback checks (e
 
 ---
 
-## 5. Tasks, project management, and labels
+## 5. Agile Workflow & Jira Integration
 
-For a solo or small team inside GitHub, the workflow is:
+For tracking work, we use a fully integrated **Jira + GitHub** workflow. We no longer rely purely on GitHub Issues/Projects.
 
-- **GitHub Issues** – act like Jira for small teams.
-- **GitHub Projects** – Kanban board for sprints / weekly goals.
-- **Labels** – mimic Jira tags, e.g.:
-  - `backend`
-  - `frontend`
-  - `docs`
-  - `ERD`
-  - `worker`
-  - `todo`
+### 5.1 Jira Tracking & Smart Commits
+- **Jira Tasks**: All work must correspond to a Jira ticket (e.g., `SPS-12`).
+- **Commits**: Every commit message MUST include the Jira ticket number, formatted as a Conventional Commit. `commitlint` enforces this via a `.husky/commit-msg` hook.
+  - Correct: `feat(backend): [SPS-12] add pagination`
+- **Smart Commits**: Your Jira is connected to GitHub. Use Smart Commits inside your commit message to automatically update Jira:
+  - Transition issue: `fix(auth): [SPS-13] correct token error #close`
+  - Comment: `chore: [SPS-14] refactor dto #comment this was nasty`
+  - Track time: `feat: [SPS-15] build ui #time 1w 2d 4h 30m`
 
-Example **Week 1** tasks:
+### 5.2 Branching Strategy (`develop` & `main`)
+- `main` is strictly reserved for production code.
+- `develop` is the base branch for ongoing work.
+- Create feature branches originating from `develop`, formatted as `<type>/<JiraID>-<short-desc>` (e.g., `feat/SPS-12-pagination`).
+- Open a PR targeting the `develop` branch.
+- A **Husky `pre-push` hook** will block direct pushes to `main` or `develop` locally to enforce this PR workflow.
 
-| Task                                 | Type | Notes                                |
-| ------------------------------------ | ---- | ------------------------------------ |
-| Create Week1 architecture docs       | Docs | Markdown + placeholders for diagrams |
-| Draw Post/PostTarget ERD             | Docs | Use draw.io                          |
-| Draw PostTarget state machine        | Docs | Use draw.io                          |
-| Setup GitHub repository              | Dev  | Initialize local + remote            |
-| Configure develop & feature branches | Dev  | Branch strategy                      |
-| Setup pre-commit hooks               | Dev  | Linting + formatting                 |
-| Scaffold NestJS project              | Dev  | Basic `src/api` + `src/worker`       |
-
-Contributors (humans and agents) should:
-
-- Use Issues to track work items.
-- Use Projects for planning (e.g., Week 1, Week 2 boards).
-- Apply labels consistently to aid filtering and automation.
+### 5.3 Pull Requests & CI
+- Use the `.github/pull_request_template.md` to ensure all Jira links and QA checks are verified before review.
+- GitHub Actions (`.github/workflows/pr-checks.yml`) automatically lints and tests code for PRs targeting `main` and `develop`.
 
 ---
 
