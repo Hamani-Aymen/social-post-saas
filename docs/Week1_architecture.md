@@ -1,5 +1,7 @@
 ## Social Media Management SaaS — Week 1 Architecture
 
+> **Note**: Superseded by current DDD structure in `docs/architecture.md`. Use for domain model reference only.
+
 ## Purpose
 
 - SaaS to manage social media posts for medium businesses in Algeria

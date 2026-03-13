@@ -111,7 +111,7 @@ The Flutter app is organized around features with clear separation of concerns:
 
 **Key principles:**
 
-- Features own their domain logic; cross-feature dependencies go through well-defined interfaces or shared `core` abstractions.
+- Features own their domain logic; cross-feature dependencies go through well-defined interfaces or shared `common` abstractions.
 - State management is consistent across the app (e.g., Riverpod or Bloc; see `docs/frontend-flutter.md`).
 
 ---
@@ -172,4 +172,3 @@ Details and concrete recommendations are further elaborated in:
 
 - `docs/backend-nestjs.md`
 - `docs/performance-reliability.md`
-

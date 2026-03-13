@@ -9,4 +9,3 @@ export class CreatePostDto {
   @IsISO8601()
   scheduledFor?: string;
 }
-

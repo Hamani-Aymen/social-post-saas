@@ -12,11 +12,10 @@ export type Result<T, E = Error> = Success<T> | Failure<E>;
 
 export const ok = <T>(value: T): Success<T> => ({
   ok: true,
-  value
+  value,
 });
 
 export const err = <E>(error: E): Failure<E> => ({
   ok: false,
-  error
+  error,
 });
-

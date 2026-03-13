@@ -30,6 +30,7 @@ Authorization:
 - Use Nest guards and/or interceptors to enforce permissions.
 - Centralize authorization logic:
   - Avoid custom, duplicated permission checks spread across controllers.
+  - **Development vs. Production**: Any `JWT_SECRET` fallback in code (e.g., in `JwtStrategy`) is strictly a dev-only context, and you should consider using a stronger dev default. In production, tokens MUST rely on environment variables.
 - For multi-tenant or workspace scenarios:
   - Always verify that the current user is allowed to act on the workspace/resource.
 

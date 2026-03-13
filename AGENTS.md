@@ -13,17 +13,26 @@ Before you propose a plan, modify files, or run write-capable tools, you MUST:
 1. **Read these core docs end-to-end:**
    - `README.md`
    - `CONTRIBUTING.md`
+   - `docs/learning-roadmap.md` ← **read this first after README**
    - `docs/architecture.md`
    - `docs/coding-standards.md`
    - `docs/testing.md`
-2. **Read area-specific docs:**
+2. **Read previous agent decisions:**
+   - `AGENTS_LOG.md` ← **Check this for recent work and decisions**
+   - `CHANGELOG.md`
+3. **Read area-specific docs:**
    - Backend work → `docs/backend-nestjs.md`
    - Frontend work → `docs/frontend-flutter.md`
-3. **Search for context:**
+4. **Respect phase gates (from `docs/learning-roadmap.md`):**
+   - Identify the current active phase before planning.
+   - Do **not** propose or implement features belonging to a future phase, even if they seem useful (e.g., no Redis in Phase 1, no queues in Phase 2).
+   - If the user explicitly asks you to cross a phase gate, call it out clearly and confirm.
+5. **Search for context:**
    - Search within `docs/` and the relevant code folder (`backend/` or `frontend/`) for:
      - The feature name you are touching (e.g., `posts`, `auth`, `scheduling`).
      - The modules or services involved.
-4. **Summarize your understanding in your own words**, including:
+6. **Summarize your understanding in your own words**, including:
+   - The current active phase and what is in / out of scope.
    - The relevant architectural boundaries.
    - The expected patterns (DTOs, services, modules, widgets, state management, etc.).
    - The testing and security implications of your change.
@@ -36,15 +45,14 @@ If you cannot complete this checklist or the docs do not cover your change, **up
 
 When working on this repo, you MUST:
 
+- **Provide reasoning, alternatives, and learning sources**
+  - Whenever you suggest code, design patterns, or architectural changes, you MUST explain **why** you chose that route.
+  - You MUST outline alternative approaches or paths that were considered and why they were rejected (e.g., trade-offs in performance, complexity, or alignment with the learning phase).
+  - You MUST provide the best available learning sources (documentation links, articles, or books) so the user can read and verify the concepts themselves. This is a learning-first repository.
 - **Never auto-commit unless explicitly asked**
   - Do NOT run `git commit` or `git push` unless the user explicitly tells you to do so.
   - Leave changes uncommitted (or staged) so the user can review them first.
   - If a user asks you to implement a feature, do the changes locally and notify the user for review.
-- **Enforce Jira Workflow**
-  - All branches MUST reference a Jira issue key: `<type>/<JIRA-KEY>-<description>`.
-  - All commit messages MUST follow the pattern: `<JIRA-KEY> <type>(scope): <description>`.
-  - PR titles MUST include the Jira key.
-  - Use `npm run commit` for guided commits if needed.
 - **Scope your work (backend vs frontend)**
   - If the task is **backend-only**, focus on `backend/` and backend docs; do not refactor or touch Flutter code unless the user explicitly asks for a cross-cutting change.
   - If the task is **frontend-only**, focus on `frontend/` and frontend docs; do not change backend code unless required by the task (e.g., adding a matching API).
@@ -128,4 +136,3 @@ Your goal as an agent is not just to “make it work”, but to keep this codeba
 - Safe to change over time
 
 Following this guide strictly is part of that responsibility.
-

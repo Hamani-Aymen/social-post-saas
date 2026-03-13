@@ -30,16 +30,10 @@ If you cannot follow or reconcile your proposal with these documents, **do not p
 ## 2. Branching and workflow
 
 - **Default branch**: `main` (or as configured in the repo).
-- **Branch naming**:
-  - All branches MUST reference a Jira issue key.
-  - **Format**: `<type>/<JIRA-KEY>-<description>`
-  - **Example**: `feature/SP-24-create-post-endpoint`, `bugfix/SP-52-fix-login`.
-- **Commit convention**:
-  - We use conventional commits prefixed with the Jira issue key.
-  - **Format**: `<JIRA-KEY> <type>(scope): <description>`
-  - **Example**: `SP-24 feat(post): add create post endpoint`.
+- **Feature branches**:
+  - Use descriptive names, e.g. `feature/post-scheduling`, `fix/auth-refresh-tokens`.
 - **Branch cleanup**:
-  - Always delete old or unused branches both locally (`git branch -D <branch>`) and remotely (`git push origin --delete <branch>`) when they are no longer needed.
+  - Always delete old or unused branches both locally (`git branch -D <branch>`) and remotely (`git push origin --delete <branch>`) when they are no longer needed (e.g., after renaming a branch or merging a PR).
 - **Pull requests**:
   - Keep them **small and focused**.
   - Title must include the Jira key: `SP-24 feat(post): implement create post endpoint`.
@@ -135,4 +129,3 @@ In PR descriptions and comments:
 - Be explicit about risks, performance implications, and security considerations.
 
 This project aims to be **predictable, well-documented, and safe to change**. Aligning contributions with these goals is as important as the code itself.
-

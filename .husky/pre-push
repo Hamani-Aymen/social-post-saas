@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Get current branch
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "develop" ]; then
+  echo "==========================================================="
+  echo "❌ ERROR: Direct push to '$BRANCH' is not allowed."
+  echo "==========================================================="
+  echo "👉 Protect your base branches locally!"
+  echo "👉 Please create a feature branch, commit your work,"
+  echo "👉 and open a Pull Request targeting 'develop'."
+  echo "==========================================================="
+  exit 1
+fi

@@ -32,7 +32,7 @@ Expected backend layout (aligned with DDD + hexagonal principles):
     - `infrastructure/` – repository implementations, external clients, BullMQ job definitions.
     - `presentation/` – controllers, DTOs, listeners, HTTP and job entrypoints.
     - `[module].module.ts` – NestJS wiring for this bounded context.
-- `backend/src/common/`
+- `backend/src/common/` (Migrated from `core/` to align with NestJS conventions)
   - `dto/` – shared DTOs.
   - `guards/` – authentication/authorization guards.
   - `interceptors/` – logging, transformation, timeout, etc.
@@ -72,18 +72,49 @@ Access configuration in modules via:
 
 ## 3. PostgreSQL data access
 
-Choose a primary data access strategy (e.g., TypeORM or Prisma) and keep it consistent.
+### ORM Decision: Prisma
 
-**Guidelines (tool-agnostic):**
+**Chosen tool**: [Prisma](https://www.prisma.io/)
 
-- Use migrations as the authoritative source of schema changes.
-- Keep domain logic out of entities/models; domain rules live in services or domain-specific classes.
+**Why Prisma?**
+
+| Criterion | Prisma | TypeORM |
+|-----------|--------|---------|
+| Type safety | ✅ Fully generated client — no `any`, no surprises | ⚠️ Decorators-based, still has gaps |
+| Schema definition | ✅ Single `schema.prisma` file — readable by anyone | ❌ Scattered across entity classes |
+| Migrations | ✅ `prisma migrate dev` — auto-generates SQL, easy to review | ⚠️ More manual, error-prone at scale |
+| Learning curve | ✅ Gentler — schema → client is very direct | ❌ More concepts upfront (decorators, `getRepository`, etc.) |
+| Ecosystem | ✅ Growing fast, excellent docs | ✅ Mature, more NestJS examples |
+
+**Why not TypeORM?**  
+TypeORM is perfectly valid and has first-class NestJS support. It was not chosen here because the decorator-heavy approach adds cognitive overhead when you are learning Clean Architecture at the same time (the entity class blends DB concerns with domain concerns). Prisma keeps them cleanly separated.
+
+**Why not raw SQL (e.g., `pg` driver + queries)?**  
+Too low level for this phase. Raw SQL is faster to execute but removes the type-safety layer. It belongs to Phase 3+ when you're intentionally optimizing bottlenecks.
+
+**Sources to read and understand this decision:**
+- [Prisma vs TypeORM – official comparison](https://www.prisma.io/docs/orm/more/comparisons/prisma-and-typeorm)
+- [Prisma quickstart guide](https://www.prisma.io/docs/getting-started/quickstart-prismaPostgres)
+- [NestJS official Prisma recipe](https://docs.nestjs.com/recipes/prisma)
+- ByteByteGo: [SQL vs NoSQL](https://www.youtube.com/watch?v=_Ss42Vb1SU4) — understand *why* PostgreSQL here
+
+---
+
+**Guidelines (Prisma-specific):**
+
+- Use `prisma migrate dev` (never edit migration files manually unless you really know why).
+- Keep domain logic out of Prisma models — a Prisma model is a DB record, not a domain entity. Map it to a domain class in your repository implementation.
 - Prefer repository or data-access classes that:
-  - Encapsulate queries.
-  - Expose methods that map to domain concepts, not raw SQL.
+  - Encapsulate Prisma queries.
+  - Expose methods that map to domain concepts, not raw Prisma calls.
 - Avoid:
-  - Scattering raw SQL across the codebase.
-  - Direct ORM client usage in controllers.
+  - Using `PrismaClient` directly in controllers or use-cases.
+  - Scattering `prisma.user.findMany(...)` calls across the codebase.
+- **Troubleshooting Prisma 7 & Type Errors**:
+  - Prisma 7 requires driver adapters (e.g., `@prisma/adapter-pg` + `pg`) to configure the database connection rather than the old `datasources.db.url` approach.
+  - If you see a TypeScript error like `Object literal may only specify known properties, and 'datasources' does not exist in type 'Subset<PrismaClientOptions, PrismaClientOptions>'`, it typically means:
+    1. You need to run `npx prisma generate` so Prisma can generate the client options types correctly.
+    2. You need to use the `adapter` property in `PrismaClient` constructor instead.
 
 Entities / models should:
 
@@ -187,6 +218,15 @@ See `docs/testing.md` for details. At a high level:
 
 Conventions:
 
-- Test files should mirror the source structure (e.g., `src/modules/posts/posts.service.spec.ts` or `test/unit/posts/posts.service.spec.ts`).
-- Critical paths (auth, posting, scheduling, billing) should have end-to-end coverage.
+---
+
+## 9. Performance & Security Trade-offs (Phase 1)
+
+- **Performance**:
+  - No caching (Redis) is used in Phase 1 to keep the architecture simple and focus on core CRUD.
+  - No database indexing optimization yet (Phase 2).
+- **Security**:
+  - Access tokens only; no refresh tokens yet (Phase 2).
+  - Basic JWT secret fallback for development (production requires environment variables).
+  - Synchronous password hashing with bcrypt (salt rounds = 10).
 

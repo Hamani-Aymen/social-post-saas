@@ -1,45 +1,20 @@
 module.exports = {
+  plugins: ["commitlint-plugin-jira-rules"],
   extends: ["@commitlint/config-conventional"],
+  rules: {
+    "jira-task-id-max-length": [0],
+    "jira-task-id-min-length": [0],
+    "jira-task-id-project-key": [2, "always", "SPS"],
+    "jira-task-id-empty-object": [0],
+    "jira-commit-message-pattern": [0],
+    // Ensure the commit subject includes the ticket
+    "subject-case": [0],
+    "header-max-length": [2, "always", 100],
+    "references-empty": [2, "never"],
+  },
   parserPreset: {
     parserOpts: {
-      headerPattern: /^[A-Z]+-\d+ (\w+)(?:\((.*)\))?!?: (.*)$/,
-      headerCorrespondence: ["type", "scope", "subject"],
+      issuePrefixes: ["SPS-"],
     },
-  },
-  plugins: [
-    {
-      rules: {
-        "jira-key-present": ({ header }) => {
-          const jiraKeyRegex = /^[A-Z]+-\d+ /;
-          return [
-            jiraKeyRegex.test(header),
-            "Commit message must start with a Jira issue key (e.g., SP-24 )",
-          ];
-        },
-      },
-    },
-  ],
-  rules: {
-    "jira-key-present": [2, "always"],
-    "type-empty": [2, "never"],
-    "subject-empty": [2, "never"],
-    "type-case": [2, "always", "lower-case"],
-    "type-enum": [
-      2,
-      "always",
-      [
-        "feat",
-        "fix",
-        "docs",
-        "style",
-        "refactor",
-        "perf",
-        "test",
-        "build",
-        "ci",
-        "chore",
-        "revert",
-      ],
-    ],
   },
 };
