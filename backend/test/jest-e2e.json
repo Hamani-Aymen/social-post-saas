@@ -7,5 +7,5 @@
     "^.+\\.(t|j)s$": "ts-jest"
   },
   "moduleDirectories": ["node_modules", "<rootDir>/../src"],
-  "setupFiles": ["dotenv/config"]
+  "setupFiles": ["<rootDir>/setup-e2e.ts"]
 }
