@@ -4,6 +4,30 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-03-13 / 2026-03-14 (Phase 2 Pagination Implementation)
+
+### Summary
+
+The agent successfully implemented offset-based pagination (`page` and `limit`) for the `GET /api/v1/posts` endpoint as part of **Phase 2**.
+
+### Major Interactions & Decisions
+
+- **Security Hardening**:
+  - Removed **ALL** environment variable fallbacks across the backend (`main.ts`, `AuthModule`, `JwtStrategy`, `PrismaService`).
+  - Switched to `config.getOrThrow<T>()` to ensure the application fails immediately if critical configuration is missing.
+  - Implemented a negative verification protocol: verified that unsetting `JWT_SECRET` or `DATABASE_URL` causes E2E tests to fail as expected.
+- **Test Environment**:
+  - Created `.env.test` for E2E tests.
+  - Implemented `test/setup-e2e.ts` to load the test environment before the NestJS application bootstraps, ensuring zero reliance on production or dev fallbacks during testing.
+
+### Key Context for Future Agents
+
+- **Pagination Standard**: All future paginated endpoints should use `GetPostsQueryDto`'s pattern and return the `PaginationMeta` shape attached to the response payload.
+- **E2E Tests**: Remember that `enableVersioning` must be called on the test NestApplication explicitly, because the test suite does not use `main.ts` for setup.
+- **Local Dev Secret Match**: Keep JWT fallback secrets synchronized across the codebase to avoid silent 401 test issues.
+
+---
+
 ## Session: 2026-03-07 (Phase 1 Completion & Fixes)
 
 ### Summary

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Offset-based pagination (`page` and `limit`) for `GET /api/v1/posts` endpoint (Phase 2).
+- `PaginationParams` and `PaginationMeta` common types.
+- `GetPostsQueryDto` for strict pagination query validation.
+- Composite B-tree index on `Post(userId, createdAt DESC)` to optimize paginated queries.
 - `PostTarget` model to Prisma schema for multi-platform publishing support.
 - `PostTargetRepository` and `PrismaPostTargetRepository` implementation.
 - `AGENTS_LOG.md` to track AI assistant interactions and decisions.
@@ -18,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Removed all environment variable fallbacks in `main.ts`, `AuthModule`, `JwtStrategy`, and `PrismaService` (switched to `getOrThrow`).
+- Configured E2E tests to use a dedicated `.env.test` file via `test/setup-e2e.ts`.
+- Updated `JwtStrategy` to strictly require `JWT_SECRET` without fallback.
 - Migrated `src/core` to `src/common` to align with NestJS conventions.
 - Updated `PrismaService` to use Prisma 7 driver adapters and `ConfigService`.
 - Configured global prefix `api` and URI versioning `v1` in `main.ts`.
