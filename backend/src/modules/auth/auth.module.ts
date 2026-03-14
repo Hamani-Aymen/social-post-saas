@@ -27,9 +27,9 @@ import { JwtStrategy } from './infrastructure/jwt.strategy';
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('JWT_SECRET', 'super-secret-dev-key'),
+        secret: config.getOrThrow<string>('JWT_SECRET'),
         // Phase 1 limits: 60 minutes.
-        signOptions: { expiresIn: config.get<string>('JWT_ACCESS_EXPIRATION', '60m') as any },
+        signOptions: { expiresIn: config.getOrThrow<string>('JWT_ACCESS_EXPIRATION') as any },
       }),
     }),
   ],
