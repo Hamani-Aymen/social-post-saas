@@ -7,6 +7,7 @@ import {
   NotFoundException,
   Param,
   Post as HttpPost,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -16,7 +17,22 @@ import { FindPostsByUserUseCase } from '../application/use-cases/find-posts-by-u
 import { FindPostByIdUseCase } from '../application/use-cases/find-post-by-id.use-case';
 import { DeletePostUseCase } from '../application/use-cases/delete-post.use-case';
 import { CreatePostDto } from './dto/create-post.dto';
+import { GetPostsQueryDto } from './dto/get-posts-query.dto';
 
+/**
+ * PostsController — presentation layer for the posts bounded context.
+ *
+ * RESPONSIBILITIES (thin controller rule):
+ *   - Parse and validate HTTP inputs (via NestJS pipes and DTOs).
+ *   - Delegate all business logic to use cases.
+ *   - Translate use-case Results into HTTP responses or exceptions.
+ *
+ * The controller must NOT contain business rules.
+ *
+ * SOURCES:
+ *   - NestJS Controllers: https://docs.nestjs.com/controllers
+ *   - NestJS Guards:      https://docs.nestjs.com/guards
+ */
 @UseGuards(JwtAuthGuard)
 @Controller({ path: 'posts', version: '1' })
 export class PostsController {
@@ -41,9 +57,28 @@ export class PostsController {
     return result.value;
   }
 
+  /**
+   * Returns a paginated list of the current user's posts.
+   *
+   * Query parameters (all optional, validated by GetPostsQueryDto):
+   *   ?page=1    – 1-indexed page number (default: 1, min: 1)
+   *   ?limit=20  – items per page       (default: 20, min: 1, max: 100)
+   *
+   * Response shape:
+   *   { posts: PostResponse[], meta: PaginationMeta }
+   *
+   * HTTP 200 is returned even when `page` exceeds available data — the posts
+   * array will simply be empty. This is intentional: "no results on this page"
+   * is not an error, it is a valid empty page.
+   */
   @Get()
-  async findAll(@CurrentUser() user: any) {
-    const result = await this.findPostsUseCase.execute({ userId: user.id });
+  async findAll(@CurrentUser() user: any, @Query() query: GetPostsQueryDto) {
+    const result = await this.findPostsUseCase.execute({
+      userId: user.id,
+      page: query.page,
+      limit: query.limit,
+    });
+
     if (!result.ok) throw new BadRequestException(result.error.message);
     return result.value;
   }
