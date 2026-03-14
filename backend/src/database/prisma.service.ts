@@ -22,7 +22,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit {
   constructor(@Inject(ConfigService) config: ConfigService) {
-    const connectionString = config.get<string>('DATABASE_URL');
+    const connectionString = config.getOrThrow<string>('DATABASE_URL');
     const pool = new Pool({ connectionString });
     const adapter = new PrismaPg(pool);
     super({ adapter });
