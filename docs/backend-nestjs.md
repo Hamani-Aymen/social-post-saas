@@ -166,7 +166,16 @@ Avoid:
   - Use a standard error format (e.g., `{ statusCode, error, message, details? }`).
   - Centralize error translation in filters or interceptors.
 - Pagination:
-  - Use consistent conventions (page/limit or cursor-based) documented here and used across endpoints.
+  - **Phase 2 Standard**: Offset-based pagination via query params (`page` and `limit`).
+  - DTOs should define strict defaults (e.g., `page=1, limit=20`) using `@IsOptional()`, `@Type(() => Number)`, and `@Min()`.
+  - Response shape must always include a `meta` property conforming to the `PaginationMeta` interface in `common/types/pagination.types.ts`:
+    ```json
+    {
+      "posts": [...],
+      "meta": { "total": 100, "page": 1, "limit": 20, "totalPages": 5 }
+    }
+    ```
+  - Cursor-based pagination is deferred to Phase 3 for specific high-volume feeds.
 
 ---
 
