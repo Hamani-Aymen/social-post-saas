@@ -42,6 +42,15 @@ model Post {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   targets PostTarget[] // one post -> many platform targets
+
+  // Composite index for the paginated list query:
+  //   WHERE userId = ? ORDER BY createdAt DESC LIMIT n OFFSET k
+  // Without this, Postgres would do a full sequential scan + sort.
+  // With it, the planner uses a single B-tree index scan for both
+  // the filter and the ordering — significantly faster at scale.
+  // Phase 2 learning goal: understand *why* indexes exist before adding them.
+  // Source: https://www.postgresql.org/docs/current/indexes-multicolumn.html
+  @@index([userId, createdAt(sort: Desc)])
 }
 
 model PostTarget {

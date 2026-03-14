@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'database/prisma.service';
 import { Post, PostStatus } from '../domain/entities/post.entity';
 import { PostRepository } from '../domain/repositories/post.repository';
+import { PaginationParams } from 'common/types/pagination.types';
 
 @Injectable()
 export class PrismaPostRepository implements PostRepository {
@@ -30,6 +31,73 @@ export class PrismaPostRepository implements PostRepository {
   async findById(id: string): Promise<Post | null> {
     const record = await this.prisma.post.findUnique({ where: { id } });
     if (!record) return null;
+    return this.toEntity(record);
+  }
+
+  /**
+   * Returns a paginated slice of posts for a user, ordered newest-first.
+   *
+   * We use Promise.all to run the `findMany` and `count` queries concurrently —
+   * both read from the same DB state within the same request so isolation is
+   * not a concern at this phase.
+   *
+   * SKIP / TAKE calculation (explicit for clarity):
+   *   skip = (page - 1) * limit   → number of records to skip before the window
+   *   take = limit                 → size of the window
+   *
+   *   Example: page=2, limit=20  →  skip=20, take=20  →  records 21–40
+   *
+   * The composite index `@@index([userId, createdAt(sort: Desc)])` in schema.prisma
+   * allows Postgres to satisfy both the WHERE filter and the ORDER BY in a single
+   * B-tree index scan instead of a full table scan + sort.
+   *
+   * SOURCES:
+   *   - Prisma findMany / pagination: https://www.prisma.io/docs/orm/prisma-client/queries/pagination
+   *   - Prisma count:                 https://www.prisma.io/docs/orm/reference/prisma-client-reference#count
+   *   - Postgres index strategies:    https://www.postgresql.org/docs/current/indexes-multicolumn.html
+   */
+  async findByUserId(
+    userId: string,
+    { page, limit }: PaginationParams,
+  ): Promise<{ posts: Post[]; total: number }> {
+    // Named variables make the intent unambiguous and mirror Prisma's own argument names.
+    const skip = (page - 1) * limit;
+    const take = limit;
+
+    const [records, total] = await Promise.all([
+      this.prisma.post.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take,
+      }),
+      this.prisma.post.count({ where: { userId } }),
+    ]);
+
+    return {
+      posts: records.map((r) => this.toEntity(r)),
+      total,
+    };
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.post.delete({ where: { id } });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Private helpers
+  // ---------------------------------------------------------------------------
+
+  /** Maps a raw Prisma record to the domain Post entity. */
+  private toEntity(record: {
+    id: string;
+    content: string;
+    status: string;
+    scheduledFor: Date | null;
+    userId: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }): Post {
     return new Post(
       record.id,
       record.content,
@@ -39,29 +107,5 @@ export class PrismaPostRepository implements PostRepository {
       record.createdAt,
       record.updatedAt,
     );
-  }
-
-  async findByUserId(userId: string): Promise<Post[]> {
-    const records = await this.prisma.post.findMany({
-      where: { userId },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    return records.map(
-      (record) =>
-        new Post(
-          record.id,
-          record.content,
-          record.status as PostStatus,
-          record.scheduledFor,
-          record.userId,
-          record.createdAt,
-          record.updatedAt,
-        ),
-    );
-  }
-
-  async delete(id: string): Promise<void> {
-    await this.prisma.post.delete({ where: { id } });
   }
 }

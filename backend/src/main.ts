@@ -19,7 +19,10 @@ async function bootstrap() {
 
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  const port = process.env.APP_PORT || 3000;
+  const port = process.env.APP_PORT;
+  if (!port) {
+    throw new Error('APP_PORT environment variable is required');
+  }
   await app.listen(port);
 }
 
