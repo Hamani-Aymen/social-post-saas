@@ -1,8 +1,15 @@
-#!/bin/sh
-. "$(dirname "$0")/_/husky.sh"
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
 
-# Run ESLint autofix and Prettier on backend TypeScript files as a fallback when lint-staged fails.
-# NOTE: Backend code is expected under backend/src/. Frontend (Flutter) has its own tooling.
-npx --no-install eslint "backend/src/**/*.ts" --fix || true
-npx --no-install prettier --write "backend/src/**/*.ts" || true
+# ─────────────────────────────────────────────────────────────────────────────
+# PRE-COMMIT HOOK
+# Runs lint-staged on all staged files. If any lint or format error is found,
+# the commit is ABORTED. This is the first line of defense in our quality gate.
+#
+# lint-staged config lives in root package.json → "lint-staged" key.
+# Currently scoped to: backend/src/**/*.ts → [eslint --fix, prettier --write]
+#
+# DO NOT add "|| true" here — the whole point is to fail on errors.
+# ─────────────────────────────────────────────────────────────────────────────
 
+npx --no-install lint-staged

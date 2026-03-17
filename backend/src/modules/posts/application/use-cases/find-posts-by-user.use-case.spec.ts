@@ -32,10 +32,7 @@ describe('FindPostsByUserUseCase', () => {
     };
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        FindPostsByUserUseCase,
-        { provide: POST_REPOSITORY, useValue: mockRepository },
-      ],
+      providers: [FindPostsByUserUseCase, { provide: POST_REPOSITORY, useValue: mockRepository }],
     }).compile();
 
     useCase = module.get<FindPostsByUserUseCase>(FindPostsByUserUseCase);

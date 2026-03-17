@@ -4,6 +4,43 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-03-17 (CI/CD Quality Gates & Agent Restrictions)
+
+### Summary
+
+The agent audited and rewrote the entire quality gate pipeline after PR #6 merged with failing CI. All Husky hooks, GitHub Actions CI, and documentation were updated to enforce code quality at every stage.
+
+### Major Interactions & Decisions
+
+- **Root Cause Analysis**:
+  - PR #6 merged despite failing CI because: (1) pre-commit hook used `|| true` on all commands, making it useless, (2) pre-push only ran tests but not lint, (3) GitHub cannot block merge without branch protection (not available on free plan).
+
+- **Husky Hooks Rewritten**:
+  - `.husky/pre-commit`: Now uses strict `lint-staged` (no `|| true`). Commits are aborted if lint/format errors are found.
+  - `.husky/pre-push`: Now runs 3 gates → branch protection, `npm run lint`, `npm run test` from `backend/`. Push is aborted if any gate fails.
+  - `.husky/commit-msg`: Unchanged (already working correctly with commitlint).
+
+- **GitHub Actions CI Upgraded** (`.github/workflows/pr-checks.yml`):
+  - Node.js upgraded from 20 to 22 (current LTS, fixes deprecation warning).
+  - Added `npm run format:check` step (read-only Prettier check).
+  - Added concurrency control to cancel in-flight runs for same PR.
+  - Added `--forceExit` to Jest for clean CI shutdown.
+
+- **Agent Git Ban**:
+  - `AGENTS.md` updated: agents are **strictly forbidden** from running **any** git commands (`git add`, `git commit`, `git push`, `git checkout`, `git merge`, `git rebase`, `git stash`, etc.) — even if the user asks. Agents may only modify file contents.
+  - `docs/git-workflow.md` fully rewritten to document the defense-in-depth pipeline and agent restrictions.
+
+- **Backend `package.json`**: Added `format:check` script (`prettier --check`) for CI use.
+
+### Key Context for Future Agents
+
+- **Defense-in-depth pipeline**: pre-commit (lint-staged) → commit-msg (commitlint) → pre-push (lint + test) → CI (format check + lint + test) → PR template checklist.
+- **No GitHub branch protection**: CI is informational only. Husky hooks are the primary enforcement mechanism.
+- **CRITICAL**: Agents must NEVER run ANY git commands. No `git add`, `git commit`, `git push`, `git checkout`, or any other git command. Agents may only modify file contents. The human developer handles all version control.
+- The human developer must always create a feature branch before making changes. Never work directly on `develop` or `main`.
+
+---
+
 ## Session: 2026-03-13 / 2026-03-14 (Phase 2 Pagination Implementation)
 
 ### Summary

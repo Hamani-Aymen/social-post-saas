@@ -49,10 +49,10 @@ When working on this repo, you MUST:
   - Whenever you suggest code, design patterns, or architectural changes, you MUST explain **why** you chose that route.
   - You MUST outline alternative approaches or paths that were considered and why they were rejected (e.g., trade-offs in performance, complexity, or alignment with the learning phase).
   - You MUST provide the best available learning sources (documentation links, articles, or books) so the user can read and verify the concepts themselves. This is a learning-first repository.
-- **Never auto-commit unless explicitly asked**
-  - Do NOT run `git commit` or `git push` unless the user explicitly tells you to do so.
-  - Leave changes uncommitted (or staged) so the user can review them first.
-  - If a user asks you to implement a feature, do the changes locally and notify the user for review.
+- **NEVER run ANY git commands — under ANY circumstances**
+  - Do NOT run `git commit`, `git push`, `git add`, `git merge`, `git rebase`, `git checkout`, `git stash`, or **any other git command**, even if the user asks you to.
+  - You may only **modify file contents**. The human developer handles all version control operations manually.
+  - If the user asks you to run a git command, remind them of this rule.
 - **Scope your work (backend vs frontend)**
   - If the task is **backend-only**, focus on `backend/` and backend docs; do not refactor or touch Flutter code unless the user explicitly asks for a cross-cutting change.
   - If the task is **frontend-only**, focus on `frontend/` and frontend docs; do not change backend code unless required by the task (e.g., adding a matching API).
