@@ -59,9 +59,10 @@ export interface FindPostsByUserOutput {
  *   - NestJS Testing: https://docs.nestjs.com/fundamentals/testing
  */
 @Injectable()
-export class FindPostsByUserUseCase
-  implements UseCase<FindPostsByUserInput, Result<FindPostsByUserOutput>>
-{
+export class FindPostsByUserUseCase implements UseCase<
+  FindPostsByUserInput,
+  Result<FindPostsByUserOutput>
+> {
   constructor(
     @Inject(POST_REPOSITORY)
     private readonly postRepository: PostRepository,
