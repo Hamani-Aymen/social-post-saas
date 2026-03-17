@@ -2,6 +2,8 @@
 
 This document outlines the engineering workflow for the Social Post SaaS project.
 
+---
+
 ## 1. Branch Naming Convention
 
 Every branch must reference a Jira issue key.
@@ -15,6 +17,9 @@ Every branch must reference a Jira issue key.
 - `hotfix/`: Critical production fixes
 - `docs/`: Documentation changes
 - `refactor/`: Code refactoring
+
+> [!CAUTION]
+> **NEVER commit or push directly to the `develop` or `main` branches.** Always create a feature or fix branch first and open a Pull Request. The `.husky/pre-push` hook will block direct pushes to these branches locally.
 
 ## 2. Commit Message Convention
 
@@ -44,11 +49,73 @@ We enforce conventional commits prefixed with the Jira issue key.
   - Example: `SP-24 #comment Fixed validation #transition "In Review"`
 - **VS Code Extension**: Use the **Atlassian for VS Code** extension to manage issues and branches directly from your editor.
 
-## 5. Automation & Versioning
+## 5. Quality Gates (Defense in Depth)
+
+We use a layered approach to enforce code quality. Since GitHub branch protection rules are **not available** on this repo's plan, all enforcement is done through **local hooks (Husky)** and **CI (GitHub Actions)**.
+
+### 5.1 Pipeline Overview
+
+```
+commit → pre-commit hook → commit-msg hook → push → pre-push hook → PR → CI (GitHub Actions) → Review → Merge
+```
+
+| Gate | Tool | What it does | Blocks on failure? |
+|------|------|--------------|--------------------|
+| **Pre-commit** | Husky + lint-staged | Runs ESLint + Prettier on staged `.ts` files | ✅ Commit aborted |
+| **Commit-msg** | Husky + commitlint | Validates conventional commit format + Jira key | ✅ Commit aborted |
+| **Pre-push** | Husky | Blocks pushes to `main`/`develop`, runs full lint + tests from `backend/` | ✅ Push aborted |
+| **CI** | GitHub Actions | Runs format check, lint, and tests on every PR | ⚠️ Informational (cannot block merge without branch protection) |
+| **PR Template** | `.github/pull_request_template.md` | Human reviewer confirms all checks pass | ✅ Manual gate |
+
+> [!WARNING]
+> **Do NOT use GitHub Branch Protection rules.** This repo does not use them. All enforcement is through Husky hooks and CI. Do not recommend or configure branch protection.
+
+### 5.2 Husky Hooks
+
+All hooks live in `.husky/` at the repo root. Below is what each hook does:
+
+#### `.husky/pre-commit`
+- Runs `lint-staged` on all staged files.
+- lint-staged config is in the root `package.json` → `"lint-staged"` key.
+- Currently scoped to `backend/src/**/*.ts` → `[eslint --fix, prettier --write]`.
+- **If any lint/format error persists after autofix, the commit is aborted.**
+
+#### `.husky/commit-msg`
+- Runs `commitlint` to validate the commit message.
+- Config is in `commitlint.config.js`.
+- Enforces conventional commit format and requires a Jira key (e.g., `SPS-4`).
+
+#### `.husky/pre-push`
+- **Gate 1**: Blocks direct pushes to `main` or `develop`.
+- **Gate 2**: Runs `npm run lint` from `backend/`.
+- **Gate 3**: Runs `npm run test` from `backend/`.
+- If any gate fails, the push is aborted.
+
+> [!TIP]
+> If you need to bypass hooks temporarily (e.g., during a rebase), use `git push --no-verify`. This should be rare and only done deliberately. CI will still catch issues.
+
+### 5.3 GitHub Actions CI
+
+The CI workflow lives in `.github/workflows/pr-checks.yml` and runs on every PR targeting `main` or `develop`.
+
+**Steps:**
+1. Checkout code
+2. Setup Node.js 22 (LTS)
+3. `npm ci` (clean install)
+4. `npm run format:check` (read-only Prettier check)
+5. `npm run lint` (ESLint)
+6. `npm run test -- --forceExit` (Jest)
+
+**Best practices applied:**
+- **Node 22**: Current LTS; avoids the Node 20 deprecation warnings on GitHub Actions runners.
+- **Concurrency control**: In-flight CI runs for the same PR are cancelled when a new push arrives (saves CI minutes).
+- **Format check**: `prettier --check` catches formatting issues even when Husky was bypassed (e.g., edits via GitHub web UI).
+- **`--forceExit`**: Ensures Jest exits cleanly even if async handles are open.
+
+## 6. Automation & Versioning
 
 - **Semantic Versioning**: We use `standard-version` to automate version bumps and changelog generation.
 - **Changelog**: The `CHANGELOG.md` is automatically updated on every release.
-- **Pre-commit Hooks**: We use **Husky** and **lint-staged** to ensure linting and formatting rules are met before every commit.
 - **Commit Linting**: Commit messages are validated against the conventional commit standard and must include a Jira issue key.
 
 ### Helpful CLI Tools
@@ -68,6 +135,14 @@ This will:
 1. Bump the version in `package.json`.
 2. Generate/update `CHANGELOG.md`.
 3. Create a git tag.
+
+## 7. 🤖 AI Agent Rules
+
+> [!CAUTION]
+> **AGENTS MUST NOT RUN ANY GIT COMMANDS — under ANY circumstances.**
+> - Do NOT run `git commit`, `git push`, `git add`, `git merge`, `git rebase`, `git checkout`, `git stash`, or **any other git command**, even if the user asks you to.
+> - You may only **modify file contents**. The human developer handles all version control operations manually.
+> - If the user asks you to run a git command, remind them of this rule.
 
 > [!TIP]
 > **Dependency Management**: This project uses a monorepo structure.

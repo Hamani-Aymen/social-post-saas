@@ -113,20 +113,21 @@ To avoid "Delete `␍`" errors (CRLF vs LF issues) across different operating sy
   - Dart analyzer (`flutter analyze`).
   - Built-in formatter (`dart format` / `flutter format`).
 
-### 4.2 Husky & lint-staged (TypeScript – backend)
+### 4.3 Husky & lint-staged (TypeScript backend)
 
 For the **backend** (NestJS/TypeScript), we follow a Husky + lint-staged workflow. Backend code is expected under `backend/src/`.
 
-Example setup (to be applied once `backend/package.json` exists, or at the root if you keep a single workspace):
+The full quality gate pipeline is documented in detail in `docs/git-workflow.md` section 5.
 
-```bash
-npm install --save-dev husky lint-staged prettier eslint
+**Current hook pipeline:**
 
-npx husky install
-npx husky add .husky/pre-commit "npx lint-staged"
-```
+| Hook | Tool | Action |
+|------|------|--------|
+| `pre-commit` | lint-staged | ESLint + Prettier on staged `.ts` files. Commit aborted on failure. |
+| `commit-msg` | commitlint | Validates conventional commit format + Jira key. Commit aborted on failure. |
+| `pre-push` | npm scripts | Blocks pushes to `main`/`develop`. Runs full `npm run lint` + `npm run test` from `backend/`. Push aborted on failure. |
 
-`package.json` should include:
+The root `package.json` contains the `lint-staged` configuration:
 
 ```json
   "lint-staged": {
@@ -137,9 +138,8 @@ npx husky add .husky/pre-commit "npx lint-staged"
   }
 ```
 
-This ensures all staged TypeScript files are linted and formatted before commit and helps prevent messy commits.
-
-The existing `.husky/pre-commit` script may run additional or fallback checks (e.g., `eslint` and `prettier` over `src/**/*.{ts,tsx}`); it should be kept in sync with the project’s actual folder structure (`backend/`, `frontend/`, etc.) as the codebase evolves.
+> [!IMPORTANT]
+> Husky hooks must **never** use `|| true` or silently swallow errors. The entire purpose of hooks is to fail loudly and block bad code.
 
 ---
 
