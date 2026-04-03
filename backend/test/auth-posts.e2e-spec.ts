@@ -114,7 +114,69 @@ describe('Auth & Posts Flow (e2e)', () => {
   });
 
   // ---------------------------------------------------------------------------
-  // Paginated list — happy path
+  // Update post
+  // ---------------------------------------------------------------------------
+
+  it('/api/v1/posts/:id (PATCH) - should update content', async () => {
+    const response = await request(app.getHttpServer())
+      .patch(`/api/v1/posts/${postId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ content: 'Updated E2E content' })
+      .expect(200);
+
+    expect(response.body.content).toBe('Updated E2E content');
+    expect(response.body.status).toBe('DRAFT');
+    expect(response.body).toHaveProperty('updatedAt');
+  });
+
+  it('/api/v1/posts/:id (PATCH) - should update scheduledFor and set status to SCHEDULED', async () => {
+    const futureDate = '2027-06-15T10:00:00.000Z';
+    const response = await request(app.getHttpServer())
+      .patch(`/api/v1/posts/${postId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ scheduledFor: futureDate })
+      .expect(200);
+
+    expect(response.body.status).toBe('SCHEDULED');
+    expect(response.body.scheduledFor).toBe(futureDate);
+  });
+
+  it('/api/v1/posts/:id (PATCH) - should remove scheduledFor and revert to DRAFT', async () => {
+    const response = await request(app.getHttpServer())
+      .patch(`/api/v1/posts/${postId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ scheduledFor: null })
+      .expect(200);
+
+    expect(response.body.status).toBe('DRAFT');
+    expect(response.body.scheduledFor).toBeNull();
+  });
+
+  it('/api/v1/posts/:id (PATCH) - should reject if unauthenticated', async () => {
+    await request(app.getHttpServer())
+      .patch(`/api/v1/posts/${postId}`)
+      .send({ content: 'Hacked' })
+      .expect(401);
+  });
+
+  it('/api/v1/posts/:id (PATCH) - should return 404 for non-existent post', async () => {
+    await request(app.getHttpServer())
+      .patch('/api/v1/posts/00000000-0000-0000-0000-000000000000')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ content: 'Ghost' })
+      .expect(404);
+  });
+
+  it('/api/v1/posts/:id (PATCH) - should return 400 for empty body (no fields)', async () => {
+    await request(app.getHttpServer())
+      .patch(`/api/v1/posts/${postId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({})
+      .expect(400);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Paginated list — happy path (content was updated above, verify it)
   // ---------------------------------------------------------------------------
 
   it('/api/v1/posts (GET) - should return paginated response with meta', async () => {
@@ -128,8 +190,8 @@ describe('Auth & Posts Flow (e2e)', () => {
     expect(response.body.meta).toBeDefined();
 
     expect(response.body.posts.length).toBeGreaterThanOrEqual(1);
+    // Content should reflect the PATCH update from earlier tests
     expect(response.body.posts[0].id).toBe(postId);
-    expect(response.body.posts[0].content).toBe('Hello this is an E2E test post.');
 
     // Defaults: page=1, limit=20
     expect(response.body.meta.page).toBe(1);

@@ -4,6 +4,97 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-04-03 (Code Review & Doc Regression Recovery)
+
+### Summary
+
+The agent reviewed all uncommitted UpdatePost CRUD changes and conducted a full code review. During the review, a doc regression was discovered — several files had reverted to older committed versions, losing uncommitted improvements from the 2026-03-30 session. The 2026-03-30 session entry (below) was re-added during this session.
+
+### Major Interactions & Decisions
+
+- **Code Review (UpdatePost CRUD)**:
+  - All 14 modified/new files reviewed across domain, infrastructure, application, and presentation layers.
+  - **Verdict: Ready to commit.** All changes follow existing patterns, architecture is respected, 26 tests pass, lint clean.
+  - 3 minor non-blocking observations noted:
+    1. `updatedAt` is set in both use case and repository (harmless ms diff — consider letting DB handle it via `@updatedAt` later).
+    2. String-based error matching in controller (`'Post not found'`) — works but fragile. Consider typed error classes in Phase 2.
+    3. Status recalculation may override `PUBLISHED` status when that flow exists — revisit when publishing is implemented.
+
+- **Doc Regression Discovery**:
+  - Between two `git status` runs, 4 files reverted to their committed versions (losing uncommitted improvements).
+  - Affected files: `AGENTS_LOG.md`, `package.json`, `commitlint.config.js`, `docs/git-workflow.md`.
+  - Root cause: uncommitted changes from the 2026-03-30 session were lost (possibly `git restore` or file sync issue).
+
+- **Husky Hooks Comparison**:
+  - Compared current hooks with reference hooks from another project.
+  - Identified 3 improvements to adopt: auto-prefix Jira key from branch name, block commits on protected branches in pre-commit, handle merge commits gracefully.
+  - Our pre-push (lint + test gates) is already stronger than the reference.
+
+### Outstanding Issues Requiring Action
+
+> **These items were discovered during today's review and need to be addressed before or alongside the next commit:**
+
+1. **🔴 ROOT `package.json` is broken (committed version)**:
+   - Currently 282 lines with 250+ transitive dependencies dumped into `dependencies`.
+   - Missing critical scripts: `prepare`, `release`, `lint:backend`, `test:backend`, `build:backend`, `commit`, `lint-staged`.
+   - Missing `lint-staged` config (pre-commit hook depends on this).
+   - Missing `commitizen` config.
+   - Version incorrectly set to `1.0.0` (should be `0.1.0`).
+   - **Fix needed**: Restore to the clean 36-line monorepo root package.json with only dev tool dependencies.
+
+2. **🟠 `commitlint.config.js` uses external plugin (committed version)**:
+   - Currently uses `commitlint-plugin-jira-rules` external package.
+   - The 2026-03-30 session had an improved inline plugin version with `headerPattern` regex, `type-enum` enforcement, and more flexible Jira key matching.
+   - **Decision needed**: Keep external plugin or switch to inline plugin approach.
+
+3. **🟡 Husky hooks improvement planned but not yet implemented**:
+   - Auto-prefix Jira key from branch name in `commit-msg`.
+   - Add branch protection to `pre-commit` (currently only in `pre-push`).
+   - Handle merge commits gracefully.
+
+### Key Context for Future Agents
+
+- **Phase 1 is fully complete.** Posts have full CRUD: `POST`, `GET` (list + by ID), `PATCH`, `DELETE`.
+- **The root `package.json` is in a broken state** — see Outstanding Issue #1 above. This MUST be fixed before any root-level npm operations.
+- **PostRepository now has 5 methods**: `save`, `findById`, `findByUserId`, `update`, `delete`. Any mock of `PostRepository` must include all 5.
+- **UpdatePost business rules**: status auto-recalculates (SCHEDULED if `scheduledFor` is set, DRAFT if removed). At least one field must be provided. Content cannot be empty.
+
+---
+
+## Session: 2026-03-30 (Phase 1 Completion — UpdatePost CRUD)
+
+### Summary
+
+The agent identified that Phase 1's "full CRUD" requirement for Posts was incomplete — the `UpdatePost` use case was missing (`PATCH` endpoint). All CRUD operations now exist: Create, Read (by ID + paginated list), Update, Delete.
+
+### Major Interactions & Decisions
+
+- **Gap Analysis**: Posts module had Create, FindById, FindByUser, Delete — but no Update. Phase 1 from `learning-roadmap.md` requires "full CRUD".
+- **User Clarification**: Current branch is "Finish Phase 1" (Jira ticket). Phase 2 tickets (DB indexing, centralized logging, rate limiting, input validation) each get their own branch — no overlapping work.
+
+- **Implementation (following existing patterns exactly)**:
+  - Added `update(post: Post): Promise<void>` to `PostRepository` domain interface.
+  - Implemented `update()` in `PrismaPostRepository` using targeted `prisma.post.update()` (not the existing `upsert` in `save()`).
+  - Created `UpdatePostUseCase` with business rules: ownership check, at least one field required, content must not be empty, status auto-recalculates based on `scheduledFor`.
+  - Created `UpdatePostDto` with `@IsOptional()` fields matching `CreatePostDto` constraints.
+  - Added `@Patch(':id')` endpoint to `PostsController`.
+  - Registered `UpdatePostUseCase` in `PostsModule`.
+
+- **Testing**:
+  - 7 unit tests for `UpdatePostUseCase` (not found, unauthorized, no fields, empty content, content update, schedule add, schedule removal).
+  - 6 E2E tests for `PATCH /api/v1/posts/:id` (content update, schedule toggle on/off, unauth, 404, empty body).
+  - Fixed `create-post.use-case.spec.ts` — its `jest.Mocked<PostRepository>` mock needed the new `update` method added.
+  - All 7 test suites, 26 unit tests pass. Lint clean.
+
+### Key Context for Future Agents
+
+- **Phase 1 is now fully complete.** Posts have full CRUD: `POST`, `GET` (list + by ID), `PATCH`, `DELETE`.
+- **Phase 2 Jira tickets** are: DB indexing, centralized request logging, rate limiting, input validation improvements. Each gets its own branch.
+- **UpdatePost business rules**: status auto-recalculates (SCHEDULED if `scheduledFor` is set, DRAFT if removed). At least one field must be provided. Content cannot be empty.
+- **PostRepository now has 5 methods**: `save`, `findById`, `findByUserId`, `update`, `delete`. Any mock of `PostRepository` must include all 5.
+
+---
+
 ## Session: 2026-03-17 (CI/CD Quality Gates & Agent Restrictions)
 
 ### Summary

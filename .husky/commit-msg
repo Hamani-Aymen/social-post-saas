@@ -1,4 +1,24 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
+# ─────────────────────────────────────────────────────────────────────────────
+# COMMIT-MSG HOOK (two-stage pipeline)
+#
+# Stage 1: Auto-prefix the Jira issue key from the branch name.
+#           This modifies the commit message FILE before commitlint runs.
+#           Example: branch "feature/SPS-16-finish-phase-1"
+#             Input:  "feat(posts): add update endpoint"
+#             Output: "SPS-16 feat(posts): add update endpoint"
+#
+# Stage 2: Run commitlint to validate the final message format.
+#           Ensures conventional commit structure + Jira key presence.
+#
+# If Stage 1 fails, commitlint still runs on the original message.
+# If Stage 2 fails, the commit is ABORTED.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Stage 1: Auto-prefix Jira key (best-effort — non-blocking)
+node "$(dirname -- "$0")/commit-msg.js" "$1" || true
+
+# Stage 2: Validate with commitlint (strict — blocks on failure)
 npx --no-install commitlint --edit "$1"

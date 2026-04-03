@@ -11,6 +11,7 @@ describe('CreatePostUseCase', () => {
       save: jest.fn(),
       findById: jest.fn(),
       findByUserId: jest.fn(),
+      update: jest.fn(),
       delete: jest.fn(),
     };
     useCase = new CreatePostUseCase(mockRepository);

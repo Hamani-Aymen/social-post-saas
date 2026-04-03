@@ -80,6 +80,26 @@ export class PrismaPostRepository implements PostRepository {
     };
   }
 
+  /**
+   * Updates the mutable fields of an existing post.
+   *
+   * Uses Prisma `update` (not `upsert`) intentionally — if the post does not
+   * exist, Prisma will throw a P2025 error. The caller (use case layer) is
+   * responsible for verifying existence before calling this method, so a missing
+   * record here indicates a programming error, not a user error.
+   */
+  async update(post: Post): Promise<void> {
+    await this.prisma.post.update({
+      where: { id: post.id },
+      data: {
+        content: post.content,
+        status: post.status,
+        scheduledFor: post.scheduledFor,
+        updatedAt: new Date(),
+      },
+    });
+  }
+
   async delete(id: string): Promise<void> {
     await this.prisma.post.delete({ where: { id } });
   }
