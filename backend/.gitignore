@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+
+# Logs
+logs/
+*.log
+
+# Env files (backend-specific)
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+
+/src/generated/prisma

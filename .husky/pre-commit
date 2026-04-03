@@ -1,0 +1,35 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# PRE-COMMIT HOOK (two gates)
+#
+# Gate 1: Block direct commits to protected branches (main/develop).
+#          This catches mistakes EARLY — before lint-staged even runs.
+#          The pre-push hook also blocks pushes to these branches, but
+#          catching at commit time prevents wasted work (e.g., making 10
+#          commits on develop only to have them blocked at push).
+#
+# Gate 2: Run lint-staged on all staged files.
+#          lint-staged config lives in root package.json → "lint-staged" key.
+#          Currently scoped to: backend/src/**/*.ts → [eslint --fix, prettier --write]
+#
+# If ANY gate fails the commit is ABORTED.
+# DO NOT add "|| true" here — the whole point is to fail on errors.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Gate 1: Protected branch guard ──────────────────────────────────────────
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "develop" ]; then
+  echo "==========================================================="
+  echo "❌ ERROR: Direct commit to '$BRANCH' is not allowed."
+  echo "==========================================================="
+  echo "👉 Create a feature branch first:"
+  echo "   git checkout -b feature/<JIRA-KEY>-<description>"
+  echo "==========================================================="
+  exit 1
+fi
+
+# ── Gate 2: Lint-staged ──────────────────────────────────────────────────────
+npx --no-install lint-staged

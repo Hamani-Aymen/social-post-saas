@@ -1,0 +1,81 @@
+// Prisma schema — social-post-saas
+// Docs: https://pris.ly/d/prisma-schema
+// Phase 1: User + Post only. Do not add Redis, scheduling, or analytics tables yet.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// User
+// Stores the identity of each person using the SaaS.
+// passwordHash — we NEVER store plain-text passwords. bcrypt is used to hash.
+// ---------------------------------------------------------------------------
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  posts Post[] // one user -> many posts
+}
+
+// ---------------------------------------------------------------------------
+// Post
+// A piece of content the user wants to publish on a social platform.
+// Phase 1: status is draft only (no scheduling logic yet - that is Phase 3).
+// ---------------------------------------------------------------------------
+model Post {
+  id           String     @id @default(uuid())
+  content      String
+  status       PostStatus @default(DRAFT)
+  scheduledFor DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  targets PostTarget[] // one post -> many platform targets
+
+  // Composite index for the paginated list query:
+  //   WHERE userId = ? ORDER BY createdAt DESC LIMIT n OFFSET k
+  // Without this, Postgres would do a full sequential scan + sort.
+  // With it, the planner uses a single B-tree index scan for both
+  // the filter and the ordering — significantly faster at scale.
+  // Phase 2 learning goal: understand *why* indexes exist before adding them.
+  // Source: https://www.postgresql.org/docs/current/indexes-multicolumn.html
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model PostTarget {
+  id           String           @id @default(uuid())
+  platform     String           // e.g., 'twitter', 'facebook', 'linkedin'
+  status       PostTargetStatus @default(PENDING)
+  platformPostId String?        // ID of the post on the external platform
+  errorMessage String?          // Store error if publishing failed
+
+  postId       String
+  post         Post             @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+}
+
+enum PostTargetStatus {
+  PENDING
+  PUBLISHING
+  PUBLISHED
+  FAILED
+}

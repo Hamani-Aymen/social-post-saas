@@ -1,0 +1,193 @@
+# AGENTS LOG
+
+This log tracks interactions between users and AI agents (assistants) to maintain context and continuity across sessions.
+
+---
+
+## Session: 2026-04-03 (Code Review & Doc Regression Recovery)
+
+### Summary
+
+The agent reviewed all uncommitted UpdatePost CRUD changes and conducted a full code review. During the review, a doc regression was discovered — several files had reverted to older committed versions, losing uncommitted improvements from the 2026-03-30 session. The 2026-03-30 session entry (below) was re-added during this session.
+
+### Major Interactions & Decisions
+
+- **Code Review (UpdatePost CRUD)**:
+  - All 14 modified/new files reviewed across domain, infrastructure, application, and presentation layers.
+  - **Verdict: Ready to commit.** All changes follow existing patterns, architecture is respected, 26 tests pass, lint clean.
+  - 3 minor non-blocking observations noted:
+    1. `updatedAt` is set in both use case and repository (harmless ms diff — consider letting DB handle it via `@updatedAt` later).
+    2. String-based error matching in controller (`'Post not found'`) — works but fragile. Consider typed error classes in Phase 2.
+    3. Status recalculation may override `PUBLISHED` status when that flow exists — revisit when publishing is implemented.
+
+- **Doc Regression Discovery**:
+  - Between two `git status` runs, 4 files reverted to their committed versions (losing uncommitted improvements).
+  - Affected files: `AGENTS_LOG.md`, `package.json`, `commitlint.config.js`, `docs/git-workflow.md`.
+  - Root cause: uncommitted changes from the 2026-03-30 session were lost (possibly `git restore` or file sync issue).
+
+- **Husky Hooks Comparison**:
+  - Compared current hooks with reference hooks from another project.
+  - Identified 3 improvements to adopt: auto-prefix Jira key from branch name, block commits on protected branches in pre-commit, handle merge commits gracefully.
+  - Our pre-push (lint + test gates) is already stronger than the reference.
+
+### Outstanding Issues Requiring Action
+
+> **These items were discovered during today's review and need to be addressed before or alongside the next commit:**
+
+1. **🔴 ROOT `package.json` is broken (committed version)**:
+   - Currently 282 lines with 250+ transitive dependencies dumped into `dependencies`.
+   - Missing critical scripts: `prepare`, `release`, `lint:backend`, `test:backend`, `build:backend`, `commit`, `lint-staged`.
+   - Missing `lint-staged` config (pre-commit hook depends on this).
+   - Missing `commitizen` config.
+   - Version incorrectly set to `1.0.0` (should be `0.1.0`).
+   - **Fix needed**: Restore to the clean 36-line monorepo root package.json with only dev tool dependencies.
+
+2. **🟠 `commitlint.config.js` uses external plugin (committed version)**:
+   - Currently uses `commitlint-plugin-jira-rules` external package.
+   - The 2026-03-30 session had an improved inline plugin version with `headerPattern` regex, `type-enum` enforcement, and more flexible Jira key matching.
+   - **Decision needed**: Keep external plugin or switch to inline plugin approach.
+
+3. **🟡 Husky hooks improvement planned but not yet implemented**:
+   - Auto-prefix Jira key from branch name in `commit-msg`.
+   - Add branch protection to `pre-commit` (currently only in `pre-push`).
+   - Handle merge commits gracefully.
+
+### Key Context for Future Agents
+
+- **Phase 1 is fully complete.** Posts have full CRUD: `POST`, `GET` (list + by ID), `PATCH`, `DELETE`.
+- **The root `package.json` is in a broken state** — see Outstanding Issue #1 above. This MUST be fixed before any root-level npm operations.
+- **PostRepository now has 5 methods**: `save`, `findById`, `findByUserId`, `update`, `delete`. Any mock of `PostRepository` must include all 5.
+- **UpdatePost business rules**: status auto-recalculates (SCHEDULED if `scheduledFor` is set, DRAFT if removed). At least one field must be provided. Content cannot be empty.
+
+---
+
+## Session: 2026-03-30 (Phase 1 Completion — UpdatePost CRUD)
+
+### Summary
+
+The agent identified that Phase 1's "full CRUD" requirement for Posts was incomplete — the `UpdatePost` use case was missing (`PATCH` endpoint). All CRUD operations now exist: Create, Read (by ID + paginated list), Update, Delete.
+
+### Major Interactions & Decisions
+
+- **Gap Analysis**: Posts module had Create, FindById, FindByUser, Delete — but no Update. Phase 1 from `learning-roadmap.md` requires "full CRUD".
+- **User Clarification**: Current branch is "Finish Phase 1" (Jira ticket). Phase 2 tickets (DB indexing, centralized logging, rate limiting, input validation) each get their own branch — no overlapping work.
+
+- **Implementation (following existing patterns exactly)**:
+  - Added `update(post: Post): Promise<void>` to `PostRepository` domain interface.
+  - Implemented `update()` in `PrismaPostRepository` using targeted `prisma.post.update()` (not the existing `upsert` in `save()`).
+  - Created `UpdatePostUseCase` with business rules: ownership check, at least one field required, content must not be empty, status auto-recalculates based on `scheduledFor`.
+  - Created `UpdatePostDto` with `@IsOptional()` fields matching `CreatePostDto` constraints.
+  - Added `@Patch(':id')` endpoint to `PostsController`.
+  - Registered `UpdatePostUseCase` in `PostsModule`.
+
+- **Testing**:
+  - 7 unit tests for `UpdatePostUseCase` (not found, unauthorized, no fields, empty content, content update, schedule add, schedule removal).
+  - 6 E2E tests for `PATCH /api/v1/posts/:id` (content update, schedule toggle on/off, unauth, 404, empty body).
+  - Fixed `create-post.use-case.spec.ts` — its `jest.Mocked<PostRepository>` mock needed the new `update` method added.
+  - All 7 test suites, 26 unit tests pass. Lint clean.
+
+### Key Context for Future Agents
+
+- **Phase 1 is now fully complete.** Posts have full CRUD: `POST`, `GET` (list + by ID), `PATCH`, `DELETE`.
+- **Phase 2 Jira tickets** are: DB indexing, centralized request logging, rate limiting, input validation improvements. Each gets its own branch.
+- **UpdatePost business rules**: status auto-recalculates (SCHEDULED if `scheduledFor` is set, DRAFT if removed). At least one field must be provided. Content cannot be empty.
+- **PostRepository now has 5 methods**: `save`, `findById`, `findByUserId`, `update`, `delete`. Any mock of `PostRepository` must include all 5.
+
+---
+
+## Session: 2026-03-17 (CI/CD Quality Gates & Agent Restrictions)
+
+### Summary
+
+The agent audited and rewrote the entire quality gate pipeline after PR #6 merged with failing CI. All Husky hooks, GitHub Actions CI, and documentation were updated to enforce code quality at every stage.
+
+### Major Interactions & Decisions
+
+- **Root Cause Analysis**:
+  - PR #6 merged despite failing CI because: (1) pre-commit hook used `|| true` on all commands, making it useless, (2) pre-push only ran tests but not lint, (3) GitHub cannot block merge without branch protection (not available on free plan).
+
+- **Husky Hooks Rewritten**:
+  - `.husky/pre-commit`: Now uses strict `lint-staged` (no `|| true`). Commits are aborted if lint/format errors are found.
+  - `.husky/pre-push`: Now runs 3 gates → branch protection, `npm run lint`, `npm run test` from `backend/`. Push is aborted if any gate fails.
+  - `.husky/commit-msg`: Unchanged (already working correctly with commitlint).
+
+- **GitHub Actions CI Upgraded** (`.github/workflows/pr-checks.yml`):
+  - Node.js upgraded from 20 to 22 (current LTS, fixes deprecation warning).
+  - Added `npm run format:check` step (read-only Prettier check).
+  - Added concurrency control to cancel in-flight runs for same PR.
+  - Added `--forceExit` to Jest for clean CI shutdown.
+
+- **Agent Git Ban**:
+  - `AGENTS.md` updated: agents are **strictly forbidden** from running **any** git commands (`git add`, `git commit`, `git push`, `git checkout`, `git merge`, `git rebase`, `git stash`, etc.) — even if the user asks. Agents may only modify file contents.
+  - `docs/git-workflow.md` fully rewritten to document the defense-in-depth pipeline and agent restrictions.
+
+- **Backend `package.json`**: Added `format:check` script (`prettier --check`) for CI use.
+
+### Key Context for Future Agents
+
+- **Defense-in-depth pipeline**: pre-commit (lint-staged) → commit-msg (commitlint) → pre-push (lint + test) → CI (format check + lint + test) → PR template checklist.
+- **No GitHub branch protection**: CI is informational only. Husky hooks are the primary enforcement mechanism.
+- **CRITICAL**: Agents must NEVER run ANY git commands. No `git add`, `git commit`, `git push`, `git checkout`, or any other git command. Agents may only modify file contents. The human developer handles all version control.
+- The human developer must always create a feature branch before making changes. Never work directly on `develop` or `main`.
+
+---
+
+## Session: 2026-03-13 / 2026-03-14 (Phase 2 Pagination Implementation)
+
+### Summary
+
+The agent successfully implemented offset-based pagination (`page` and `limit`) for the `GET /api/v1/posts` endpoint as part of **Phase 2**.
+
+### Major Interactions & Decisions
+
+- **Security Hardening**:
+  - Removed **ALL** environment variable fallbacks across the backend (`main.ts`, `AuthModule`, `JwtStrategy`, `PrismaService`).
+  - Switched to `config.getOrThrow<T>()` to ensure the application fails immediately if critical configuration is missing.
+  - Implemented a negative verification protocol: verified that unsetting `JWT_SECRET` or `DATABASE_URL` causes E2E tests to fail as expected.
+- **Test Environment**:
+  - Created `.env.test` for E2E tests.
+  - Implemented `test/setup-e2e.ts` to load the test environment before the NestJS application bootstraps, ensuring zero reliance on production or dev fallbacks during testing.
+
+### Key Context for Future Agents
+
+- **Pagination Standard**: All future paginated endpoints should use `GetPostsQueryDto`'s pattern and return the `PaginationMeta` shape attached to the response payload.
+- **E2E Tests**: Remember that `enableVersioning` must be called on the test NestApplication explicitly, because the test suite does not use `main.ts` for setup.
+- **Local Dev Secret Match**: Keep JWT fallback secrets synchronized across the codebase to avoid silent 401 test issues.
+
+---
+
+## Session: 2026-03-07 (Phase 1 Completion & Fixes)
+
+### Summary
+
+The agent successfully completed Phase 1 requirements by fixing architectural boundaries, resolving linter issues, and wiring the NestJS backend according to project standards.
+
+### Major Interactions & Decisions
+
+- **User**: Noticed Phase 1 was incomplete and asked for a completion fix.
+- **Agent Response**: Identified several missing pieces:
+  - `core/` should be `common/`.
+  - `main.ts` was missing global pipes, prefixing, and versioning.
+  - `PrismaService` was outdated for Prisma 7.
+  - `PostTarget` entity was documented but not in the Prisma schema.
+  - Missing unit tests for posts use cases.
+- **Decision**: Migrated `core` to `common`, updated `main.ts`, fixed `PrismaService`, added `PostTarget` to `schema.prisma`, and implemented its repository.
+
+- **User**: Reported `␍` (CRLF) linter errors from Prettier.
+- **Agent Response**: Identified the mismatch between Windows CRLF and Prettier's default LF.
+- **Decision**: Updated `.prettierrc` with `endOfLine: lf`, created `.gitattributes` to enforce LF globally, and reformatted all files.
+
+- **User**: Pointed out persistent `#problems_and_diagnostics` related to `PostTarget` in `PrismaPostTargetRepository`.
+- **Agent Response**: Identified that the IDE's Prisma Client types were out of sync.
+- **Decision**: Ran `npx prisma generate`, updated imports to use explicit `@prisma/client` types, and verified with `npx tsc --noEmit`.
+
+- **User**: Requested a `CHANGELOG.md` and `AGENTS_LOG.md` to track history and AI decisions.
+- **Decision**: Created both files and incorporated them into the project's documentation flow.
+
+### Key Context for Future Agents
+
+- **Phase 1** is now complete. The backend is wired with URI versioning (`v1`) and global prefix (`api`).
+- **PostTarget** is now part of the Prisma schema and has a working repository implementation.
+- **Line Endings** are enforced as **LF** via `.gitattributes` and `.prettierrc`.
+- **Prisma 7** is used, requiring driver adapters in `PrismaService`.
+- **Common** utilities are in `src/common/` (formerly `core/`).

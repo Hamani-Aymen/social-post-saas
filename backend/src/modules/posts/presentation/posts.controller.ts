@@ -1,0 +1,138 @@
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  NotFoundException,
+  Param,
+  Patch,
+  Post as HttpPost,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { CreatePostUseCase } from '../application/use-cases/create-post.use-case';
+import { FindPostsByUserUseCase } from '../application/use-cases/find-posts-by-user.use-case';
+import { FindPostByIdUseCase } from '../application/use-cases/find-post-by-id.use-case';
+import { DeletePostUseCase } from '../application/use-cases/delete-post.use-case';
+import { UpdatePostUseCase } from '../application/use-cases/update-post.use-case';
+import { CreatePostDto } from './dto/create-post.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
+import { GetPostsQueryDto } from './dto/get-posts-query.dto';
+
+/**
+ * PostsController — presentation layer for the posts bounded context.
+ *
+ * RESPONSIBILITIES (thin controller rule):
+ *   - Parse and validate HTTP inputs (via NestJS pipes and DTOs).
+ *   - Delegate all business logic to use cases.
+ *   - Translate use-case Results into HTTP responses or exceptions.
+ *
+ * The controller must NOT contain business rules.
+ *
+ * SOURCES:
+ *   - NestJS Controllers: https://docs.nestjs.com/controllers
+ *   - NestJS Guards:      https://docs.nestjs.com/guards
+ */
+@UseGuards(JwtAuthGuard)
+@Controller({ path: 'posts', version: '1' })
+export class PostsController {
+  constructor(
+    private readonly createPostUseCase: CreatePostUseCase,
+    private readonly findPostsUseCase: FindPostsByUserUseCase,
+    private readonly findPostByIdUseCase: FindPostByIdUseCase,
+    private readonly updatePostUseCase: UpdatePostUseCase,
+    private readonly deletePostUseCase: DeletePostUseCase,
+  ) {}
+
+  @HttpPost()
+  async create(@CurrentUser() user: any, @Body() dto: CreatePostDto) {
+    const result = await this.createPostUseCase.execute({
+      userId: user.id,
+      content: dto.content,
+      scheduledFor: dto.scheduledFor ? new Date(dto.scheduledFor) : undefined,
+    });
+
+    if (!result.ok) {
+      throw new BadRequestException(result.error.message);
+    }
+    return result.value;
+  }
+
+  /**
+   * Returns a paginated list of the current user's posts.
+   *
+   * Query parameters (all optional, validated by GetPostsQueryDto):
+   *   ?page=1    – 1-indexed page number (default: 1, min: 1)
+   *   ?limit=20  – items per page       (default: 20, min: 1, max: 100)
+   *
+   * Response shape:
+   *   { posts: PostResponse[], meta: PaginationMeta }
+   *
+   * HTTP 200 is returned even when `page` exceeds available data — the posts
+   * array will simply be empty. This is intentional: "no results on this page"
+   * is not an error, it is a valid empty page.
+   */
+  @Get()
+  async findAll(@CurrentUser() user: any, @Query() query: GetPostsQueryDto) {
+    const result = await this.findPostsUseCase.execute({
+      userId: user.id,
+      page: query.page,
+      limit: query.limit,
+    });
+
+    if (!result.ok) throw new BadRequestException(result.error.message);
+    return result.value;
+  }
+
+  @Get(':id')
+  async findOne(@CurrentUser() user: any, @Param('id') id: string) {
+    const result = await this.findPostByIdUseCase.execute({
+      postId: id,
+      userId: user.id,
+    });
+
+    if (!result.ok) {
+      throw new NotFoundException(result.error.message);
+    }
+    return result.value;
+  }
+
+  @Patch(':id')
+  async update(@CurrentUser() user: any, @Param('id') id: string, @Body() dto: UpdatePostDto) {
+    const result = await this.updatePostUseCase.execute({
+      postId: id,
+      userId: user.id,
+      content: dto.content,
+      scheduledFor:
+        dto.scheduledFor !== undefined
+          ? dto.scheduledFor
+            ? new Date(dto.scheduledFor)
+            : null
+          : undefined,
+    });
+
+    if (!result.ok) {
+      if (result.error.message === 'Post not found') {
+        throw new NotFoundException(result.error.message);
+      }
+      throw new BadRequestException(result.error.message);
+    }
+    return result.value;
+  }
+
+  @Delete(':id')
+  async remove(@CurrentUser() user: any, @Param('id') id: string) {
+    const result = await this.deletePostUseCase.execute({
+      postId: id,
+      userId: user.id,
+    });
+
+    if (!result.ok) {
+      throw new BadRequestException(result.error.message);
+    }
+    return { success: true };
+  }
+}
