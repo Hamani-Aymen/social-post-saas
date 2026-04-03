@@ -60,9 +60,9 @@ commit → pre-commit hook → commit-msg hook → push → pre-push hook → PR
 ```
 
 | Gate | Tool | What it does | Blocks on failure? |
-|------|------|--------------|--------------------|
-| **Pre-commit** | Husky + lint-staged | Runs ESLint + Prettier on staged `.ts` files | ✅ Commit aborted |
-| **Commit-msg** | Husky + commitlint | Validates conventional commit format + Jira key | ✅ Commit aborted |
+|------|------|--------------|---------------------|
+| **Pre-commit** | Husky + lint-staged | Blocks commits to `main`/`develop`, runs ESLint + Prettier on staged `.ts` files | ✅ Commit aborted |
+| **Commit-msg** | Husky + commit-msg.js + commitlint | Auto-prefixes Jira key from branch name, then validates conventional commit format | ✅ Commit aborted |
 | **Pre-push** | Husky | Blocks pushes to `main`/`develop`, runs full lint + tests from `backend/` | ✅ Push aborted |
 | **CI** | GitHub Actions | Runs format check, lint, and tests on every PR | ⚠️ Informational (cannot block merge without branch protection) |
 | **PR Template** | `.github/pull_request_template.md` | Human reviewer confirms all checks pass | ✅ Manual gate |
@@ -75,15 +75,23 @@ commit → pre-commit hook → commit-msg hook → push → pre-push hook → PR
 All hooks live in `.husky/` at the repo root. Below is what each hook does:
 
 #### `.husky/pre-commit`
-- Runs `lint-staged` on all staged files.
-- lint-staged config is in the root `package.json` → `"lint-staged"` key.
-- Currently scoped to `backend/src/**/*.ts` → `[eslint --fix, prettier --write]`.
-- **If any lint/format error persists after autofix, the commit is aborted.**
+- **Gate 1**: Blocks direct commits to `main` or `develop`. Catches mistakes at commit time — before lint-staged even runs. This prevents wasted work (e.g., making 10 commits on `develop` only to have them blocked at push).
+- **Gate 2**: Runs `lint-staged` on all staged files.
+  - lint-staged config is in the root `package.json` → `"lint-staged"` key.
+  - Currently scoped to `backend/src/**/*.ts` → `[eslint --fix, prettier --write]`.
+- **If any gate fails, the commit is aborted.**
 
-#### `.husky/commit-msg`
-- Runs `commitlint` to validate the commit message.
-- Config is in `commitlint.config.js`.
-- Enforces conventional commit format and requires a Jira key (e.g., `SPS-4`).
+#### `.husky/commit-msg` (two-stage pipeline)
+- **Stage 1** (`.husky/commit-msg.js` — best-effort, non-blocking):
+  - Extracts the Jira issue key from the current branch name (e.g., `feature/SPS-16-finish-phase-1` → `SPS-16`).
+  - Auto-prefixes it to the commit message so you don't have to type it.
+  - Skips merge commits (they have their own format).
+  - Skips protected branches and branches without Jira keys.
+  - Example: you type `feat(posts): add update endpoint` → it becomes `SPS-16 feat(posts): add update endpoint`.
+- **Stage 2** (`commitlint` — strict, blocks on failure):
+  - Validates the final message against conventional commit format.
+  - Config is in `commitlint.config.js`.
+  - Enforces Jira key presence, type enum, and subject rules.
 
 #### `.husky/pre-push`
 - **Gate 1**: Blocks direct pushes to `main` or `develop`.
@@ -93,6 +101,7 @@ All hooks live in `.husky/` at the repo root. Below is what each hook does:
 
 > [!TIP]
 > If you need to bypass hooks temporarily (e.g., during a rebase), use `git push --no-verify`. This should be rare and only done deliberately. CI will still catch issues.
+
 
 ### 5.3 GitHub Actions CI
 
