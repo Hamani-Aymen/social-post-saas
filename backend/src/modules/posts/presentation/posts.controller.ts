@@ -6,6 +6,7 @@ import {
   Get,
   NotFoundException,
   Param,
+  Patch,
   Post as HttpPost,
   Query,
   UseGuards,
@@ -16,7 +17,9 @@ import { CreatePostUseCase } from '../application/use-cases/create-post.use-case
 import { FindPostsByUserUseCase } from '../application/use-cases/find-posts-by-user.use-case';
 import { FindPostByIdUseCase } from '../application/use-cases/find-post-by-id.use-case';
 import { DeletePostUseCase } from '../application/use-cases/delete-post.use-case';
+import { UpdatePostUseCase } from '../application/use-cases/update-post.use-case';
 import { CreatePostDto } from './dto/create-post.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
 import { GetPostsQueryDto } from './dto/get-posts-query.dto';
 
 /**
@@ -40,6 +43,7 @@ export class PostsController {
     private readonly createPostUseCase: CreatePostUseCase,
     private readonly findPostsUseCase: FindPostsByUserUseCase,
     private readonly findPostByIdUseCase: FindPostByIdUseCase,
+    private readonly updatePostUseCase: UpdatePostUseCase,
     private readonly deletePostUseCase: DeletePostUseCase,
   ) {}
 
@@ -92,6 +96,29 @@ export class PostsController {
 
     if (!result.ok) {
       throw new NotFoundException(result.error.message);
+    }
+    return result.value;
+  }
+
+  @Patch(':id')
+  async update(@CurrentUser() user: any, @Param('id') id: string, @Body() dto: UpdatePostDto) {
+    const result = await this.updatePostUseCase.execute({
+      postId: id,
+      userId: user.id,
+      content: dto.content,
+      scheduledFor:
+        dto.scheduledFor !== undefined
+          ? dto.scheduledFor
+            ? new Date(dto.scheduledFor)
+            : null
+          : undefined,
+    });
+
+    if (!result.ok) {
+      if (result.error.message === 'Post not found') {
+        throw new NotFoundException(result.error.message);
+      }
+      throw new BadRequestException(result.error.message);
     }
     return result.value;
   }
