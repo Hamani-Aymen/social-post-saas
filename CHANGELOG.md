@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `UpdatePostUseCase` for updating post content and schedule (Phase 1 — full CRUD completion).
+- `UpdatePostDto` with optional `content` and `scheduledFor` fields for partial updates.
+- `PATCH /api/v1/posts/:id` endpoint in `PostsController`.
+- Unit tests for `UpdatePostUseCase` (7 test cases covering all business rules).
+- E2E tests for `PATCH /api/v1/posts/:id` (content update, schedule toggle, auth, not-found, empty body).
+- `update()` method on `PostRepository` interface and `PrismaPostRepository`.
 - Offset-based pagination (`page` and `limit`) for `GET /api/v1/posts` endpoint (Phase 2).
 - `PaginationParams` and `PaginationMeta` common types.
 - `GetPostsQueryDto` for strict pagination query validation.
