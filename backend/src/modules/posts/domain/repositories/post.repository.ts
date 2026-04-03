@@ -34,6 +34,17 @@ export interface PostRepository {
     pagination: PaginationParams,
   ): Promise<{ posts: Post[]; total: number }>;
 
+  /**
+   * Updates an existing post's mutable fields.
+   *
+   * The caller is responsible for verifying ownership before calling this method.
+   * Only `content`, `status`, and `scheduledFor` are mutable — the repository
+   * implementation should update these fields and refresh `updatedAt`.
+   *
+   * @param post - The full Post entity with updated field values.
+   */
+  update(post: Post): Promise<void>;
+
   delete(id: string): Promise<void>;
 }
 
