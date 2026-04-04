@@ -136,14 +136,8 @@ The CI workflow lives in `.github/workflows/pr-checks.yml` and runs on every PR 
 - **Commitizen (`cz`)**: Use `npm run commit` to get a guided commit message prompt.
 
 ### Release Process
-To cut a new release:
-```bash
-npm run release
-```
-This will:
-1. Bump the version in `package.json`.
-2. Generate/update `CHANGELOG.md`.
-3. Create a git tag.
+
+For the full, FAANG-tier release protocol (including branching strategy, feature flags, hotfixes, and the "Release Train" steps), please see [Release Management Playbook](release-management.md).
 
 ## 7. 🤖 AI Agent Rules
 
