@@ -1,0 +1,53 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# PRE-PUSH HOOK
+# Three gates before code reaches the remote:
+#   1. Block direct pushes to main/develop (must go through a PR).
+#   2. Run backend linter — catches anything lint-staged missed.
+#   3. Run backend tests  — ensures no broken logic is pushed.
+#
+# If ANY gate fails the push is ABORTED.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Gate 1: Protected branch guard ───────────────────────────────────────────
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "develop" ]; then
+  echo "==========================================================="
+  echo "❌ ERROR: Direct push to '$BRANCH' is not allowed."
+  echo "==========================================================="
+  echo "👉 Create a feature branch and open a Pull Request."
+  echo "==========================================================="
+  exit 1
+fi
+
+# ── Gate 2: Backend lint ─────────────────────────────────────────────────────
+echo ""
+echo "🔍 Running backend linter..."
+echo "-----------------------------------------------------------"
+cd backend || exit 1
+
+npm run lint
+if [ $? -ne 0 ]; then
+  echo "==========================================================="
+  echo "❌ ERROR: Linting failed. Push aborted."
+  echo "==========================================================="
+  exit 1
+fi
+
+# ── Gate 3: Backend tests ────────────────────────────────────────────────────
+echo ""
+echo "🧪 Running backend tests..."
+echo "-----------------------------------------------------------"
+npm run test -- --forceExit
+if [ $? -ne 0 ]; then
+  echo "==========================================================="
+  echo "❌ ERROR: Tests failed. Push aborted."
+  echo "==========================================================="
+  exit 1
+fi
+
+echo ""
+echo "✅ All pre-push checks passed. Pushing..."
