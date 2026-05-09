@@ -56,14 +56,17 @@ Items here were discovered during code reviews, implementation sessions, or arch
 
 ## Root Configuration
 
-### 4. Root `package.json` needs cleanup
+### ~~4. Root `package.json` needs cleanup~~ — ✅ Resolved 2026-04-04
 
-- **Discovered**: 2026-04-03 (Doc Regression Recovery)
-- **Severity**: High (but tracked here for awareness — separate Jira ticket recommended)
-- **Description**: The committed root `package.json` has 250+ transitive dependencies dumped into `dependencies` (likely from running `npm install` at root level). It's missing critical scripts (`prepare`, `release`, `lint:backend`, etc.), `lint-staged` config, and `commitizen` config.
-- **Impact**: Pre-commit hook (`lint-staged`) may not work correctly. Root-level scripts are broken.
-- **Recommended fix**: Restore the clean monorepo root `package.json` with only dev tool dependencies and re-run `npm install`.
-- **When**: Before or alongside the next commit.
+- **Resolved**: 2026-04-04 (branch `feature/SPS-18-improve-documentation`)
+- **Resolution**:
+  - Replaced 282-line bloated `package.json` with a clean 40-line monorepo manifest.
+  - Moved 250 transitive deps from `dependencies` to nothing (they were never direct deps).
+  - Added all missing scripts: `prepare`, `commit`, `lint:backend`, `test:backend`, `build:backend`, `format:check:backend`.
+  - Added `lint-staged` config at root (removed it from `backend/package.json` where it was never used).
+  - Added `commitizen` config (`cz-conventional-changelog`).
+  - `"prepare": "husky"` — correct Husky v9 initialization (replaces deprecated `husky install`).
+  - Version corrected from `1.0.0` → `0.1.0`.
 
 ---
 
