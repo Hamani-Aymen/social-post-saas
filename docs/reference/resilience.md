@@ -1,0 +1,79 @@
+# Resilience — Rules & Conventions
+
+> **Trio nav**: You are in `reference/` (rules).
+> For the theory (circuit breaker states, bulkhead explanation, chaos engineering) → [`learning/resilience.md`](../learning/resilience.md)
+> For planned chaos experiments → [`roadmaps/chaos-engineering.md`](../roadmaps/chaos-engineering.md)
+
+> [!IMPORTANT]
+> **Phase gate**: Full resilience patterns (circuit breakers, bulkheads) are Phase 3+. In Phase 2, apply timeouts and basic retry only for any new external API calls. The full stack is implemented when BullMQ workers and social platform integrations are built.
+
+---
+
+## 1. Mandatory Pattern Order for Every External Call
+
+When building any external adapter (social platform API, email service, webhook), apply patterns in this exact order:
+
+```
+1. Bulkhead      → limit concurrent connections (p-limit)
+2. Circuit Breaker → fail fast if unhealthy (opossum)
+3. Timeout        → never wait forever (axios timeout config)
+4. Retry          → recover from transient failures (axios-retry)
+```
+
+---
+
+## 2. Timeout Hierarchy (must be consistent)
+
+```
+DB query timeout (5s)
+  < HTTP adapter timeout (10s)
+  < Circuit breaker timeout (15s)
+  < NestJS request global timeout (30s)
+```
+
+If the inner timeout is longer than the outer timeout, the outer fires first and the inner keeps running as a zombie (wasting resources).
+
+---
+
+## 3. Retry Rules
+
+| Condition | Retry? |
+|---|---|
+| Network timeout | ✅ Yes — up to 4 times with exponential backoff |
+| `5xx` server error | ✅ Yes — but only if operation is idempotent |
+| `429 Too Many Requests` | ✅ Yes — respect `Retry-After` header delay |
+| `4xx` (except 429) | ❌ Never — bad request / forbidden won't fix on retry |
+| Auth error (`401`) | ❌ Never automatically — requires token refresh flow |
+
+---
+
+## 4. Circuit Breaker Settings (Phase 3 defaults)
+
+| Platform | Volume Threshold | Error Threshold | Reset Timeout |
+|---|---|---|---|
+| Twitter API | 10 calls in window | 50% failure | 30s |
+| LinkedIn API | 10 calls in window | 50% failure | 30s |
+| Generic webhook | 5 calls in window | 60% failure | 60s |
+
+---
+
+## 5. Bulkhead Concurrency Limits (Phase 3 defaults)
+
+| Adapter | Max concurrent |
+|---|---|
+| Twitter API | 10 |
+| LinkedIn API | 10 |
+| Email service | 5 |
+| Generic webhook | 3 |
+
+---
+
+## 6. What to Log on Resilience Events
+
+| Event | Level | Required fields |
+|---|---|---|
+| Circuit breaker opens | `warn` | `adapter`, `errorRate`, `circuitState` |
+| Circuit breaker half-open test | `info` | `adapter`, `circuitState` |
+| Circuit breaker closes | `info` | `adapter`, `circuitState` |
+| Retry attempt | `warn` | `adapter`, `attempt`, `maxAttempts`, `error` |
+| Bulkhead at capacity | `warn` | `adapter`, `active`, `limit` |
