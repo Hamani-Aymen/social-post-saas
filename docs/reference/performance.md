@@ -1,6 +1,13 @@
-## Performance & reliability – social-post-saas
+# Performance & Reliability — Rules & Conventions
 
-This document defines how to think about performance, scalability, and reliability in this system.
+> **Trio nav**: You are in `reference/` (rules).
+> For caching theory → [`learning/caching.md`](../learning/caching.md)
+> For database theory (N+1, pooling) → [`learning/database.md`](../learning/database.md)
+> For resilience patterns → [`reference/resilience.md`](./resilience.md)
+> For SLI/SLO targets → [`operational/sre-slos.md`](../operational/sre-slos.md)
+
+> [!NOTE]
+> **Learning sources**: [Node.js Performance Best Practices](https://nodejs.org/en/docs/guides/dont-block-the-event-loop) · [Use The Index, Luke](https://use-the-index-luke.com/) · [ByteByteGo — Caching](https://www.youtube.com/watch?v=U3RkDLtS7uY)
 
 ---
 
@@ -14,18 +21,25 @@ This document defines how to think about performance, scalability, and reliabili
 
 ## 2. Backend performance guidelines
 
+### 2.0 Node.js Performance Model
+Node.js is **single-threaded**. You must never block the event loop with synchronous intensive operations (e.g., massive `JSON.parse()`, `bcrypt.hashSync()`, synchronous file I/O). A single blocking endpoint degrades performance for ALL concurrent users.
+
+- **Scaling Mode**: Use PM2 in `fork` mode for simple deployment. When a single core hits >70% utilization, switch to `cluster` mode but ensure all state (rate limiting, sessions) is stored in Redis.
+
 ### 2.1 Database (PostgreSQL)
 
 - Use explicit indexes on:
   - Foreign keys.
   - Frequently filtered columns (e.g., `user_id`, `workspace_id`, `scheduled_for`, `status`).
 - Avoid:
-  - N+1 query patterns via eager loading or optimized queries.
-  - Over-fetching large result sets without pagination.
-- Always paginate or use cursors for:
+  - N+1 query patterns via eager loading or optimized queries. Log slow queries to proactively detect N+1 issues.
+  - Over-fetching large result sets without pagination. **Never use `SELECT *`** in critical endpoints.
+- Always paginate list endpoints — **prefer cursor-based pagination** over `OFFSET` for large datasets.
+  Apply pagination to:
   - Lists of posts.
   - Activity feeds.
   - Audit logs.
+- **Connection Pool Sizing**: Limit connections using the formula: `Max Pool Size = (Number of CPU cores on DB server × 2) + 1`. Do not over-provision; it consumes DB server RAM and causes OOM kills.
 
 Query optimization:
 
@@ -121,5 +135,10 @@ Targets (SLOs) can be defined later, but code and architecture should make it ea
 - Emit structured logs.
 - Add metrics and traces.
 
-See also `docs/backend-nestjs.md` for logging guidelines.
+### 5.1 Liveness vs Readiness Probes
+Implement specific health probes:
+- **Liveness (`/liveness`)**: Is the Node.js event loop responsive? Checked by PM2/Systemd. Returns 200.
+- **Readiness (`/readiness`)**: Can the application process traffic? Checks DB, Redis, and critical external APIs. If Redis or DB is down, it returns 503. This is used by CI/CD to determine if a deploy was successful or needs rolling back.
+
+See also [`reference/backend-nestjs.md`](./backend-nestjs.md) for logging guidelines. Use Winston for JSON-based structured logging to disk, and ensure log rotation (`pm2-logrotate`) is configured to prevent disk exhaustion.
 
