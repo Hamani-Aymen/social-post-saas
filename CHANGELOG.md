@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Root `package.json` restored to clean 40-line monorepo manifest: removed 250 transitive dependencies, corrected version to `0.1.0`, added all missing scripts (`prepare`, `commit`, `lint:backend`, `test:backend`, `build:backend`).
+- `"prepare": "husky"` script added — Husky v9 now initializes automatically on `npm install`. All three hooks updated from deprecated v8 format to v9 format (removed `_/husky.sh` sourcing).
+- `lint-staged` config moved from `backend/package.json` to root `package.json` with correct root-relative paths (`backend/src/**/*.ts`). The pre-commit hook now correctly finds and runs lint-staged.
+- `commitlint.config.js`: replaced incompatible external `commitlint-plugin-jira-rules` plugin with an inline `header-format` rule and custom `headerPattern` parser preset. Fully compatible with `@commitlint/cli` v20.
+
+### Changed
+
+- Documentation system restructured to trio pattern (`learning/`, `reference/`, `roadmaps/`). All internal paths updated.
+- 5 broken doc paths in `CONTRIBUTING.md` agent pre-flight section corrected.
+- Prisma version corrected to v7 in `docs/roadmaps/database-roadmap.md`.
+- Node.js version corrected to v22 in `docs/operational/ci-cd-architecture.md`.
+
+---
+
 ## [0.1.0] - 2026-04-04
 
 ### Added
