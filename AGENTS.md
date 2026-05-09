@@ -13,17 +13,17 @@ Before you propose a plan, modify files, or run write-capable tools, you MUST:
 1. **Read these core docs end-to-end:**
    - `README.md`
    - `CONTRIBUTING.md`
-   - `docs/learning-roadmap.md` ← **read this first after README**
-   - `docs/architecture.md`
-   - `docs/coding-standards.md`
-   - `docs/testing.md`
+   - `docs/roadmaps/learning-roadmap.md` ← **read this first after README**
+   - `docs/learning/architecture.md`
+   - `docs/reference/coding-standards.md`
+   - `docs/reference/testing.md`
 2. **Read previous agent decisions:**
    - `AGENTS_LOG.md` ← **Check this for recent work and decisions**
    - `CHANGELOG.md`
 3. **Read area-specific docs:**
-   - Backend work → `docs/backend-nestjs.md`
-   - Frontend work → `docs/frontend-flutter.md`
-4. **Respect phase gates (from `docs/learning-roadmap.md`):**
+   - Backend work → `docs/reference/backend-nestjs.md`
+   - Frontend work → `docs/reference/frontend-flutter.md`
+4. **Respect phase gates (from `docs/roadmaps/learning-roadmap.md`):**
    - Identify the current active phase before planning.
    - Do **not** propose or implement features belonging to a future phase, even if they seem useful (e.g., no Redis in Phase 1, no queues in Phase 2).
    - If the user explicitly asks you to cross a phase gate, call it out clearly and confirm.
@@ -64,11 +64,15 @@ When working on this repo, you MUST:
 - **Prefer existing patterns over inventing new ones**
   - Reuse existing DTOs, services, guards, interceptors, and utilities when possible.
   - Align with established widget/state patterns in the frontend.
-- **Keep code, tests, and docs in sync**
-  - Any non-trivial change in behavior must:
+- **Keep code, tests, and docs in sync — immediately and without being asked**
+  - Documentation updates are **part of the same task** as the code change. They are never a follow-up.
+  - You MUST NOT finish a task and wait for the user to say "update the docs". Update them as part of the task.
+  - Any non-trivial change in behavior must, in the same response:
     - Update or add tests.
-    - Update relevant docs in `docs/`.
-  - When in doubt, err on the side of adding a short explanation to the appropriate doc.
+    - Update every relevant doc in `docs/` (see the mandatory checklist in section 4).
+    - Update `AGENTS_LOG.md` with a session entry.
+    - Update `CHANGELOG.md` under `[Unreleased]`.
+  - Failure to do this is a violation of this guide, not a user preference.
 - **Be explicit about assumptions**
   - When you infer something (e.g., which ORM to use, what state management to prefer), clearly state the assumption and where it should be codified in docs.
 
@@ -80,7 +84,7 @@ When a user asks you to implement or change something:
 
 1. **Re-state the goal** in terms of this project’s architecture.
 2. **Cite relevant docs** you are basing your plan on:
-   - For example: “Based on `docs/architecture.md` and `docs/backend-nestjs.md`…”
+   - For example: “Based on `docs/learning/architecture.md` and `docs/reference/backend-nestjs.md`…”
 3. **Produce a plan that:**
    - Is scoped to the correct layer (backend vs frontend or both).
    - Calls out:
@@ -98,7 +102,7 @@ Do not skip directly to editing files without a documented, doc-aligned plan.
 When you start changing the repo:
 
 - **Backend changes (NestJS)**
-  - Follow `docs/backend-nestjs.md` for:
+  - Follow `docs/reference/backend-nestjs.md` for:
     - Module structure, DTOs, services, and controllers.
     - Validation, error handling, and logging.
     - PostgreSQL and Redis access patterns.
@@ -106,16 +110,31 @@ When you start changing the repo:
     - Direct raw SQL or Redis calls sprinkled across modules without encapsulation.
     - Inline business logic in controllers; use services instead.
 - **Frontend changes (Flutter)**
-  - Follow `docs/frontend-flutter.md` for:
+  - Follow `docs/reference/frontend-flutter.md` for:
     - Feature folder layout and state management.
     - Networking and error handling.
     - Theming, layout, and responsiveness.
 - **Testing**
-  - Always add or update tests as described in `docs/testing.md`.
+  - Always add or update tests as described in `docs/reference/testing.md`.
   - Do not introduce untested behavior in critical flows (auth, billing, posting, scheduling).
 - **Security and performance**
-  - Respect the guidelines in `docs/security.md` and `docs/performance-reliability.md`.
+  - Respect the guidelines in `docs/reference/security.md` and `docs/reference/performance.md`.
   - Call out any performance or security trade-offs in your explanation to the user.
+- **Mandatory doc update checklist** — run this after EVERY non-trivial change:
+
+  | What changed | Docs to update |
+  |---|---|
+  | Any code or config change | `AGENTS_LOG.md` (new session entry) + `CHANGELOG.md` (`[Unreleased]`) |
+  | New behavior / API contract | Relevant doc in `docs/reference/` or `docs/learning/` |
+  | New tooling or scripts (e.g., Husky, commitlint, scripts) | `docs/operational/git-workflow.md`, `CONTRIBUTING.md` |
+  | Phase progress (item completed) | `docs/roadmaps/learning-roadmap.md` checklist |
+  | Technical debt resolved | `docs/roadmaps/technical-debt.md` (move to Resolved) |
+  | Version bump of a library | `📌 Version Snapshot` table in the relevant `docs/learning/` doc |
+  | Architecture or module structure change | `docs/learning/architecture.md`, `docs/reference/backend-nestjs.md` |
+  | Test strategy change | `docs/reference/testing.md` |
+  | Security posture change | `docs/reference/security.md` |
+
+  > **You do not need user approval to update docs. Update them. Always.**
 
 ---
 
