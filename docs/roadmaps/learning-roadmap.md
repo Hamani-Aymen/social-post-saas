@@ -1,7 +1,13 @@
-## Learning Roadmap – social-post-saas
+# Learning Roadmap — Phase Gate Document
 
-This document is the **ground truth** for how this codebase evolves and why.
-It defines the 8-week phased learning plan: every feature added, every architectural decision made, and every refactor done must trace back to the phase it belongs to.
+> **Trio nav**: You are in `roadmaps/` (phase-gated plans).
+> This is the **master gate document**. Read this before planning any change.
+> For architecture depth → [`learning/architecture.md`](../learning/architecture.md)
+
+> [!IMPORTANT]
+> **Current phase: Phase 2 — Real Backend Thinking** (Weeks 3–4)
+> Active work: pagination, DB indexes, rate limiting, request logging.
+> Do NOT introduce Redis caching, BullMQ, or horizontal scaling yet.
 
 **Agents and contributors MUST read this before planning any change.**
 Any feature introduced too early (e.g., Redis caching in Phase 1, Kubernetes in Phase 2) is a violation of this plan and should be rejected.
@@ -41,9 +47,12 @@ Most engineers (and agents) skip the last 40%. Don't.
 | Microservices                     | Phase 4+     |
 | Kubernetes / container orchestration | Never in this plan |
 | Event sourcing                    | Never in this plan |
-| Pagination / DB indexing          | Phase 2      |
+| Pagination / DB indexing          | Phase 2 (✅ Pagination done, indexes in progress) |
 | Rate limiting                     | Phase 2      |
-| Centralized error handler         | Phase 1 ✅   |
+| Centralized error handler         | Phase 1 — ✅ **Completed** |
+
+> [!TIP]
+> Items marked **✅ Completed** are done — no restriction applies. Items showing a phase number are the **earliest** phase they may be introduced. Anything without a phase marker is permanently out of scope.
 
 **You MUST NOT:**
 
@@ -94,7 +103,7 @@ Most engineers (and agents) skip the last 40%. Don't.
 
 ---
 
-### Phase 2 – Real Backend Thinking (Weeks 3–4)
+### Phase 2 — Real Backend Thinking (Weeks 3–4) ▶ **CURRENT**
 
 **Goal**: Make the API feel professional and production-realistic.
 
@@ -115,11 +124,19 @@ Most engineers (and agents) skip the last 40%. Don't.
 - Request logging (correlation IDs)
 - Rate limiter (per-user or per-IP)
 
-**Learning materials for this phase:**
+**Phase 2 Active Deliverables Checklist:**
+- `[x]` Offset-based pagination on `GET /posts` *(completed 2026-03-13)*
+- `[ ]` DB indexes on `posts(user_id)`, `posts(status)`, `posts(created_at)`
+- `[ ]` In-memory rate limiter on `/auth/login` and `/auth/register`
+- `[ ]` Request logging with Correlation IDs (`X-Request-ID`)
+- `[x]` Centralized error handler *(completed in Phase 1)*
 
-- Hussein Nasser – DB internals
-- ByteByteGo – Rate limiting
-- AWS blog – Real scaling story
+**Learning materials for Phase 2:**
+- Hussein Nasser — [DB Internals for Developers](https://www.youtube.com/watch?v=HubezKbFL7E)
+- ByteByteGo — [Rate Limiting Algorithms](https://www.youtube.com/watch?v=FU4WlwfS3G0)
+- AWS Blog — [Distributed Rate Limiting](https://aws.amazon.com/blogs/architecture/rate-limiting-strategies-and-techniques/)
+- NestJS Docs — [Rate Limiting](https://docs.nestjs.com/security/rate-limiting)
+- NestJS Docs — [Logger](https://docs.nestjs.com/techniques/logger)
 
 ---
 
