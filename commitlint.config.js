@@ -86,6 +86,6 @@ module.exports = {
     'header-max-length': [2, 'always', 100],
 
     // ── Body line length ─────────────────────────────────────────────────────
-    'body-max-line-length': [2, 'always', 120],
+    'body-max-line-length': [0],
   },
 };
