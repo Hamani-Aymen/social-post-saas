@@ -72,31 +72,31 @@ commit → pre-commit hook → commit-msg hook → push → pre-push hook → PR
 
 ### 5.2 Husky Hooks
 
-All hooks live in `.husky/` at the repo root. Below is what each hook does:
+All hooks live in `.husky/` at the repo root. **Husky v9 format** — hooks are plain shell scripts, no `_/husky.sh` sourcing required. The `"prepare": "husky"` script in root `package.json` wires everything up automatically on `npm install`.
 
 #### `.husky/pre-commit`
-- **Gate 1**: Blocks direct commits to `main` or `develop`. Catches mistakes at commit time — before lint-staged even runs. This prevents wasted work (e.g., making 10 commits on `develop` only to have them blocked at push).
+- **Gate 1**: Blocks direct commits to `main` or `develop`.
 - **Gate 2**: Runs `lint-staged` on all staged files.
-  - lint-staged config is in the root `package.json` → `"lint-staged"` key.
-  - Currently scoped to `backend/src/**/*.ts` → `[eslint --fix, prettier --write]`.
+  - lint-staged config is in root `package.json` → `"lint-staged"` key.
+  - Scoped to `backend/src/**/*.ts` → `[eslint --fix, prettier --write]`.
 - **If any gate fails, the commit is aborted.**
 
 #### `.husky/commit-msg` (two-stage pipeline)
 - **Stage 1** (`.husky/commit-msg.js` — best-effort, non-blocking):
   - Extracts the Jira issue key from the current branch name (e.g., `feature/SPS-16-finish-phase-1` → `SPS-16`).
   - Auto-prefixes it to the commit message so you don't have to type it.
-  - Skips merge commits (they have their own format).
-  - Skips protected branches and branches without Jira keys.
+  - Skips merge commits, protected branches, and branches without Jira keys.
   - Example: you type `feat(posts): add update endpoint` → it becomes `SPS-16 feat(posts): add update endpoint`.
 - **Stage 2** (`commitlint` — strict, blocks on failure):
-  - Validates the final message against conventional commit format.
-  - Config is in `commitlint.config.js`.
-  - Enforces Jira key presence, type enum, and subject rules.
+  - Validates the final message against a custom inline `header-format` rule.
+  - Config in `commitlint.config.js`. Uses an **inline plugin** (no external packages).
+  - Enforces: `<JIRA-KEY> <type>(<optional-scope>): <description>`.
+  - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `ci`, `revert`.
 
 #### `.husky/pre-push`
 - **Gate 1**: Blocks direct pushes to `main` or `develop`.
 - **Gate 2**: Runs `npm run lint` from `backend/`.
-- **Gate 3**: Runs `npm run test` from `backend/`.
+- **Gate 3**: Runs `npm run test -- --forceExit` from `backend/`.
 - If any gate fails, the push is aborted.
 
 > [!TIP]
@@ -123,21 +123,23 @@ The CI workflow lives in `.github/workflows/pr-checks.yml` and runs on every PR 
 
 ## 6. Automation & Versioning
 
-- **Semantic Versioning**: We use `standard-version` to automate version bumps and changelog generation.
-- **Changelog**: The `CHANGELOG.md` is automatically updated on every release.
-- **Commit Linting**: Commit messages are validated against the conventional commit standard and must include a Jira issue key.
+- **Semantic Versioning**: We aim to use `standard-version` for version bumps and changelog generation.
+- **Changelog**: `CHANGELOG.md` is updated manually or via `standard-version` on each release.
+- **Commit Linting**: Commit messages are validated by an inline `commitlint` plugin (no external packages). The rule enforces the full `<JIRA-KEY> <type>(<scope>): <description>` format.
 
 ### Helpful CLI Tools
 
 - **GitHub CLI (`gh`)**: Create PRs directly from the terminal.
   ```bash
-  gh pr create --title "SP-24 feat(post): implement create post endpoint" --body-file .github/pull_request_template.md
+  gh pr create --title "SPS-24 feat(post): implement create post endpoint" --body-file .github/pull_request_template.md
   ```
-- **Commitizen (`cz`)**: Use `npm run commit` to get a guided commit message prompt.
+- **Commitizen (`cz`)**: Use `npm run commit` (from root) to get a guided commit message prompt.
 
 ### Release Process
 
-For the full, FAANG-tier release protocol (including branching strategy, feature flags, hotfixes, and the "Release Train" steps), please see [Release Management Playbook](release-management.md).
+For the full release protocol (branching strategy, feature flags, hotfixes, the "Release Train" steps) see [Release Management Playbook](release-management.md).
+
+---
 
 ## 7. 🤖 AI Agent Rules
 
@@ -149,7 +151,7 @@ For the full, FAANG-tier release protocol (including branching strategy, feature
 
 > [!TIP]
 > **Dependency Management**: This project uses a monorepo structure.
-> - **Root**: Contains repo-wide tools (Husky, commitlint, standard-version).
-> - **Backend**: Contains NestJS specific dependencies.
-> - **Frontend**: Contains Flutter specific code.
-> Use `npm run <script>` from the root for global tasks, or navigate to sub-folders for specific module development.
+> - **Root `package.json`**: Repo-wide dev tools only — Husky, commitlint, commitizen, lint-staged. Run `npm install` here to wire Husky v9 hooks automatically.
+> - **`backend/package.json`**: NestJS-specific dependencies. Run `npm install` inside `backend/` for backend-only work.
+> - **Frontend**: Flutter dependencies managed by `pubspec.yaml`.
+> Use `npm run <script>` from the root for global tasks (e.g., `npm run lint:backend`, `npm run test:backend`).
