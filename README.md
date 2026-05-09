@@ -56,7 +56,7 @@ This repository is intentionally designed to follow **high-end engineering pract
 
 ### Security & best practices
 
-- JWT-based or equivalent authentication (documented in `docs/security.md`).
+- JWT-based or equivalent authentication (documented in `docs/reference/security.md`).
 - Input validation via DTOs and Nest validation pipes.
 - Strong environment configuration and secret handling.
 - Rate limiting and safe defaults for HTTP security headers.
@@ -64,7 +64,7 @@ This repository is intentionally designed to follow **high-end engineering pract
 ### Engineering & DevOps (direction)
 
 - GitHub Issues + Projects + Labels as lightweight project management.
-- Husky + lint-staged (documented in `docs/coding-standards.md`) to keep backend commits clean.
+- Husky + lint-staged (documented in `docs/reference/coding-standards.md`) to keep backend commits clean.
 - CI-ready structure (tests, linting, and coverage scripts are defined for backend once dependencies are installed).
 
 ---
@@ -97,7 +97,7 @@ Planned structure (will evolve as the product grows):
 - `backend/` – NestJS application, database migrations, backend tests
 - `frontend/` – Flutter application, UI, domain logic, frontend tests
 - `docs/` – Architecture, coding standards, testing, security, performance
-  - `docs/learning-roadmap.md` – **8-week phased learning plan and phase gates** (mandatory read)
+  - `docs/roadmaps/learning-roadmap.md` – **8-week phased learning plan and phase gates** (mandatory read)
 - `CHANGELOG.md` – Tracks project versioning and history.
 - `AGENTS_LOG.md` – Tracks AI agent interactions, decisions, and session context.
 - `AGENTS.md` – Mandatory pre-flight checklist for AI assistants and bots.
@@ -112,11 +112,11 @@ Planned structure (will evolve as the product grows):
 **Any human contributor _or_ automated agent MUST read the following _before_ planning or editing anything in this repository:**
 
 1. `AGENTS.md`
-2. `docs/learning-roadmap.md` ← **read this second** — defines the active phase and what is in/out of scope
-3. `docs/architecture.md`
-4. `docs/coding-standards.md`
-5. `docs/backend-nestjs.md` and/or `docs/frontend-flutter.md` (depending on what you touch)
-6. `docs/testing.md`
+2. `docs/roadmaps/learning-roadmap.md` ← **read this second** — defines the active phase and what is in/out of scope
+3. `docs/learning/architecture.md`
+4. `docs/reference/coding-standards.md`
+5. `docs/reference/backend-nestjs.md` and/or `docs/reference/frontend-flutter.md` (depending on what you touch)
+6. `docs/reference/testing.md`
 
 If you cannot follow these documents, **do not make changes**.
 
@@ -141,9 +141,9 @@ Until the actual app code and tooling are added, this section outlines the inten
 
 Exact commands, environment variables, and scripts will be documented in:
 
-- `docs/backend-nestjs.md`
-- `docs/frontend-flutter.md`
-- `docs/testing.md`
+- `docs/reference/backend-nestjs.md`
+- `docs/reference/frontend-flutter.md`
+- `docs/reference/testing.md`
 
 ---
 
