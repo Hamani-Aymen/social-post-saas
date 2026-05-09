@@ -1,6 +1,7 @@
-## Frontend guide – Flutter
+# Frontend — Rules & Conventions (Flutter)
 
-This document defines how the Flutter frontend should be structured, how state management works, and how it communicates with the backend.
+> **Trio nav**: You are in `reference/` (rules).
+> For coding standards (naming, error handling) → [`reference/coding-standards.md`](./coding-standards.md)
 
 ---
 
@@ -126,7 +127,7 @@ Details and concrete tokens should be documented in this file as they are introd
 
 ## 6. Testing (frontend)
 
-See `docs/testing.md` for testing strategy. High-level expectations:
+See [`reference/testing.md`](./testing.md) for testing strategy. High-level expectations:
 
 - **Unit tests**:
   - For pure logic (state notifiers/blocs, repositories, utilities).
