@@ -4,6 +4,63 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-04-04 (Documentation Perfection Pass)
+
+### Summary
+
+Full documentation restructuring and review pass. Transitioned all docs to the trio pattern (`learning/` theory + sources, `reference/` rules, `roadmaps/` phase-gated plans). Addressed all findings from an external documentation review (11 issues, ranging from broken paths to version mismatches).
+
+### Changes Made
+
+- **New `docs/README.md`**: Master documentation index — all agents read this before anything else.
+- **New `docs/learning/` documents** (each with `📚 Sources & References` and `📌 Version Snapshot`):
+  - `ddd.md`, `background-jobs.md`, `caching.md`, `database.md`, `resilience.md`
+- **Rewrote all `reference/` docs**: Rules-only, trio-nav headers, Phase 2 status callouts, stale paths fixed.
+- **Rewrote all `roadmaps/`**: Phase gate alerts, current-phase markers, linked sources, step-by-step plans.
+- **`CONTRIBUTING.md`**: Fixed 5 broken doc paths in agent pre-flight section (was pointing to flat paths).
+- **`docs/roadmaps/learning-roadmap.md`**: Fixed duplicate Goal line, marked pagination ✅ as complete, clarified phase gate table ambiguity.
+- **`docs/roadmaps/database-roadmap.md`**: Corrected Prisma version v6 → **v7** (matches codebase).
+- **`docs/operational/ci-cd-architecture.md`**: Corrected Node.js version v20 → **v22** (matches CI per 2026-03-17 session).
+- **`docs/roadmaps/caching-roadmap.md`**: Rewrote stale sections 2–3; now matches tone and structure of other roadmaps.
+- **`docs/roadmaps/ci-cd-roadmap.md`**: Replaced sparse duplicate content with a proper current-state table + Phase 2 checklist + Phase 3 plan.
+- **`docs/reference/performance.md`**: Fixed orphaned list items in section 2.1.
+- **`docs/operational/release-management.md`**: Added explicit agent git-ban callout.
+- **Root `package.json`**: Replaced 282-line bloated file (250 transitive deps) with clean 40-line monorepo manifest. Added `"prepare": "husky"`, proper scripts, `lint-staged` config at root. Version corrected `1.0.0` → `0.1.0`. Resolves AGENTS_LOG outstanding issue #1.
+- **`backend/package.json`**: Removed `lint-staged` config (it was never read from here; the pre-commit hook runs from root).
+- **`.husky/pre-commit`, `.husky/commit-msg`, `.husky/pre-push`**: Updated from Husky v8 format to **Husky v9 format** (removed deprecated `_/husky.sh` sourcing).
+- **`commitlint.config.js`**: Replaced incompatible `commitlint-plugin-jira-rules` external plugin with an inline `header-format` rule and custom `headerPattern` parser preset. Resolves AGENTS_LOG outstanding issue #2.
+- **`docs/operational/git-workflow.md`**: Updated to reflect Husky v9, inline commitlint plugin, correct `npm run` commands.
+- **`docs/roadmaps/technical-debt.md`**: Marked root `package.json` item (ℙ4) as ✅ resolved.
+
+### Outstanding Issues (Carried Forward)
+
+1. ~~**🔴 Root `package.json` is broken**~~ — ✅ **Resolved 2026-04-04**
+   - Replaced with clean 40-line manifest. Husky, commitlint, commitizen, lint-staged all correctly wired.
+
+2. ~~**🟠 `commitlint.config.js` decision (external vs. inline plugin)**~~ — ✅ **Resolved 2026-04-04**
+   - Decision: **inline plugin wins**. External `commitlint-plugin-jira-rules` v1.6 is incompatible with `@commitlint/cli` v20.
+   - Inline `header-format` rule validates the complete `<JIRA-KEY> <type>(<scope>): <description>` pattern using a single regex.
+   - Custom `headerPattern` parser preset added so commitlint correctly extracts `type` from the prefixed format.
+
+3. **🟡 Husky hooks improvements** (original Outstanding Issue #3):
+   - Auto-prefix Jira key from branch name — ✅ **Done** (`.husky/commit-msg.js` was already implemented).
+   - Branch protection in `pre-commit` — ✅ **Done** (already in place).
+   - Merge commit handling — ✅ **Done** (handled in `commit-msg.js` line 37).
+   - **Status**: All three sub-items were already implemented. The original issue was a false alarm — the hooks weren’t running because Husky wasn’t initialized, not because the hooks were missing.
+
+### Key Context for Future Agents
+
+- **All doc paths are now hierarchical**. Never reference flat paths like `docs/architecture.md`. Always use `docs/learning/architecture.md`, `docs/reference/backend-nestjs.md`, etc.
+- **Every `learning/` doc has a `📌 Version Snapshot`**. When a major library version changes, check the relevant learning doc and update it.
+- **The Phase 2 checklist** in `learning-roadmap.md` is the canonical progress tracker. Mark items `[x]` when completed.
+- **Node.js is v22 in CI** (not v20). Prisma is v7 (not v6). Both are now correct in docs.
+- **Husky v9 is in use**. The `"prepare": "husky"` script in root `package.json` is all that’s needed. Do NOT suggest `husky install` — it is deprecated in v9.
+- **commitlint uses an inline plugin** (`commitlint.config.js`). Do NOT add or reference `commitlint-plugin-jira-rules` — it is incompatible with `@commitlint/cli` v20.
+- **lint-staged config is in root `package.json`** (not in `backend/package.json`). The pre-commit hook runs `npx lint-staged` from the repo root.
+
+---
+
+
 ## Session: 2026-04-03 (Code Review & Doc Regression Recovery)
 
 ### Summary
