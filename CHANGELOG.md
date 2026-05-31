@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `docs/reference/background-jobs.md` — background jobs rules & conventions.
+- `docs/roadmaps/chaos-engineering.md` — Chaos Engineering Roadmap (Phase 4).
+
 ### Fixed
 
 - Root `package.json` restored to clean 40-line monorepo manifest: removed 250 transitive dependencies, corrected version to `0.1.0`, added all missing scripts (`prepare`, `commit`, `lint:backend`, `test:backend`, `build:backend`).

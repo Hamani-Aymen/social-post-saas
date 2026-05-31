@@ -4,6 +4,33 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-05-09 (Doc Fixes Pass)
+
+### Summary
+
+Fixed multiple documentation issues across reference, learning, and roadmaps docs. Verified each finding against current code, fixing only still-valid issues. Also cleaned up root package.json.
+
+### Changes Made
+
+- **`docs/reference/background-jobs.md`**: Fixed misleading `removeOnFail` comment (was "Keep DLQ entries for 7 days", corrected to "Keep last 100 failed jobs (count-based; time-based DLQ retention handled separately)"). Added AGENTS_LOG entry for this reference doc.
+- **`docs/roadmaps/chaos-engineering.md`**: Added AGENTS_LOG entry — roadmap doc exists but was never logged.
+- **`docs/reference/coding-standards.md`**: Fixed incorrect doc paths — changed `docs/backend-nestjs.md` to `docs/reference/backend-nestjs.md` (line 40) and `docs/frontend-flutter.md` to `docs/reference/frontend-flutter.md` (line 89).
+- **`docs/reference/frontend-flutter.md`**: Fixed folder path — changed `feature/presentation` to `features/<feature>/presentation` (line 59).
+- **`docs/learning/resilience.md`**: Clarified p-limit ESM status — changed "v4+ switched to ESM-only" to "v4+ (including v5) switched to ESM-only".
+- **`docs/reference/resilience.md`**: (1) Removed "DB query timeout (5s)" from Timeout Hierarchy — now explicitly applies to external calls only. (2) Added explicit time window to Volume Threshold — "10 calls in 60-second rolling window" and "5 calls in 60-second rolling window", plus note explaining rolling window.
+- **`docs/reference/domain-patterns.md`**: Added link to Result type definition near use case signature — points to `backend/src/common/core/Result.ts`.
+- **`docs/reference/security.md`**: Separated Phase 2 vs Phase 3 rate limiting guidance — Phase 2 now explicitly states in-memory, per-IP; Phase 3 states Redis-backed, per-user with Rate Limiter Factory.
+- **`docs/roadmaps/technical-debt.md`**: Replaced 3 Windows absolute file URIs (file:///c:/dev/...) with relative paths — update-post.use-case.ts, prisma-post.repository.ts, posts.controller.ts now use relative links.
+- **`package.json`**: (1) Removed unused devDependencies `@commitlint/config-conventional` and `commitlint-plugin-jira-rules` (no longer referenced in commitlint.config.js). (2) Added `eslint` ^9.0.0 and `prettier` ^3.0.0 to root devDependencies so lint-staged can find the binaries.
+
+### Key Context for Future Agents
+
+- **Phase 2 active** — DB indexing, rate limiting, request logging in progress. Phase 3 will bring Redis caching and BullMQ.
+- **lint-staged at root** — now has its own eslint/prettier in root devDependencies (Option A chosen over JS config).
+- **All docs use relative paths** — no more `file:///` or absolute Windows paths in markdown.
+
+---
+
 ## Session: 2026-04-04 (Documentation Perfection Pass)
 
 ### Summary
