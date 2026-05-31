@@ -17,12 +17,12 @@
   },
   "devDependencies": {
     "@commitlint/cli": "^20.4.4",
-    "@commitlint/config-conventional": "^20.4.4",
     "commitizen": "^4.3.1",
-    "commitlint-plugin-jira-rules": "^1.6.4",
     "cz-conventional-changelog": "^3.3.0",
+    "eslint": "^9.0.0",
     "husky": "^9.1.7",
-    "lint-staged": "^15.5.0"
+    "lint-staged": "^15.5.0",
+    "prettier": "^3.0.0"
   },
   "lint-staged": {
     "backend/src/**/*.ts": [
