@@ -18,7 +18,7 @@ Items here were discovered during code reviews, implementation sessions, or arch
   - Let the DB handle it via Prisma's `@updatedAt` directive in `schema.prisma`, OR
   - Use the entity's timestamp in the repository (`post.updatedAt`) instead of `new Date()`.
 - **When**: Phase 2 cleanup or next time `Post` entity is modified.
-- **Files**: [update-post.use-case.ts](file:///c:/dev/social-post-saas/backend/src/modules/posts/application/use-cases/update-post.use-case.ts#L78), [prisma-post.repository.ts](file:///c:/dev/social-post-saas/backend/src/modules/posts/infrastructure/prisma-post.repository.ts#L98)
+- **Files**: [update-post.use-case.ts](backend/src/modules/posts/application/use-cases/update-post.use-case.ts#L78), [prisma-post.repository.ts](backend/src/modules/posts/infrastructure/prisma-post.repository.ts#L98)
 
 ### 2. String-based error matching in controller
 
@@ -34,7 +34,7 @@ Items here were discovered during code reviews, implementation sessions, or arch
   }
   ```
 - **When**: Phase 2 — when input validation improvements are implemented (already a Phase 2 Jira ticket).
-- **Files**: [posts.controller.ts](file:///c:/dev/social-post-saas/backend/src/modules/posts/presentation/posts.controller.ts#L118)
+- **Files**: [posts.controller.ts](backend/src/modules/posts/presentation/posts.controller.ts#L118)
 
 ### 3. Status recalculation may override PUBLISHED
 
@@ -50,7 +50,7 @@ Items here were discovered during code reviews, implementation sessions, or arch
   }
   ```
 - **When**: When the publishing/posting flow is implemented (likely Phase 3+).
-- **Files**: [update-post.use-case.ts](file:///c:/dev/social-post-saas/backend/src/modules/posts/application/use-cases/update-post.use-case.ts#L75)
+- **Files**: [update-post.use-case.ts](backend/src/modules/posts/application/use-cases/update-post.use-case.ts#L75)
 
 ---
 
