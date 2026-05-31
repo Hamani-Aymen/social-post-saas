@@ -14,7 +14,7 @@ A single-service failure can bring down an entire system if dependencies are not
 ```
 Combined uptime = 0.999 × 0.999 × 0.999 × 0.999 = 99.6%
 ```
-That's 3.5 hours of downtime per year caused by external services you don't control.
+That's ≈35.1 hours of downtime per year caused by external services you don't control.
 
 **Without resilience**: When Twitter API slows to 10s response times, your Node.js event loop fills with pending HTTP requests. CPU and memory spike. Other endpoints (unrelated to Twitter) become slow. Users experience 100% degradation.
 
@@ -170,4 +170,4 @@ See [`roadmaps/chaos-engineering.md`](../roadmaps/chaos-engineering.md) for spec
 | axios-retry | v4.x | https://github.com/softonic/axios-retry/blob/master/CHANGELOG.md |
 
 > [!NOTE]
-> `p-limit` v4 switched to ESM-only (no CommonJS). If upgrading, re-verify import syntax in the bulkhead wrapper and ensure your TypeScript `moduleResolution` config supports it.
+> `p-limit` v4+ (including v5) switched to ESM-only (no CommonJS). If upgrading, re-verify import syntax in the bulkhead wrapper and ensure your TypeScript `moduleResolution` config supports it.

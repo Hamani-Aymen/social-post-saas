@@ -20,7 +20,7 @@ A cache is a fast key-value store that sits between your application and the dat
 - Acceptable staleness window exists (e.g., post counts can be 5min stale)
 
 **When caching is NOT appropriate:**
-- Authentication tokens (must validate live every time)
+- Authentication tokens — validate signature and expiry on first encounter, but cached decoded/validated claims (or session lookup results and derived permissions) may be stored for the token TTL or shorter.
 - Payment/billing data (stale = incorrect charges)
 - Any data where the user expects immediate consistency after mutation
 

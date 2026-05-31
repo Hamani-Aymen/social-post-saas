@@ -93,7 +93,7 @@ Attempt 4 fails → wait 8s  + random(0–500ms) → retry → FAILED
 
 Why jitter (randomness)? Without it, many parallel jobs that all failed together will all retry at the exact same time, creating a "Thundering Herd" that floods the downstream API.
 
-**Never retry on `4xx` errors** (except `429 Rate Limited`). A `400 Bad Request` or `403 Forbidden` will fail again no matter how many times you retry it.
+**Generally avoid retrying 4xx client errors**, but retry 408 (Request Timeout), 425 (Too Early), and 429 (Too Many Requests/Rate Limited). A `400 Bad Request` or `403 Forbidden` will fail again no matter how many times you retry it.
 
 ---
 
