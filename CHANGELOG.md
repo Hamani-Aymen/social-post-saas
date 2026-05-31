@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `docs/reference/background-jobs.md` — background jobs rules & conventions.
+- "build" commit type to commitlint.config.js — for changes related to build system or external dependencies.
+- `docs/reference/background-jobs.md` — background jobs rules &amp; conventions.
 - `docs/roadmaps/chaos-engineering.md` — Chaos Engineering Roadmap (Phase 4).
 
 ### Fixed

@@ -14,16 +14,17 @@
  */
 
 const ALLOWED_TYPES = [
-  'feat',     // new feature
-  'fix',      // bug fix
-  'docs',     // documentation only
-  'style',    // formatting, no logic change
-  'refactor', // neither feat nor fix
-  'perf',     // performance improvement
-  'test',     // adding or fixing tests
-  'chore',    // build process, tooling
-  'ci',       // CI/CD configuration
-  'revert',   // reverts a previous commit
+  "feat", // new feature
+  "fix", // bug fix
+  "docs", // documentation only
+  "style", // formatting, no logic change
+  "refactor", // neither feat nor fix
+  "perf", // performance improvement
+  "test", // adding or fixing tests
+  "chore", // build process, tooling
+  "ci", // CI/CD configuration
+  "revert", // reverts a previous commit
+  "build", // build system or external dependencies
 ];
 
 /**
@@ -34,7 +35,7 @@ const ALLOWED_TYPES = [
  *   Group 4: subject          e.g. add update endpoint
  */
 const HEADER_PATTERN = new RegExp(
-  `^([A-Z]+-\\d+)\\s(${ALLOWED_TYPES.join('|')})(?:\\(([^)]*)\\))?!?:\\s(.+)$`,
+  `^([A-Z]+-\\d+)\\s(${ALLOWED_TYPES.join("|")})(?:\\(([^)]*)\\))?!?:\\s(.+)$`,
 );
 
 module.exports = {
@@ -45,8 +46,8 @@ module.exports = {
   parserPreset: {
     parserOpts: {
       headerPattern: HEADER_PATTERN,
-      headerCorrespondence: ['jiraKey', 'type', 'scope', 'subject'],
-      issuePrefixes: ['SPS-'],
+      headerCorrespondence: ["jiraKey", "type", "scope", "subject"],
+      issuePrefixes: ["SPS-"],
     },
   },
   plugins: [
@@ -61,16 +62,16 @@ module.exports = {
          * Invalid: bad commit no type
          * Invalid: SPS-18 badtype: description  (not in ALLOWED_TYPES)
          */
-        'header-format': ({ header }) => {
+        "header-format": ({ header }) => {
           // Merge commits are handled by Git — skip them
-          if ((header ?? '').startsWith('Merge')) return [true];
+          if ((header ?? "").startsWith("Merge")) return [true];
 
-          const valid = HEADER_PATTERN.test(header ?? '');
+          const valid = HEADER_PATTERN.test(header ?? "");
           return [
             valid,
             `Commit message must follow the format:\n\n` +
               `  SPS-18 <type>(<optional-scope>): <description>\n\n` +
-              `Allowed types: ${ALLOWED_TYPES.join(', ')}\n\n` +
+              `Allowed types: ${ALLOWED_TYPES.join(", ")}\n\n` +
               `Got: "${header}"\n\n` +
               `Tip: name your branch feature/SPS-XX-... and the hook auto-prefixes the Jira key.`,
           ];
@@ -80,12 +81,12 @@ module.exports = {
   ],
   rules: {
     // ── Single rule that validates the entire format ─────────────────────────
-    'header-format': [2, 'always'],
+    "header-format": [2, "always"],
 
     // ── Header length ────────────────────────────────────────────────────────
-    'header-max-length': [2, 'always', 100],
+    "header-max-length": [2, "always", 100],
 
     // ── Body line length ─────────────────────────────────────────────────────
-    'body-max-line-length': [0],
+    "body-max-line-length": [0],
   },
 };

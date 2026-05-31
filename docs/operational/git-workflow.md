@@ -91,7 +91,7 @@ All hooks live in `.husky/` at the repo root. **Husky v9 format** — hooks are 
   - Validates the final message against a custom inline `header-format` rule.
   - Config in `commitlint.config.js`. Uses an **inline plugin** (no external packages).
   - Enforces: `<JIRA-KEY> <type>(<optional-scope>): <description>`.
-  - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `ci`, `revert`.
+  - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `ci`, `revert`, `build`.
 
 #### `.husky/pre-push`
 - **Gate 1**: Blocks direct pushes to `main` or `develop`.

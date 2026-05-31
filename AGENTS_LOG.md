@@ -4,6 +4,23 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-05-31 (Add "build" Commit Type)
+
+### Summary
+
+Added "build" to the allowed commit types in commitlint.config.js to support build system and dependency changes. Also updated documentation to reflect this change.
+
+### Changes Made
+
+- **`commitlint.config.js`**: Added "build" to ALLOWED_TYPES array (comment: "build system or external dependencies").
+- **`docs/operational/git-workflow.md`**: Updated allowed types list to include "build".
+
+### Key Context for Future Agents
+
+- "build" is now an allowed commit type for changes related to build system or external dependencies.
+
+---
+
 ## Session: 2026-05-09 (Doc Fixes Pass)
 
 ### Summary
