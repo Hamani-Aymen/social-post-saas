@@ -53,8 +53,21 @@ Workers handle:
 
 ## PostTarget State Machine
 
-- Pending → Publishing → Published
-- Failed → Retry → Published
+- **Pending → Publishing**: Job picked up by worker
+- **Publishing → Published**: Successful API call (terminal success state)
+- **Publishing → Failed**: API error or timeout
+- **Failed → Retry → Publishing**: Transient error triggers retry backoff
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Publishing
+    Publishing --> Published : Success
+    Publishing --> Failed : Error
+    Failed --> Retry : Transient Error
+    Retry --> Publishing : Backoff complete
+    Published --> [*]
+```
 
 ## Notes
 

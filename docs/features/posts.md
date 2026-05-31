@@ -19,4 +19,4 @@
 - **Redis**: Queue backend storing the jobs and delayed executions.
 
 ## 4. Frontend Integration
-Flutter communicates primary via REST endpoints, mapping to Application Use Cases. It listens to WebSocket or Pulls (refresh) to notice background status transformations from `Scheduled` to `Published`.
+Flutter communicates primarily via REST endpoints, mapping to Application Use Cases. It listens to WebSockets or polls (refreshes) to detect background status changes from `Scheduled` to `Published`.
