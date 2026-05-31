@@ -56,7 +56,7 @@ Guidelines (tool-agnostic but compatible with both):
 
 When adding new state:
 
-- Place state-related classes (notifiers/blocs/providers) under `feature/presentation` or a subfolder like `presentation/state/`.
+- Place state-related classes (notifiers/blocs/providers) under `features/<feature>/presentation` or a subfolder like `presentation/state/`.
 - Document any non-obvious behavior in code comments and, if cross-cutting, in this doc.
 
 ---

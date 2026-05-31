@@ -96,13 +96,23 @@ Frontend:
 
 ## 6. Rate limiting and abuse protection
 
-- Use Redis-backed rate limiting for:
-  - Authentication endpoints (login, password reset).
-  - High-risk endpoints (account linking, posting, scheduling).
-- Use a **Rate Limiter Factory**: Do not scatter raw `rateLimit({...})` calls. Create a factory function to centralize standard headers (e.g. `draft-7`), custom `message` structures, and standardized logging for when limits are exceeded.
-- Implement:
-  - Reasonable limits per IP and per user.
-  - Transparent error messages when limits are exceeded.
+### Phase 2 (in-memory, per-IP)
+
+- Use in-memory rate limiting for authentication routes (login, password reset) and high-risk endpoints.
+- Implementers may use simple `rateLimit({...})` calls or a basic in-memory Rate Limiter Factory for standardized headers, custom messages, and logging.
+
+### Phase 3 (Redis-backed, per-user)
+
+- Upgrade to Redis-backed, per-user rate limiting for centralized control.
+- Use a **Rate Limiter Factory**: Replace raw `rateLimit({...})` calls with a factory function that centralizes:
+  - Standardized headers (e.g., `draft-7`)
+  - Custom message structures
+  - Logging for exceeded limits
+  - Transparent error messages
+- Apply to:
+  - Authentication endpoints (login, password reset)
+  - High-risk endpoints (account linking, posting, scheduling)
+- Implement reasonable limits per IP and per user.
 
 Consider:
 

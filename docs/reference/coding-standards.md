@@ -37,7 +37,7 @@ Any deviation from these standards should be clearly justified in the PR descrip
 
 ### 2.2 File and folder structure
 
-- Align with `docs/backend-nestjs.md`:
+- Align with `docs/reference/backend-nestjs.md`:
   - `backend/src/modules/<domain>/`
     - `domain/` (Entities, Value Objects, Domain Errors)
     - `application/` (UseCases, DTOs)
@@ -86,7 +86,7 @@ Any new dependency must be:
 
 ### 3.2 Structure and patterns
 
-- Align with `docs/frontend-flutter.md`:
+- Align with `docs/reference/frontend-flutter.md`:
   - Feature-first layout under `lib/features/`.
   - Shared infrastructure under `lib/core/`.
 - State management:

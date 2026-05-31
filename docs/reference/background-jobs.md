@@ -61,7 +61,7 @@ await queue.add('publish-post', jobPayload, {
     delay: 1_000,  // 1s base → 2s → 4s → 8s
   },
   removeOnComplete: 500,   // Keep last 500 completed for audit
-  removeOnFail: 100,       // Keep DLQ entries for 7 days (via separate retention)
+  removeOnFail: 100,       // Keep last 100 failed jobs (count-based; time-based DLQ retention handled separately)
 });
 ```
 

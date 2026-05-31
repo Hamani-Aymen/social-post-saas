@@ -76,7 +76,7 @@ if (content.isFailure) {
 ## 4. Use Case Rules
 
 - Every use case has exactly **one** `execute()` method.
-- Use case signatures: `execute(dto: InputDto): Promise<Result<OutputDto, AppError>>`
+- Use case signatures: `execute(dto: InputDto): Promise<Result<OutputDto, AppError>>` — see [`Result`](backend/src/common/core/Result.ts) for the type definition; use `Result.ok()` for success and `Result.fail()` for errors.
 - Use cases depend only on repository **interfaces**, never on Prisma directly.
 - Use cases must not contain HTTP-related code (no `Request`, `Response`, `HttpStatus`).
 
