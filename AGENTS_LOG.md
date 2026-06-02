@@ -4,6 +4,27 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-06-01 (Product roadmap, refactors, integrations, Flutter shell)
+
+### Summary
+
+Implemented the full "Documentation, product roadmap, and pre-v1 refactors" plan: product docs (PRODUCT_ROADMAP, FEATURE_CATALOG, ADRs), Result/AppError refactor, hexagonal folder renames, Phase 2 API polish (rate limit, correlation IDs, status index), LinkedIn integrations module with sync publish, and Flutter v0.2 Android shell.
+
+### Changes Made
+
+- **Docs**: `docs/product/`, `docs/adr/` (ADR-001 LinkedIn, ADR-002 Result, ADR-003 folders), `docs/ai/GOVERNANCE.md`, `docs/features/auth.md`, `docs/features/integrations.md`, `docs/learning/ecosystem-lessons.md`, postmortem template; updated `docs/README.md`, `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, learning-roadmap, backend-nestjs, frontend-flutter, posts feature, technical-debt.
+- **Backend**: `common/domain/result.ts`, `AppError` hierarchy, `unwrapResult()`, `CommonModule` (correlation + request logging), `AuthRateLimitGuard`, module folders `primary-adapters` / `secondary-adapters`, `integrations/` module, `SocialAccount` Prisma model, `POST /posts/:id/publish`, `.env.example`.
+- **Frontend**: `frontend/` Flutter app (Riverpod, Dio, auth + posts + publish UI).
+
+### Key Context for Future Agents
+
+- **v1.0 LinkedIn**: use `LINKEDIN_USE_MOCK=true` for local demo without LinkedIn developer app.
+- **OAuth state**: in-memory `Map` in `LinkedInOAuthService` — not multi-instance safe (Phase 3).
+- **Flutter**: run `flutter create . --platforms=android` in `frontend/` if `android/` folder missing; API via `--dart-define=API_BASE_URL=...`.
+- **Import Result**: use `common/domain/result` (`ok`/`fail` or `Result.ok`/`Result.fail`); avoid duplicate type/value export in `common/types/result.ts`.
+
+---
+
 ## Session: 2026-05-31 (Add "build" Commit Type)
 
 ### Summary

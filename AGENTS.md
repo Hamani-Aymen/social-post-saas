@@ -13,7 +13,8 @@ Before you propose a plan, modify files, or run write-capable tools, you MUST:
 1. **Read these core docs end-to-end:**
    - `README.md`
    - `CONTRIBUTING.md`
-   - `docs/roadmaps/learning-roadmap.md` ← **read this first after README**
+   - `docs/roadmaps/learning-roadmap.md` ← **learning phase gates** (Redis, BullMQ, etc.)
+   - `docs/product/PRODUCT_ROADMAP.md` ← **what to ship** (API + Android per version)
    - `docs/learning/architecture.md`
    - `docs/reference/coding-standards.md`
    - `docs/reference/testing.md`
@@ -128,6 +129,9 @@ When you start changing the repo:
   | New behavior / API contract | Relevant doc in `docs/reference/` or `docs/learning/` |
   | New tooling or scripts (e.g., Husky, commitlint, scripts) | `docs/operational/git-workflow.md`, `CONTRIBUTING.md` |
   | Phase progress (item completed) | `docs/roadmaps/learning-roadmap.md` checklist |
+  | Product version progress | `docs/product/PRODUCT_ROADMAP.md` checklists |
+  | New product idea / deprioritization | `docs/product/FEATURE_CATALOG.md` |
+  | Architectural decision | New or updated file in `docs/adr/` |
   | Technical debt resolved | `docs/roadmaps/technical-debt.md` (move to Resolved) |
   | Version bump of a library | `📌 Version Snapshot` table in the relevant `docs/learning/` doc |
   | Architecture or module structure change | `docs/learning/architecture.md`, `docs/reference/backend-nestjs.md` |

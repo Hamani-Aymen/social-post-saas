@@ -9,12 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- "build" commit type to commitlint.config.js — for changes related to build system or external dependencies.
-- `docs/reference/background-jobs.md` — background jobs rules &amp; conventions.
-- `docs/roadmaps/chaos-engineering.md` — Chaos Engineering Roadmap (Phase 4).
+- Product documentation: [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md), [`FEATURE_CATALOG.md`](docs/product/FEATURE_CATALOG.md), [`VERSIONING.md`](docs/product/VERSIONING.md).
+- ADRs: ADR-001 (LinkedIn v1), ADR-002 (Result pattern), ADR-003 (hexagonal folders); [`docs/ai/GOVERNANCE.md`](docs/ai/GOVERNANCE.md).
+- `integrations` module: LinkedIn OAuth (mock mode), `SocialAccount` model, sync `POST /posts/:id/publish`.
+- Flutter Android app under `frontend/` (auth, posts CRUD, publish button).
+- Phase 2: correlation ID middleware, request logging, in-memory auth rate limiting, `Post.status` index.
+- `AppError` + typed domain errors; `unwrapResult()` in controllers.
+- `backend/.env.example` with LinkedIn mock flags.
+
+### Changed
+
+- Renamed `presentation/` → `primary-adapters/`, `infrastructure/` → `secondary-adapters/` in auth, users, posts modules.
+- `docs/README.md`, `README.md`, `CONTRIBUTING.md`, `AGENTS.md` — dual-track (learning + product) navigation.
 
 ### Fixed
 
+- Removed fragile string-based HTTP error mapping in posts controller (typed `AppError` instead).
 - Root `package.json` restored to clean 40-line monorepo manifest: removed 250 transitive dependencies, corrected version to `0.1.0`, added all missing scripts (`prepare`, `commit`, `lint:backend`, `test:backend`, `build:backend`).
 - `"prepare": "husky"` script added — Husky v9 now initializes automatically on `npm install`. All three hooks updated from deprecated v8 format to v9 format (removed `_/husky.sh` sourcing).
 - `lint-staged` config moved from `backend/package.json` to root `package.json` with correct root-relative paths (`backend/src/**/*.ts`). The pre-commit hook now correctly finds and runs lint-staged.
