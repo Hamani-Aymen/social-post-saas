@@ -21,8 +21,8 @@ This repository is intentionally designed to follow **high-end engineering pract
 - **Clean Architecture principles**:
   - Core business logic independent from frameworks.
   - Frameworks (NestJS, BullMQ, TypeORM/ORM, Redis client) are delivery details.
-- **Result pattern** (planned):
-  - Type-safe success/error handling across the application layer.
+- **Result pattern**:
+  - Type-safe success/error handling across the application layer (`AppError`, operational flag).
   - Consistent error mapping at the HTTP boundary.
 
 ### Technology stack
@@ -97,7 +97,8 @@ Planned structure (will evolve as the product grows):
 - `backend/` – NestJS application, database migrations, backend tests
 - `frontend/` – Flutter application, UI, domain logic, frontend tests
 - `docs/` – Architecture, coding standards, testing, security, performance
-  - `docs/roadmaps/learning-roadmap.md` – **8-week phased learning plan and phase gates** (mandatory read)
+  - `docs/roadmaps/learning-roadmap.md` – **Learning phase gates** (mandatory read)
+  - `docs/product/PRODUCT_ROADMAP.md` – **Versioned API + Android deliverables** (v0.1 → v1.0)
 - `CHANGELOG.md` – Tracks project versioning and history.
 - `AGENTS_LOG.md` – Tracks AI agent interactions, decisions, and session context.
 - `AGENTS.md` – Mandatory pre-flight checklist for AI assistants and bots.
@@ -112,11 +113,12 @@ Planned structure (will evolve as the product grows):
 **Any human contributor _or_ automated agent MUST read the following _before_ planning or editing anything in this repository:**
 
 1. `AGENTS.md`
-2. `docs/roadmaps/learning-roadmap.md` ← **read this second** — defines the active phase and what is in/out of scope
-3. `docs/learning/architecture.md`
-4. `docs/reference/coding-standards.md`
-5. `docs/reference/backend-nestjs.md` and/or `docs/reference/frontend-flutter.md` (depending on what you touch)
-6. `docs/reference/testing.md`
+2. `docs/roadmaps/learning-roadmap.md` — learning phase gates (Redis, BullMQ, etc.)
+3. `docs/product/PRODUCT_ROADMAP.md` — what to ship next (API + app per version)
+4. `docs/learning/architecture.md`
+5. `docs/reference/coding-standards.md`
+6. `docs/reference/backend-nestjs.md` and/or `docs/reference/frontend-flutter.md` (depending on what you touch)
+7. `docs/reference/testing.md`
 
 If you cannot follow these documents, **do not make changes**.
 
@@ -128,22 +130,33 @@ When you propose a plan or submit a change, you should be able to explicitly sta
 
 ---
 
-## Quickstart (placeholder)
+## Quickstart
 
-Until the actual app code and tooling are added, this section outlines the intended direction.
+### Backend (NestJS)
 
-- Backend (NestJS)
-  - `cd backend`
-  - Install dependencies, configure environment (`.env.development`), run migrations, then `npm run start:dev`.
-- Frontend (Flutter)
-  - `cd frontend`
-  - `flutter pub get`, configure environment, then `flutter run`.
+```bash
+cd backend
+npm install
+# Copy and configure .env (APP_PORT, DATABASE_URL, JWT_SECRET, etc.)
+npx prisma migrate dev
+npm run start:dev
+```
 
-Exact commands, environment variables, and scripts will be documented in:
+API base: `http://localhost:<APP_PORT>/api/v1`
 
-- `docs/reference/backend-nestjs.md`
-- `docs/reference/frontend-flutter.md`
-- `docs/reference/testing.md`
+### Frontend (Flutter — from v0.2)
+
+The Android app lives under `frontend/`. See [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md) for current version scope.
+
+```bash
+cd frontend
+flutter pub get
+flutter run
+```
+
+**Current product version:** v0.2 in progress (API polish + Android shell). v1.0 adds OAuth publish to one platform.
+
+Details: [`docs/reference/backend-nestjs.md`](docs/reference/backend-nestjs.md), [`docs/reference/frontend-flutter.md`](docs/reference/frontend-flutter.md), [`docs/reference/testing.md`](docs/reference/testing.md).
 
 ---
 
