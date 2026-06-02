@@ -9,16 +9,40 @@
 
 | Folder | Purpose | Who reads it |
 |---|---|---|
+| `product/` | **Versioned deliverables.** *What* ships in v0.1, v0.2, v1.0 (API + app). Balances API vs Flutter. | Planning & review |
 | `learning/` | **Theory & mental models.** *Why* things work. Includes curated books, videos, and official sources. Read to understand a concept. | Everyone learning |
 | `reference/` | **Rules & conventions.** *How* to write code today. Agents enforce these. | Everyone coding |
-| `roadmaps/` | **Phase-gated implementation plans.** *What* to build next and when. Framework/library specific. | Planning & review |
+| `roadmaps/` | **Phase-gated learning plans.** *When* infra (Redis, queues) is allowed. Framework/library specific. | Planning & review |
+| `adr/` | **Architecture Decision Records.** Why we chose X over Y. | Architects & agents |
+| `ai/` | **Agent governance.** Definition of Done, traceability. | AI-assisted work |
 | `operational/` | **DevOps & release playbooks.** Git workflow, CI/CD, SRE. | Deploying & operating |
 | `features/` | **Feature blueprints.** How individual product features span the codebase. | Feature work |
 | `archive/` | Superseded or historical documents. | Historical reference |
 
 ---
 
-## 📖 Learning (Theory + Sources)
+## Product (Versioned API + App)
+
+| Document | What it plans |
+|---|---|
+| [`product/PRODUCT_ROADMAP.md`](./product/PRODUCT_ROADMAP.md) ← **SHIP TRACK** | v0.1 → v0.2 → v1.0 checklists for API and Android |
+| [`product/FEATURE_CATALOG.md`](./product/FEATURE_CATALOG.md) | Full feature backlog and ideas |
+| [`product/VERSIONING.md`](./product/VERSIONING.md) | Semver, API versioning, release tags |
+
+**Two tracks:** Read [`roadmaps/learning-roadmap.md`](./roadmaps/learning-roadmap.md) for phase gates (Redis, BullMQ), then [`product/PRODUCT_ROADMAP.md`](./product/PRODUCT_ROADMAP.md) for what to ship next.
+
+---
+
+## Architecture decisions & governance
+
+| Document | Purpose |
+|---|---|
+| [`adr/`](./adr/) | ADR index (Result pattern, folder names, v1 platform) |
+| [`ai/GOVERNANCE.md`](./ai/GOVERNANCE.md) | Definition of Done, quality gates for agents |
+
+---
+
+## Learning (Theory + Sources)
 
 | Document | What you'll learn |
 |---|---|
@@ -55,7 +79,8 @@
 
 | Document | Phase | What it plans |
 |---|---|---|
-| [`roadmaps/learning-roadmap.md`](./roadmaps/learning-roadmap.md) ← **START HERE** | All | 8-week phased learning + feature plan. The phase gate document. |
+| [`roadmaps/learning-roadmap.md`](./roadmaps/learning-roadmap.md) ← **LEARNING GATES** | All | 8-week phased learning. Phase gate document. |
+| [`product/PRODUCT_ROADMAP.md`](./product/PRODUCT_ROADMAP.md) ← **SHIP NEXT** | Product | Versioned API + Android deliverables. |
 | [`roadmaps/testing-roadmap.md`](./roadmaps/testing-roadmap.md) | 1 → 3 | Testing evolution: unit → integration → contract |
 | [`roadmaps/database-roadmap.md`](./roadmaps/database-roadmap.md) | 2 → 3 | Prisma migrations, indexes, pool sizing |
 | [`roadmaps/background-jobs-roadmap.md`](./roadmaps/background-jobs-roadmap.md) | Phase 3 | BullMQ integration in NestJS |
@@ -74,6 +99,7 @@
 | [`operational/release-management.md`](./operational/release-management.md) | Release train, hotfix workflow, Jira sync |
 | [`operational/ci-cd-architecture.md`](./operational/ci-cd-architecture.md) | Reverse proxy topology, trust proxy, PM2 modes |
 | [`operational/sre-slos.md`](./operational/sre-slos.md) | SLI/SLO/SLA definitions, error budgets, Phase 2 targets |
+| [`operational/incidents/000_POSTMORTEM_TEMPLATE.md`](./operational/incidents/000_POSTMORTEM_TEMPLATE.md) | Blameless postmortem template |
 
 ---
 
@@ -82,6 +108,9 @@
 | Document | Feature |
 |---|---|
 | [`features/posts.md`](./features/posts.md) | Posts module: use cases, storage, scheduling flow |
+| [`features/auth.md`](./features/auth.md) | JWT auth: API + Flutter token flow |
+| [`features/integrations.md`](./features/integrations.md) | OAuth + sync publish (v1.0) |
+| [`learning/ecosystem-lessons.md`](./learning/ecosystem-lessons.md) | Lessons from sibling repos in `c:\dev\` |
 
 ---
 
