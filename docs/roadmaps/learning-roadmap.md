@@ -126,9 +126,9 @@ Most engineers (and agents) skip the last 40%. Don't.
 
 **Phase 2 Active Deliverables Checklist:**
 - `[x]` Offset-based pagination on `GET /posts` *(completed 2026-03-13)*
-- `[ ]` DB indexes on `posts(user_id)`, `posts(status)`, `posts(created_at)`
-- `[ ]` In-memory rate limiter on `/auth/login` and `/auth/register`
-- `[ ]` Request logging with Correlation IDs (`X-Request-ID`)
+- `[x]` DB index on `posts(status)`; composite `[userId, createdAt]` *(2026-06-01)*
+- `[x]` In-memory rate limiter on `/auth/login` and `/auth/register` *(2026-06-01)*
+- `[x]` Request logging with Correlation IDs (`X-Request-ID`) *(2026-06-01)*
 - `[x]` Centralized error handler *(completed in Phase 1)*
 
 **Learning materials for Phase 2:**
@@ -226,3 +226,16 @@ Level 4: Architecture Designer ← beyond this plan
 ```
 
 Right now you are moving **1 → 2 → 3**. Not 1 → 4 in 3 weeks.
+
+---
+
+## Product releases (API + Android)
+
+The **learning track** (this document) controls infrastructure gates. The **product track** controls what ships together:
+
+| Doc | Purpose |
+|-----|---------|
+| [`product/PRODUCT_ROADMAP.md`](../product/PRODUCT_ROADMAP.md) | v0.1 → v0.2 → v1.0 checklists (API + app) |
+| [`product/FEATURE_CATALOG.md`](../product/FEATURE_CATALOG.md) | Full backlog and ideas |
+
+**v1.0 exception (Phase 2 allowed):** synchronous **publish now** to one platform (LinkedIn per ADR-001). **Not allowed in v1.0:** BullMQ scheduled publish — that remains Phase 3 / v1.1.

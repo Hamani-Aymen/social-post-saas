@@ -18,23 +18,11 @@ Items here were discovered during code reviews, implementation sessions, or arch
   - Let the DB handle it via Prisma's `@updatedAt` directive in `schema.prisma`, OR
   - Use the entity's timestamp in the repository (`post.updatedAt`) instead of `new Date()`.
 - **When**: Phase 2 cleanup or next time `Post` entity is modified.
-- **Files**: [update-post.use-case.ts](backend/src/modules/posts/application/use-cases/update-post.use-case.ts#L78), [prisma-post.repository.ts](backend/src/modules/posts/infrastructure/prisma-post.repository.ts#L98)
+- **Files**: [update-post.use-case.ts](backend/src/modules/posts/application/use-cases/update-post.use-case.ts#L78), [prisma-post.repository.ts](backend/src/modules/posts/secondary-adapters/prisma-post.repository.ts#L98)
 
-### 2. String-based error matching in controller
+### ~~2. String-based error matching in controller~~ — ✅ Resolved 2026-06-01
 
-- **Discovered**: 2026-04-03 (Code Review — UpdatePost CRUD)
-- **Severity**: Low
-- **Description**: The `PostsController.update()` method checks `result.error.message === 'Post not found'` to decide between 404 and 400 HTTP responses. This is fragile — if the error message text changes in the use case, the controller silently breaks.
-- **Impact**: Works correctly today. Risk increases as more error types are added.
-- **Recommended fix**: Introduce typed error classes or error codes (e.g., `PostNotFoundError`, `UnauthorizedError`) and switch on the error type instead of the message string. This pattern is common in Clean Architecture:
-  ```typescript
-  // Example:
-  if (result.error instanceof PostNotFoundError) {
-    throw new NotFoundException(result.error.message);
-  }
-  ```
-- **When**: Phase 2 — when input validation improvements are implemented (already a Phase 2 Jira ticket).
-- **Files**: [posts.controller.ts](backend/src/modules/posts/presentation/posts.controller.ts#L118)
+- **Resolution**: `AppError` + `unwrapResult()`; typed errors (`PostNotFoundError`, etc.). See ADR-002.
 
 ### 3. Status recalculation may override PUBLISHED
 
@@ -75,3 +63,16 @@ Items here were discovered during code reviews, implementation sessions, or arch
 - **Adding items**: When a code review or implementation uncovers a non-blocking issue, add it here with discovery date, severity, description, and recommended timing.
 - **Resolving items**: When an item is fixed, move it to a "Resolved" section at the bottom (or delete it) and note the resolution date and PR.
 - **Agents**: Check this document during your pre-flight checklist if working on related modules.
+
+---
+
+## Resolved (2026-06-01 — Product roadmap + pre-v1 refactors)
+
+### Result pattern + hexagonal folder names
+
+- **Resolution**: Full `AppError` hierarchy, `common/domain/result.ts`, `unwrapResult()` in controllers. Renamed `presentation/` → `primary-adapters/`, `infrastructure/` → `secondary-adapters/`. ADR-002, ADR-003.
+
+### OAuth state store in memory
+
+- **Description**: LinkedIn OAuth `state` is stored in a process-local `Map` (integrations module).
+- **When to revisit**: Phase 3 — Redis-backed state for multi-instance deployments.
