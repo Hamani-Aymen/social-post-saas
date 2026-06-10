@@ -145,3 +145,26 @@ Conventions:
 
 Critical user flows should always have at least widget or integration test coverage.
 
+---
+
+## 7. Product version screen map
+
+**v0.2 (Android only)**
+
+| Screen | Route / entry | API |
+|--------|----------------|-----|
+| Splash | `SplashScreen` | Optional `GET /auth/me` |
+| Login | `LoginScreen` | `POST /auth/login` |
+| Register | `RegisterScreen` | `POST /auth/register` |
+| Post list | `PostListScreen` | `GET /posts` |
+| Create / edit post | `PostEditorScreen` | `POST /posts`, `PATCH /posts/:id` |
+
+**v1.0 additions**
+
+| Screen | API |
+|--------|-----|
+| Connect LinkedIn | `POST /integrations/linkedin/connect` + callback |
+| Post detail + Publish | `POST /posts/:id/publish`, show target status |
+
+State management: **Riverpod**. Base URL via `--dart-define=API_BASE_URL=...` or env config file.
+

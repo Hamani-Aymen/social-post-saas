@@ -42,16 +42,16 @@ Any deviation from these standards should be clearly justified in the PR descrip
     - `domain/` (Entities, Value Objects, Domain Errors)
     - `application/` (UseCases, DTOs)
     - `infrastructure/` (Repositories, DB clients)
-    - `presentation/` (Controllers, Http routes)
-  - Shared pieces in `backend/src/common/` (including `core/` for `Result`, `AppError`).
+    - `primary-adapters/` (controllers, DTOs)
+    - `secondary-adapters/` (Prisma, external clients)
+  - Shared pieces in `backend/src/common/domain/` (`Result`, `AppError`, domain errors).
 - Avoid deep nesting where not needed; prefer clear, discoverable locations.
 
 ### 2.3 Error handling and The Result Pattern
 
 - **The Result Pattern**: Every method/usecase that can fail must return `Result<T, AppError>` instead of throwing. This applies heavily to the Application and Domain layers.
-  - Return `Result.ok(data)` on success.
-  - Return `Result.fail(new SpecificError())` on failure.
-  - Do not use `try/catch` in controllers for business logic. They should only extract a DTO, call a UseCase, check `result.isFailure`, and forward to `next(error)` if failed.
+  - Return `Result.ok(data)` or `ok(data)` on success; `Result.fail(error)` or `fail(error)` on failure.
+  - Controllers use `unwrapResult()` from `common/utils/http-result.util.ts` — no string matching on `error.message`.
 - Never swallow errors silently.
 - Use explicit, typed exceptions that extend a base `AppError`.
   - Domain errors are expected (`isOperational: true`).
