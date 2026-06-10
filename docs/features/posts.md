@@ -1,6 +1,27 @@
 # Feature Blueprint: Posts
 
-> **Context**: This directory serves as documentation for high-level module architecture. Use it to understand how the core business logic of a specific feature spans across the codebase.
+> **Context**: Feature blueprint spanning API and app. Product versions → [`product/PRODUCT_ROADMAP.md`](../product/PRODUCT_ROADMAP.md).
+
+## Implemented today (v0.1 API)
+
+- Post CRUD, pagination, JWT protection
+- `PostTarget` in DB (no publish worker yet)
+
+## v0.2 (API + Android)
+
+- Flutter: list / create / edit / delete posts (DRAFT)
+- API: Result pattern, hexagonal folders, rate limit, correlation IDs
+
+## v1.0
+
+- Sync publish via [`integrations.md`](./integrations.md) (`POST /posts/:id/publish`)
+- Android: publish button + platform status
+
+## Phase 3+ (not v1.0)
+
+- `SchedulePostUseCase` + BullMQ worker (see [`background-jobs-roadmap.md`](../roadmaps/background-jobs-roadmap.md))
+
+---
 
 ## 1. Domain Entities
 - **Feature**: `Post`
