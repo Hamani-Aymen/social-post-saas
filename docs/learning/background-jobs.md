@@ -14,8 +14,8 @@ The social posting domain is full of work that **must not block the HTTP respons
 
 | Operation | Why it must be async |
 |---|---|
-| Publish post to Twitter API | Twitter can take 2–10s, rate-limit, or go down entirely |
-| Publish post to LinkedIn API | Same — plus OAuth token refresh adds latency |
+| Publish post to Meta Graph API | Meta can take 2–10s, rate-limit, or go down entirely |
+| Publish post to TikTok API | Same — plus OAuth token refresh adds latency |
 | Send email notification | Email providers have their own queues and latency |
 | Fetch analytics from platforms | Slow aggregation, can be done minutes after the fact |
 | Scheduled posts (3 AM delivery) | Cannot block an HTTP thread for hours |
@@ -43,7 +43,7 @@ Return 202 Accepted to client                  │ (asynchronously)
                                                │
                                     ┌──────────┴──────────┐
                                     ▼                      ▼
-                             Twitter API          LinkedIn API
+                             Meta Graph API       TikTok API
                                     │
                                     ▼
                             Update Post.status in DB

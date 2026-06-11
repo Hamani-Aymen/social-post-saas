@@ -9,7 +9,7 @@
 ## 1. Why DDD for a Social Posting SaaS?
 
 A social posting SaaS is a **complex domain** with rich business rules:
-- A Post has different validation rules per platform (character limits, media constraints per Twitter vs LinkedIn).
+- A Post has different validation rules per platform (character limits, media constraints per Facebook vs Instagram vs TikTok).
 - A Schedule has timezone logic, platform-rate-limit awareness, and retry semantics.
 - A SocialAccount has token lifecycle, permission scope, and revocation semantics.
 

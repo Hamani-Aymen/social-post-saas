@@ -74,5 +74,5 @@ Items here were discovered during code reviews, implementation sessions, or arch
 
 ### OAuth state store in memory
 
-- **Description**: LinkedIn OAuth `state` is stored in a process-local `Map` (integrations module).
+- **Description**: Platform OAuth `state` is stored in a process-local `Map` (integrations module — stashed spike; rewrite for Meta/TikTok).
 - **When to revisit**: Phase 3 — Redis-backed state for multi-instance deployments.

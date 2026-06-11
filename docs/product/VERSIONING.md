@@ -1,6 +1,7 @@
 # Versioning — API, App, and Releases
 
 > Semver for the **product** (monorepo). Companion: [`PRODUCT_ROADMAP.md`](./PRODUCT_ROADMAP.md).
+> MVP scope: [`SCOPE.md`](./SCOPE.md).
 
 ---
 
@@ -28,7 +29,7 @@ Current package versions:
 |---------------|-----------------|---------|
 | v0.1 | `v0.1.0` | API baseline documented |
 | v0.2 | `v0.2.0` | API polish + Android CRUD demo |
-| v1.0 | `v1.0.0` | OAuth + sync publish + Android |
+| v1.0 | `v1.0.0` | **MVP wedge A:** OAuth + sync multi-platform video publish (Facebook, Instagram, TikTok) |
 
 Tags are created by humans during release (see [`operational/release-management.md`](../operational/release-management.md)).
 

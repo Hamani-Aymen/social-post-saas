@@ -238,4 +238,4 @@ The **learning track** (this document) controls infrastructure gates. The **prod
 | [`product/PRODUCT_ROADMAP.md`](../product/PRODUCT_ROADMAP.md) | v0.1 → v0.2 → v1.0 checklists (API + app) |
 | [`product/FEATURE_CATALOG.md`](../product/FEATURE_CATALOG.md) | Full backlog and ideas |
 
-**v1.0 exception (Phase 2 allowed):** synchronous **publish now** to one platform (LinkedIn per ADR-001). **Not allowed in v1.0:** BullMQ scheduled publish — that remains Phase 3 / v1.1.
+**v1.0 exception (Phase 2 allowed):** synchronous **publish now** to external social platforms (Facebook, Instagram, TikTok per [`product/SCOPE.md`](../product/SCOPE.md)). **Not allowed in v1.0:** BullMQ scheduled publish — that remains Phase 3 / v1.1.

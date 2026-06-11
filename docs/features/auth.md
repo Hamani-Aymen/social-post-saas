@@ -33,7 +33,7 @@ State: Riverpod (see [`frontend-flutter.md`](../reference/frontend-flutter.md)).
 ## v1.0+
 
 - No change to JWT model for app login.
-- Social OAuth is separate under [`integrations.md`](./integrations.md) (LinkedIn tokens stored per user, not mixed with app JWT).
+- Social OAuth is separate under [`integrations.md`](./integrations.md) (platform tokens stored per user, not mixed with app JWT).
 
 ---
 

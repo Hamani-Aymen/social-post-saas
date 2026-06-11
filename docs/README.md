@@ -25,11 +25,15 @@
 
 | Document | What it plans |
 |---|---|
+| [`product/SCOPE.md`](./product/SCOPE.md) ← **SCOPE AUTHORITY** | MVP in/out, no-assumption rule, platform list |
+| [`product/DISCOVERY_CHECKLIST.md`](./product/DISCOVERY_CHECKLIST.md) ← **BEFORE CODE** | 11 gates, gaps, assumptions — readiness to build |
+| [`product/WORKSHOP_QUESTIONS.md`](./product/WORKSHOP_QUESTIONS.md) | Full question bank (Q1–Q85) — owner answers |
+| [`product/PRODUCT_DEFINITION.md`](./product/PRODUCT_DEFINITION.md) | Vision, market, Algeria e-commerce positioning |
 | [`product/PRODUCT_ROADMAP.md`](./product/PRODUCT_ROADMAP.md) ← **SHIP TRACK** | v0.1 → v0.2 → v1.0 checklists for API and Android |
 | [`product/FEATURE_CATALOG.md`](./product/FEATURE_CATALOG.md) | Full feature backlog and ideas |
 | [`product/VERSIONING.md`](./product/VERSIONING.md) | Semver, API versioning, release tags |
 
-**Two tracks:** Read [`roadmaps/learning-roadmap.md`](./roadmaps/learning-roadmap.md) for phase gates (Redis, BullMQ), then [`product/PRODUCT_ROADMAP.md`](./product/PRODUCT_ROADMAP.md) for what to ship next.
+**Read order:** [`SCOPE.md`](./product/SCOPE.md) → [`learning-roadmap.md`](./roadmaps/learning-roadmap.md) (phase gates) → [`PRODUCT_ROADMAP.md`](./product/PRODUCT_ROADMAP.md) (what to ship).
 
 ---
 
@@ -37,7 +41,7 @@
 
 | Document | Purpose |
 |---|---|
-| [`adr/`](./adr/) | ADR index (Result pattern, folder names, v1 platform) |
+| [`adr/`](./adr/) | ADR index (Result pattern, folder names; ADR-001 superseded) |
 | [`ai/GOVERNANCE.md`](./ai/GOVERNANCE.md) | Definition of Done, quality gates for agents |
 
 ---
@@ -109,7 +113,7 @@
 |---|---|
 | [`features/posts.md`](./features/posts.md) | Posts module: use cases, storage, scheduling flow |
 | [`features/auth.md`](./features/auth.md) | JWT auth: API + Flutter token flow |
-| [`features/integrations.md`](./features/integrations.md) | OAuth + sync publish (v1.0) |
+| [`features/integrations.md`](./features/integrations.md) | OAuth + sync multi-platform publish (v1.0 MVP) |
 | [`learning/ecosystem-lessons.md`](./learning/ecosystem-lessons.md) | Lessons from sibling repos in `c:\dev\` |
 
 ---

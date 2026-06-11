@@ -24,7 +24,7 @@ When building any external adapter (social platform API, email service, webhook)
 
 ## 2. Timeout Hierarchy (must be consistent — external calls only)
 
-> Applies to external integrations: social platform APIs (Twitter, LinkedIn), email services, webhooks. DB queries follow separate patterns (not part of this hierarchy).
+> Applies to external integrations: social platform APIs (Meta Graph, TikTok, etc.), email services, webhooks. DB queries follow separate patterns (not part of this hierarchy).
 
 ```
 HTTP adapter timeout (10s)
@@ -52,8 +52,8 @@ If the inner timeout is longer than the outer timeout, the outer fires first and
 
 | Platform | Volume Threshold | Error Threshold | Reset Timeout |
 |---|---|---|---|
-| Twitter API | 10 calls in 60-second rolling window | 50% failure | 30s |
-| LinkedIn API | 10 calls in 60-second rolling window | 50% failure | 30s |
+| Meta Graph API | 10 calls in 60-second rolling window | 50% failure | 30s |
+| TikTok API | 10 calls in 60-second rolling window | 50% failure | 30s |
 | Generic webhook | 5 calls in 60-second rolling window | 60% failure | 60s |
 
 > [!NOTE]
@@ -65,8 +65,8 @@ If the inner timeout is longer than the outer timeout, the outer fires first and
 
 | Adapter | Max concurrent |
 |---|---|
-| Twitter API | 10 |
-| LinkedIn API | 10 |
+| Meta Graph API | 10 |
+| TikTok API | 10 |
 | Email service | 5 |
 | Generic webhook | 3 |
 

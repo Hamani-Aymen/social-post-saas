@@ -1,11 +1,13 @@
 # Product Roadmap — API + Android App
 
 > **Trio nav**: You are in `product/` (versioned deliverables).
-> For **learning phase gates** (Redis, BullMQ, etc.) → [`roadmaps/learning-roadmap.md`](../roadmaps/learning-roadmap.md)
-> For the full idea backlog → [`FEATURE_CATALOG.md`](./FEATURE_CATALOG.md)
-> For semver rules → [`VERSIONING.md`](./VERSIONING.md)
+> **Scope authority** → [`SCOPE.md`](./SCOPE.md) (read first — no assumptions)
+> Product vision → [`PRODUCT_DEFINITION.md`](./PRODUCT_DEFINITION.md)
+> Learning phase gates → [`roadmaps/learning-roadmap.md`](../roadmaps/learning-roadmap.md)
+> Feature backlog → [`FEATURE_CATALOG.md`](./FEATURE_CATALOG.md)
+> Semver → [`VERSIONING.md`](./VERSIONING.md)
 
-This document is the **product track**: what we ship in each version so API and app stay balanced. The **learning track** still controls *when* advanced infrastructure (Redis queues, etc.) may be introduced.
+This document is the **product track**: what we ship in each version so API and app stay balanced. The **learning track** controls *when* advanced infrastructure (Redis queues, etc.) may be introduced.
 
 ---
 
@@ -15,6 +17,7 @@ This document is the **product track**: what we ship in each version so API and 
 - `[/]` — In progress
 - `[x]` — Completed
 - **Rule**: No new user-facing API endpoint in a version without a matching App task in that version (except `/health` and internal tooling).
+- **Rule**: Checklists reflect **product owner scope** in [`SCOPE.md`](./SCOPE.md). Agents must not check items without owner approval.
 
 ---
 
@@ -23,9 +26,12 @@ This document is the **product track**: what we ship in each version so API and 
 | Product version | Learning phase | Notes |
 |-----------------|----------------|-------|
 | v0.1 | Phase 1 complete | API-only baseline |
-| v0.2 | Phase 2 (in progress) | API polish + Android shell; structural refactors |
-| v1.0 | Phase 2 (allowed) | Sync publish to **one** platform (OAuth); **no** BullMQ scheduler |
-| v1.1+ | Phase 3+ | Scheduled/async publish, Redis, multi-platform |
+| v0.2 | Phase 2 (in progress) | API polish + Android shell |
+| v1.0 | Phase 2 (allowed) | **MVP wedge A:** sync publish video to **Facebook Page only** |
+| v1.0.1 | Phase 2 | + Instagram |
+| v1.0.2 | Phase 2 | + TikTok |
+| v1.1+ | Phase 3+ | Scheduled publish, Redis; inbox wedge B |
+| v2.0+ | Product decision | Ads proxy, store integration, AI |
 
 ---
 
@@ -56,7 +62,7 @@ This document is the **product track**: what we ship in each version so API and 
 
 ## v0.2 — API polish + Android shell
 
-**Goal**: Installable Android demo (auth + posts CRUD); codebase ready for v1.0 integrations.
+**Goal**: Installable Android demo (auth + posts CRUD); codebase ready for v1.0 Meta/TikTok integrations.
 
 ### API
 
@@ -80,37 +86,44 @@ This document is the **product track**: what we ship in each version so API and 
 
 ---
 
-## v1.0 — First real deliverable
+## v1.0 — MVP: Facebook video post (wedge A)
 
-**Goal**: End-to-end **publish now** to **one** social platform from Android.
+**Goal**: End-to-end **publish now** — one **video** to **Facebook Page** from Android.
 
-**Platform**: Decided in [`ADR-001`](../adr/ADR-001-v1-social-platform.md) (default recommendation: LinkedIn for B2B demo ergonomics; confirm before coding).
+**Scope authority:** [`SCOPE.md`](./SCOPE.md) · **Readiness:** [`DISCOVERY_CHECKLIST.md`](./DISCOVERY_CHECKLIST.md) Gate 11  
+**Platform:** Facebook Page only (owner 2026-06-10)
+
+> **Note:** Stashed LinkedIn spike superseded ([`ADR-001`](../adr/ADR-001-v1-social-platform.md)). Rewrite `integrations/` for Facebook on implementation branch. Instagram/TikTok → v1.0.1 / v1.0.2.
 
 ### API
 
-- [x] `integrations/` module — OAuth connect/callback, token storage, disconnect
-- [x] `PublishPostUseCase` — **synchronous** (mock LinkedIn when `LINKEDIN_USE_MOCK=true`)
-- [x] Endpoints: `GET /integrations/connected`, `POST /integrations/linkedin/connect`, callback, `POST /posts/:id/publish`
-- [x] Update `Post` + `PostTarget` status (`PUBLISHING` → `PUBLISHED` / `FAILED`)
-- [x] Unit test for `PublishPostUseCase`
-- [ ] E2e publish path
+- [ ] `integrations/` module — Facebook Page OAuth, token storage, disconnect
+- [ ] `PublishPostUseCase` — **synchronous** publish to Facebook target
+- [ ] Endpoints: `GET /integrations/connected`, `POST /integrations/facebook/connect`, callback, `POST /posts/:id/publish`
+- [ ] Update `Post` + `PostTarget` status (`PUBLISHING` → `PUBLISHED` / `FAILED`)
+- [ ] Unit tests for `PublishPostUseCase` (mocked Facebook adapter)
+- [ ] E2e publish path (Facebook)
 
 ### App (Android)
 
-- [x] Connect LinkedIn (URL from API; mock flow in dev)
-- [x] Post editor: **Publish** button
-- [x] Basic loading/error UX (SnackBars)
+- [ ] Connect Facebook Page (OAuth URL from API)
+- [ ] Post editor: attach video + **Publish to Facebook**
+- [ ] Publish status / error UX (SnackBars or status chip)
 
 ### Explicitly out of v1.0
 
-- BullMQ / scheduled publish / recovery scanner (Phase 3 → v1.1)
-- Second platform, iOS, Flutter web
+- Unified inbox (WhatsApp, Viber, DMs) — wedge B
+- Ad boosting / publicisation proxy — wedge C
+- AI features
+- `ecommerce-store-api` integration
+- BullMQ / scheduled publish (Phase 3 → v1.1)
 - Billing, teams, analytics dashboard
+- LinkedIn (wrong prior assumption)
 
 ### Exit criteria
 
-- [x] Code path: login → create post → connect (mock) → publish → status in API response
-- [x] ADR-001 LinkedIn + [`integrations.md`](../features/integrations.md)
+- [ ] Demo: login → create post with video → connect Facebook → publish → status in API
+- [ ] [`SCOPE.md`](./SCOPE.md) success criteria met (engineering + optional seller validation)
 
 ---
 
@@ -119,9 +132,9 @@ This document is the **product track**: what we ship in each version so API and 
 | Version | Theme | Depends on |
 |---------|-------|------------|
 | v1.1 | Schedule post for later (background worker) | Phase 3, [`background-jobs-roadmap.md`](../roadmaps/background-jobs-roadmap.md) |
-| v1.2 | Second social platform | v1.0 patterns |
-| v1.3 | Media attachments on posts | Storage decision |
-| v2.0 | Teams/workspaces, billing | Product decision |
+| v1.2 | Unified inbox (comments/DMs); WhatsApp/Viber | Wedge B, platform APIs |
+| v1.3 | Media format adaptation (resize/transcode per platform) | Storage + processing decision |
+| v2.0 | Ad boosting proxy; `ecommerce-store-api` link; billing | Product + legal review |
 
 Details in [`FEATURE_CATALOG.md`](./FEATURE_CATALOG.md).
 
@@ -131,8 +144,9 @@ Details in [`FEATURE_CATALOG.md`](./FEATURE_CATALOG.md).
 
 | What to inspect | Why |
 |-----------------|-----|
-| [`PRODUCT_ROADMAP.md`](./PRODUCT_ROADMAP.md) (this file) | Current version focus |
+| [`SCOPE.md`](./SCOPE.md) | MVP in/out — **source of truth** |
+| [`PRODUCT_DEFINITION.md`](./PRODUCT_DEFINITION.md) | Vision and market |
+| [`PRODUCT_ROADMAP.md`](./PRODUCT_ROADMAP.md) (this file) | Version checklists |
 | [`learning-roadmap.md`](../roadmaps/learning-roadmap.md) | Phase gates |
 | `backend/src/modules/posts/` | Core domain |
 | `frontend/lib/features/` | App progress (from v0.2) |
-| [`ADR-001`](../adr/ADR-001-v1-social-platform.md) | v1 platform choice |

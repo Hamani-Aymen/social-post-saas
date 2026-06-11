@@ -159,12 +159,12 @@ Critical user flows should always have at least widget or integration test cover
 | Post list | `PostListScreen` | `GET /posts` |
 | Create / edit post | `PostEditorScreen` | `POST /posts`, `PATCH /posts/:id` |
 
-**v1.0 additions**
+**v1.0 additions (MVP wedge A — see [`SCOPE.md`](../product/SCOPE.md))**
 
 | Screen | API |
 |--------|-----|
-| Connect LinkedIn | `POST /integrations/linkedin/connect` + callback |
-| Post detail + Publish | `POST /posts/:id/publish`, show target status |
+| Connect platform (FB / IG / TikTok) | `POST /integrations/{platform}/connect` + callback |
+| Post detail + Publish video | `POST /posts/:id/publish`, show per-target status |
 
 State management: **Riverpod**. Base URL via `--dart-define=API_BASE_URL=...` or env config file.
 

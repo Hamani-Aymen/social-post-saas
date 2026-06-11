@@ -13,6 +13,9 @@ Before you propose a plan, modify files, or run write-capable tools, you MUST:
 1. **Read these core docs end-to-end:**
    - `README.md`
    - `CONTRIBUTING.md`
+   - `docs/product/SCOPE.md` ← **scope authority** (MVP in/out; no assumptions)
+   - `docs/product/DISCOVERY_CHECKLIST.md` ← **before-code gates** (readiness to build)
+   - `docs/product/PRODUCT_DEFINITION.md` ← **product vision** (owner-defined)
    - `docs/roadmaps/learning-roadmap.md` ← **learning phase gates** (Redis, BullMQ, etc.)
    - `docs/product/PRODUCT_ROADMAP.md` ← **what to ship** (API + Android per version)
    - `docs/learning/architecture.md`
@@ -50,10 +53,11 @@ When working on this repo, you MUST:
   - Whenever you suggest code, design patterns, or architectural changes, you MUST explain **why** you chose that route.
   - You MUST outline alternative approaches or paths that were considered and why they were rejected (e.g., trade-offs in performance, complexity, or alignment with the learning phase).
   - You MUST provide the best available learning sources (documentation links, articles, or books) so the user can read and verify the concepts themselves. This is a learning-first repository.
-- **NEVER run ANY git commands — under ANY circumstances**
-  - Do NOT run `git commit`, `git push`, `git add`, `git merge`, `git rebase`, `git checkout`, `git stash`, or **any other git command**, even if the user asks you to.
-  - You may only **modify file contents**. The human developer handles all version control operations manually.
-  - If the user asks you to run a git command, remind them of this rule.
+- **Git: read-only only — no mutating commands**
+  - You MAY run read-only git commands that inspect state without changing anything (e.g. `git status`, `git diff`, `git log`, `git show`, `git branch` for listing).
+  - Do NOT run mutating git commands: `git add`, `git commit`, `git push`, `git merge`, `git rebase`, `git checkout`, `git stash`, `git reset`, or any other command that changes refs, the index, or the working tree — even if the user asks.
+  - You may modify file contents directly; the human developer handles staging, commits, and pushes manually.
+  - If the user asks you to run a mutating git command, remind them of this rule.
 - **Scope your work (backend vs frontend)**
   - If the task is **backend-only**, focus on `backend/` and backend docs; do not refactor or touch Flutter code unless the user explicitly asks for a cross-cutting change.
   - If the task is **frontend-only**, focus on `frontend/` and frontend docs; do not change backend code unless required by the task (e.g., adding a matching API).
@@ -129,8 +133,9 @@ When you start changing the repo:
   | New behavior / API contract | Relevant doc in `docs/reference/` or `docs/learning/` |
   | New tooling or scripts (e.g., Husky, commitlint, scripts) | `docs/operational/git-workflow.md`, `CONTRIBUTING.md` |
   | Phase progress (item completed) | `docs/roadmaps/learning-roadmap.md` checklist |
+  | Product scope / MVP change | `docs/product/SCOPE.md` (owner approval required) |
   | Product version progress | `docs/product/PRODUCT_ROADMAP.md` checklists |
-  | New product idea / deprioritization | `docs/product/FEATURE_CATALOG.md` |
+  | New product idea / deprioritization | `docs/product/FEATURE_CATALOG.md` + `SCOPE.md` if MVP-affecting |
   | Architectural decision | New or updated file in `docs/adr/` |
   | Technical debt resolved | `docs/roadmaps/technical-debt.md` (move to Resolved) |
   | Version bump of a library | `📌 Version Snapshot` table in the relevant `docs/learning/` doc |
@@ -159,3 +164,28 @@ Your goal as an agent is not just to “make it work”, but to keep this codeba
 - Safe to change over time
 
 Following this guide strictly is part of that responsibility.
+
+---
+
+## Learned User Preferences
+
+- Keep work small: small PRs, small tasks, one reviewable achievement at a time; avoid mixing docs, refactors, integrations, and new apps in one branch.
+- Product owner defines the product; agents document only—never invent platforms, MVP features, pricing, or v1 scope without explicit owner approval in chat and `docs/product/SCOPE.md`.
+- On documentation branches, docs only—do not touch `backend/`, `frontend/`, Prisma, or migrations unless the user explicitly expands scope.
+- One file per commit on doc work; the user stages and commits manually.
+- Prefer build-first validation: ship MVP to e-commerce friends in Sétif and iterate from feedback, not mandatory pre-build seller interviews.
+- When product direction was wrong or assumed, start a fresh chat for product-definition work so prior plans are not reused as spec.
+- Rename hexagonal folders (`primary-adapters` / `secondary-adapters`) when modules multiply, not preemptively for learning.
+- Result-pattern and pre-v1 refactors are acceptable when scoped thinly; do not bundle them with product or platform work.
+
+## Learned Workspace Facts
+
+- Product target: Algeria e-commerce sellers (Sétif / El Eulma hub); centralized social-commerce ops—not LinkedIn B2B scheduling.
+- v1.0 MVP (owner-defined): Facebook Page publish (video + multi-photo), sync, Android; Instagram/TikTok deferred to v1.0.1/v1.0.2.
+- App UI must support French, Arabic, and English; long-term vision includes Messenger hub, ad boosting, and colis/COD tracking.
+- Stashed LinkedIn integration spike is wrong product direction—discard on rewrite, do not reuse.
+- `frontend/` was never on the remote; Flutter exists only locally or in stash until a dedicated feature branch adds it.
+- Sister repos in `c:\dev` (`crm-api`, `ecommerce-store-api`, phi-api) are reference patterns; `ecommerce-store-api` is a future catalog/checkout partner, not MVP.
+- Active docs branch: `feature/SPS-18-improve-documentation`; implementation WIP is stashed separately from docs-only commits.
+- Scope authority chain: `DISCOVERY_CHECKLIST.md` (readiness) → `SCOPE.md` (in/out) → `PRODUCT_DEFINITION.md` (vision).
+- Commit messages use `SPS-XX <type>(<scope>): <description>`; allowed types are feat, fix, docs, style, refactor, perf, test, chore, ci, revert (not `build`).

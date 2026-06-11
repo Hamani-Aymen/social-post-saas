@@ -36,7 +36,7 @@ notifications-email ← Sending transactional emails
 interface PublishPostJob {
   postId: string;
   userId: string;
-  platform: 'twitter' | 'linkedin';
+  platform: 'facebook' | 'instagram' | 'tiktok';
   scheduledAt: string; // ISO 8601
 }
 
@@ -66,7 +66,7 @@ await queue.add('publish-post', jobPayload, {
 ```
 
 **Retry rules**:
-- Platform API calls (Twitter, LinkedIn): 4 attempts max
+- Platform API calls (Meta, TikTok): 4 attempts max
 - Internal operations (DB writes): 3 attempts max
 - Analytics (non-critical): 2 attempts max
 - Never retry if the error is a `4xx` (bad request, forbidden) — these won't fix themselves

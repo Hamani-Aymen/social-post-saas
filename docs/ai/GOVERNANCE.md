@@ -20,7 +20,7 @@ A task is done only when:
 
 ### Gate A — Scope
 
-- In-scope / out-of-scope stated in PR or agent summary.
+- In-scope / out-of-scope from [`SCOPE.md`](../product/SCOPE.md) — **no assumptions** beyond owner-defined scope.
 - Product version from [`PRODUCT_ROADMAP.md`](../product/PRODUCT_ROADMAP.md) identified.
 - Learning phase gate from [`learning-roadmap.md`](../roadmaps/learning-roadmap.md) respected.
 
@@ -61,4 +61,4 @@ Minimum evidence:
 - Ambiguous business rule with multiple valid implementations.
 - Security or data-integrity concern.
 - Crossing a learning phase gate without explicit approval.
-- v1 platform or OAuth scope change without ADR update.
+- Platform list or MVP scope change without [`SCOPE.md`](../product/SCOPE.md) update (and ADR if architectural).

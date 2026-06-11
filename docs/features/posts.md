@@ -33,7 +33,7 @@
 1. **`CreatePostUseCase`**: Handles incoming text, validates bounds, saves to DB via repository. Returns created Entity.
 2. **`UpdatePostUseCase`**: Re-evaluates status (e.g., an updated text post cannot be scheduled for a past timestamp).
 3. **`SchedulePostUseCase`**: Evaluates platform compliance, persists to Postgres, and places a payload containing the `postId` into the background queue (Redis).
-4. **`PublishPostWorker`** (Infrastructure): Picks up the job, retrieves the Post, uses the Integration Adapter to make a network request to Twitter/LinkedIn, and ultimately updates the postgres Entity status to `Published`.
+4. **`PublishPostWorker`** (Infrastructure): Picks up the job, retrieves the Post, uses the Integration Adapter to make a network request to the target social platform API, and ultimately updates the postgres Entity status to `Published`.
 
 ## 3. Storage Dependencies
 - **PostgreSQL**: Stores the canonical state of all posts.

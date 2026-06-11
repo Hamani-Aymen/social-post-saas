@@ -4,6 +4,77 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-06-11 — Reconcile git rule (read-only allowed)
+
+### Summary
+
+Owner clarified that agents may run **read-only** git commands (`git status`, `git diff`, `git log`, etc.) but not mutating ones. Reconciled `AGENTS.md` §2 with the Continual Learning learned preference; removed duplicate bullet from learned section.
+
+### Changes Made
+
+- **Updated**: `AGENTS.md` §2 — replaced "NEVER run ANY git commands" with read-only vs mutating split.
+
+### Key Context for Future Agents
+
+- Read-only git is allowed for inspection; staging, commits, pushes, checkout, stash, reset remain forbidden.
+
+---
+
+## Session: 2026-06-10 (continued) — Workshop paused; ask-when-blocked protocol
+
+### Summary
+
+Owner paused full workshop Q&A (Q1–Q85) — overwhelming. Agreed protocol: **continue build/docs; agents ask only when a decision blocks progress** (1–2 questions, with why). Question bank remains in `WORKSHOP_QUESTIONS.md` for later. Resume trigger: owner says "continue product workshop".
+
+### Key Context for Future Agents
+
+- Do NOT re-paste all 85 questions.
+- DO ask before coding when scope is ambiguous (e.g. text-only posts, multi-Page v1.0, Messenger in v1.0.1).
+- Owner validation: ship to Sétif e-commerce friend, iterate.
+
+---
+
+## Session: 2026-06-10 (continued) — Discovery checklist, Facebook-only MVP
+
+### Summary
+
+Tightened MVP to **Facebook Page video post only** (v1.0); Instagram/TikTok → v1.0.1/v1.0.2. Added [`DISCOVERY_CHECKLIST.md`](docs/product/DISCOVERY_CHECKLIST.md) — 11 pre-code gates, assumptions log, honest gap list (no seller interviews yet, no ADR-004, etc.). Owner feedback: first workshop skipped many discovery steps.
+
+### Changes Made
+
+- **New**: `docs/product/DISCOVERY_CHECKLIST.md`
+- **Updated**: `SCOPE.md`, `PRODUCT_DEFINITION.md`, `PRODUCT_ROADMAP.md`, `FEATURE_CATALOG.md`, `integrations.md`, `docs/README.md`, `AGENTS.md`
+
+### Key Context for Future Agents
+
+- **Do not start code** until Gate 11 in `DISCOVERY_CHECKLIST.md` or explicit owner override.
+- **v1.0 = Facebook Page + video only** — ask owner about Page vs Group, UI language, photo vs video.
+
+---
+
+## Session: 2026-06-10 (Product definition workshop — Algeria e-commerce, MVP wedge A)
+
+### Summary
+
+Product definition workshop: owner vision documented (Algeria e-commerce sellers, centralized multi-platform posting). MVP wedge **A (post only)** locked — one video to Facebook, Instagram, TikTok. Hard **no-assumption** rule in `SCOPE.md`. Neutralized LinkedIn/wrong v1 assumptions across product docs, ADRs, features, reference, learning, governance. ADR-001 superseded. Sister repo `c:\dev\ecommerce-store-api` noted for future integration (not MVP).
+
+### Changes Made
+
+- **New**: `docs/product/SCOPE.md`, `docs/product/PRODUCT_DEFINITION.md`
+- **Reset**: `PRODUCT_ROADMAP.md`, `FEATURE_CATALOG.md`, `VERSIONING.md` for MVP wedge A
+- **Superseded**: `ADR-001` (LinkedIn)
+- **Sweep**: `integrations.md`, `auth.md`, `posts.md`, `learning-roadmap.md`, `docs/README.md`, `README.md`, reference + learning docs, `GOVERNANCE.md`, `technical-debt.md`, `AGENTS.md`, `CONTRIBUTING.md`
+
+### Key Context for Future Agents
+
+- **Read `SCOPE.md` first** — no product assumptions without owner update.
+- **MVP v1.0**: sync publish video to Facebook + Instagram + TikTok; no inbox, no ads proxy, no AI.
+- **Stashed LinkedIn code**: discardable spike; rewrite integrations on later branch.
+- **ecommerce-store-api**: `c:\dev\ecommerce-store-api` — future catalog/orders; not MVP.
+- **No git operations** from agents (user handles all staging/commits).
+
+---
+
 ## Session: 2026-06-01 (Product roadmap, refactors, integrations, Flutter shell)
 
 ### Summary

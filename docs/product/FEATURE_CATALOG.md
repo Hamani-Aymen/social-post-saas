@@ -1,6 +1,6 @@
 # Feature Catalog — Ideas and Version Mapping
 
-> Living backlog for product ideas. Update when you add or deprioritize features.
+> Living backlog for product ideas. **MVP scope** → [`SCOPE.md`](./SCOPE.md).
 > Implementation status for the **current sprint** → [`PRODUCT_ROADMAP.md`](./PRODUCT_ROADMAP.md).
 
 Legend: **Must** (required for version) · **Should** · **Could** · **Won't** (explicitly out of scope)
@@ -23,26 +23,34 @@ Legend: **Must** (required for version) · **Should** · **Could** · **Won't** 
 
 | Feature | Priority | Status | Notes |
 |---------|----------|--------|-------|
-| Android app scaffold | Must | Planned | Riverpod + feature folders |
-| Login / register screens | Must | Planned | |
-| Post list / create / edit / delete | Must | Planned | DRAFT only |
-| Secure token storage | Must | Planned | |
-| Result + typed errors (API) | Must | Planned | ADR-002 |
-| Hexagonal folder rename (API) | Must | Planned | ADR-003 |
-| Rate limiting (auth routes) | Should | Planned | Phase 2 |
-| Correlation ID logging | Should | Planned | Phase 2 |
+| Android app scaffold | Must | In progress | Riverpod + feature folders |
+| Login / register screens | Must | In progress | |
+| Post list / create / edit / delete | Must | In progress | DRAFT only |
+| Secure token storage | Must | In progress | |
+| Result + typed errors (API) | Must | Done | ADR-002 |
+| Hexagonal folder rename (API) | Must | Done | ADR-003 |
+| Rate limiting (auth routes) | Should | Done | Phase 2 |
+| Correlation ID logging | Should | Done | Phase 2 |
 | OpenAPI spec | Could | Planned | Helps Flutter |
 
 ---
 
-## v1.0 — First shippable demo
+## v1.0 — MVP wedge A (Facebook post only)
 
 | Feature | Priority | Status | Notes |
 |---------|----------|--------|-------|
-| Connect one social account (OAuth) | Must | Planned | ADR-001 |
-| Publish now (sync API) | Must | Planned | Not BullMQ |
-| PostTarget status in UI | Must | Planned | PUBLISHED / FAILED |
-| Disconnect account | Should | Planned | |
+| OAuth: Facebook Page | Must | Planned | Meta Graph API — v1.0 only platform |
+| Publish video now (sync API) | Must | Planned | Not BullMQ |
+| `PostTarget` status in UI | Must | Planned | PUBLISHED / FAILED |
+| Disconnect Facebook | Should | Planned | |
+| Publish image / carousel | Could | TBD | Owner decision — see discovery checklist |
+| OAuth: Instagram Business | Won't in v1.0 | — | v1.0.1 |
+| OAuth: TikTok | Won't in v1.0 | — | v1.0.2 |
+| Unified inbox | Won't | — | v1.2 wedge B |
+| WhatsApp / Viber | Won't | — | v1.2+ |
+| Ad boosting proxy | Won't | — | v2+ wedge C |
+| AI features | Won't | — | Long-term |
+| LinkedIn | Won't | — | Wrong prior assumption |
 | Idempotency on publish (Redis) | Could | Won't in v1.0 | Phase 3 / v1.1 |
 | Schedule for later | Won't | — | v1.1 + Phase 3 |
 
@@ -55,8 +63,8 @@ Legend: **Must** (required for version) · **Should** · **Could** · **Won't** 
 | Scheduled publish (BullMQ worker) | Must | v1.1 | Phase 3 gate |
 | Pull-to-refresh / post filters | Should | v1.1 | App |
 | Push notification on publish result | Could | v1.1 | |
-| Second platform (OAuth) | Should | v1.2 | Reuse adapter pattern |
-| Image / video attachments | Could | v1.3 | S3 or similar |
+| Unified inbox (FB, IG, WhatsApp comments/DMs) | Must | v1.2 | Wedge B |
+| Media resize/transcode per platform | Should | v1.3 | Server-side |
 | Post templates | Could | v1.x | |
 | Multi-account per platform | Could | v2 | |
 
@@ -64,23 +72,20 @@ Legend: **Must** (required for version) · **Should** · **Could** · **Won't** 
 
 ## v2+ ideas (value-add discussion)
 
-Use this section to capture ideas without committing to a version. Move rows to a version when prioritized.
+Use this section to capture ideas without committing to a version. Move rows to a version when prioritized in [`SCOPE.md`](./SCOPE.md).
 
 | Idea | Value hypothesis | Complexity | Notes |
 |------|------------------|------------|-------|
+| Colis + COD money dashboard | Sellers lose track of colis/payments at volume | High | Yalidine/ZR integration; owner Sétif pain |
+| Ad boosting proxy (DZD/USDT → Meta ads) | High demand in Algeria | High | Legal/ops; Volz-style bridge |
+| `ecommerce-store-api` integration | Catalog + orders + delivery | High | Sister repo at `c:\dev\ecommerce-store-api` |
 | Teams / workspaces | B2B SaaS revenue | High | Multi-tenant data model |
-| Role-based access (editor vs admin) | Enterprise sales | Medium | Extend auth module |
-| Analytics dashboard (impressions, clicks) | Retention | High | Platform APIs + warehousing |
-| AI caption suggestions | Differentiation | Medium | External LLM API |
-| Approval workflow (draft → review → publish) | Enterprise | High | State machine |
-| Billing / Stripe plans | Monetization | High | New bounded context |
+| AI caption / auto-reply | Differentiation | Medium | Owner: not MVP |
+| Analytics dashboard (impressions, clicks) | Retention | High | Platform APIs |
+| Billing / subscription | Monetization | High | After validation |
 | Flutter iOS | Market reach | Medium | After Android stable |
-| Flutter web | Desktop users | Medium | |
-| LinkedIn + X + Facebook | Coverage | High per platform | One at a time |
 | Content calendar view | UX | Medium | App + API |
-| Hashtag / mention helpers | UX | Low | |
 | Compliance / audit log | Enterprise | Medium | phi-api audit patterns |
-| Webhook for publish events | Integrations | Medium | Phase 4 awareness |
 
 ---
 
@@ -101,6 +106,6 @@ These are **not** on the product roadmap unless the learning roadmap changes:
 ## How to add an idea
 
 1. Add a row under **v2+ ideas** with value and complexity.
-2. If it affects a near-term version, open a discussion and move to **v1.x** table.
-3. Update [`PRODUCT_ROADMAP.md`](./PRODUCT_ROADMAP.md) when the idea becomes a committed deliverable.
-4. Log agent/human decision in `AGENTS_LOG.md` if architectural.
+2. If it affects MVP or a near-term version, **product owner** updates [`SCOPE.md`](./SCOPE.md) first.
+3. Move row to a version table and update [`PRODUCT_ROADMAP.md`](./PRODUCT_ROADMAP.md).
+4. Log architectural decisions in `AGENTS_LOG.md`.

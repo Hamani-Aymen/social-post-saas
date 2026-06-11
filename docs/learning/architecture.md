@@ -11,7 +11,7 @@
 ```
 User → Flutter App → NestJS API → PostgreSQL (source of truth)
                                → Redis (cache · rate limiting · jobs)
-                               → Social Platform APIs (Twitter, LinkedIn…)
+                               → Social Platform APIs (Meta, TikTok…)
                      ↑
               Background Workers (pick jobs from Redis queues)
 ```
@@ -96,7 +96,7 @@ Each domain maps to a NestJS module under `backend/src/modules/`:
 5. Scheduler    →  POST /api/v1/posts/:id/schedule
 6. Use Case     →  Validates time → publishes job to Redis queue
 7. Worker       →  Picks job at scheduled time
-8. Worker       →  Calls SocialPlatformAdapter (Twitter/LinkedIn)
+8. Worker       →  Calls SocialPlatformAdapter (per PostTarget platform)
 9. Worker       →  Updates Post.status = PUBLISHED in PostgreSQL
 10.Flutter app  →  Polls or receives WebSocket push → shows "Published"
 ```

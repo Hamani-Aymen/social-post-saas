@@ -1,6 +1,8 @@
 ## social-post-saas
 
-NestJS + Flutter SaaS for composing, scheduling, and publishing social media posts, backed by PostgreSQL and Redis.
+NestJS + Flutter app for **Algerian e-commerce sellers** — centralized multi-platform posting (MVP: one video to Facebook, Instagram, and TikTok). Long-term vision includes inbox, ad boosting, and automation. Backed by PostgreSQL; Redis/BullMQ per learning phase gates.
+
+**Product scope:** [`docs/product/SCOPE.md`](docs/product/SCOPE.md) · **Vision:** [`docs/product/PRODUCT_DEFINITION.md`](docs/product/PRODUCT_DEFINITION.md)
 
 This repository is intentionally designed to follow **high-end engineering practices** for architecture, testing, security, performance, and worker reliability.
 

@@ -20,9 +20,10 @@ If you are an AI assistant, bot, or any form of automation:
    - [`docs/reference/frontend-flutter.md`](docs/reference/frontend-flutter.md) (if touching the frontend)
    - [`docs/reference/testing.md`](docs/reference/testing.md)
 5. Read [`docs/roadmaps/learning-roadmap.md`](docs/roadmaps/learning-roadmap.md) to identify the **current active phase** and ensure your changes do not cross a phase gate.
-6. Read [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md) for the **current product version** (API + app deliverables). Do not add user-facing API endpoints without a matching app task in that version.
-7. When proposing new product ideas, add them to [`docs/product/FEATURE_CATALOG.md`](docs/product/FEATURE_CATALOG.md).
-6. Summarize (in your own words) how your planned changes:
+6. Read [`docs/product/SCOPE.md`](docs/product/SCOPE.md) for **MVP in/out** (scope authority — no assumptions).
+7. Read [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md) for the **current product version** (API + app deliverables). Do not add user-facing API endpoints without a matching app task in that version.
+8. When proposing new product ideas, add them to [`docs/product/FEATURE_CATALOG.md`](docs/product/FEATURE_CATALOG.md); update `SCOPE.md` if MVP-affecting.
+9. Summarize (in your own words) how your planned changes:
    - Respect the documented architecture and module boundaries.
    - Follow the coding standards.
    - Include or update appropriate tests and documentation.

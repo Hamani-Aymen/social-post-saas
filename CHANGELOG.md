@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Product discovery: [`docs/product/DISCOVERY_CHECKLIST.md`](docs/product/DISCOVERY_CHECKLIST.md), [`WORKSHOP_QUESTIONS.md`](docs/product/WORKSHOP_QUESTIONS.md) (Q bank paused; ask-when-blocked protocol).
+- Product scope authority: [`docs/product/SCOPE.md`](docs/product/SCOPE.md) (no-assumption rule; v1.0 Facebook-only MVP).
+- Product definition workshop: [`docs/product/PRODUCT_DEFINITION.md`](docs/product/PRODUCT_DEFINITION.md) (Algeria e-commerce vision, market, feasibility).
 - Product documentation: [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md), [`FEATURE_CATALOG.md`](docs/product/FEATURE_CATALOG.md), [`VERSIONING.md`](docs/product/VERSIONING.md).
 - ADRs: ADR-001 (LinkedIn v1), ADR-002 (Result pattern), ADR-003 (hexagonal folders); [`docs/ai/GOVERNANCE.md`](docs/ai/GOVERNANCE.md).
 - `integrations` module: LinkedIn OAuth (mock mode), `SocialAccount` model, sync `POST /posts/:id/publish`.
@@ -19,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `AGENTS.md` §2 — agents may run read-only git (`status`, `diff`, `log`); mutating git commands remain forbidden.
+- Product direction: Algeria e-commerce posting; v1.0 Facebook Page video only; Instagram/TikTok deferred; ADR-001 superseded.
+- Neutralized LinkedIn-as-v1 assumptions across product, feature, reference, and learning docs.
+- `AGENTS.md`, `CONTRIBUTING.md`, `GOVERNANCE.md` — `SCOPE.md` as scope authority.
 - Renamed `presentation/` → `primary-adapters/`, `infrastructure/` → `secondary-adapters/` in auth, users, posts modules.
 - `docs/README.md`, `README.md`, `CONTRIBUTING.md`, `AGENTS.md` — dual-track (learning + product) navigation.
 

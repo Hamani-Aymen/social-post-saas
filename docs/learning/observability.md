@@ -14,7 +14,7 @@ These are not the same thing:
 | | Monitoring | Observability |
 |---|---|---|
 | **Answers** | *Is* the system broken? | *Why* is the system broken? |
-| **Example** | "CPU is at 95%" | "The LinkedIn API adapter's bulkhead is full because token refresh is hanging" |
+| **Example** | "CPU is at 95%" | "The Meta Graph API adapter's bulkhead is full because token refresh is hanging" |
 | **Approach** | Pre-defined metrics and dashboards | Query arbitrary questions from external outputs |
 | **Outputs** | Metrics, uptime checks | Logs + Metrics + Traces (the "three pillars") |
 
@@ -29,8 +29,8 @@ A log is a time-stamped record of a discrete event.
 
 **The problem with `console.log`**:
 ```text
-// Unqueryable. Can't extract "all LinkedIn errors today".
-2026-04-01 10:15:30 [INFO] User usr_123 failed to publish post_456 to LinkedIn. Rate limit 429.
+// Unqueryable. Can't extract "all Instagram publish errors today".
+2026-04-01 10:15:30 [INFO] User usr_123 failed to publish post_456 to Instagram. Rate limit 429.
 ```
 
 **The solution — Structured JSON Logging**:
@@ -38,12 +38,12 @@ A log is a time-stamped record of a discrete event.
 {
   "timestamp": "2026-04-01T10:15:30.000Z",
   "level": "warn",
-  "message": "LinkedIn publish failed",
+  "message": "Instagram publish failed",
   "context": {
     "action": "publish_post",
     "userId": "usr_123",
     "postId": "post_456",
-    "platform": "linkedin",
+    "platform": "instagram",
     "errorCode": "429",
     "correlationId": "a1b2c3d4-..."
   }
@@ -53,7 +53,7 @@ A log is a time-stamped record of a discrete event.
 A log aggregator (Loki, ELK, Datadog) automatically indexes every key in `context`. You can now query:
 ```sql
 SELECT count(*) FROM logs
-WHERE context.platform = 'linkedin' AND level = 'warn'
+WHERE context.platform = 'instagram' AND level = 'warn'
 GROUP BY context.userId
 ORDER BY count DESC
 ```

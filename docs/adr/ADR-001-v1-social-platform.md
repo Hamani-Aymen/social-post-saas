@@ -1,48 +1,45 @@
 # ADR-001: v1.0 Social Platform — LinkedIn
 
-**Date**: 2026-05-31
-**Status**: Accepted
-**Deciders**: Product / Engineering
+**Date**: 2026-05-31  
+**Status**: **Superseded** (2026-06-10)  
+**Superseded by**: [`docs/product/SCOPE.md`](../product/SCOPE.md), [`docs/product/PRODUCT_DEFINITION.md`](../product/PRODUCT_DEFINITION.md)
 
 ---
 
-## Context
+## Supersession notice
 
-v1.0 requires real OAuth and **synchronous publish** to **one** platform from the Android app. We must lock the platform before building `integrations/` adapters.
+This ADR selected **LinkedIn** as the v1.0 integration platform. That decision was an **engineering spike** and does **not** match the product owner's vision.
 
-Candidates evaluated:
+**Current product direction (owner-defined 2026-06-10):**
 
-| Platform | Pros | Cons |
-|----------|------|------|
-| **LinkedIn** | Strong B2B fit for SaaS demo; documented Share API; OAuth 2.0 | App review for production; member vs organization posts |
-| **X (Twitter)** | Familiar for social tools | API pricing/tier changes; stricter app approval |
-| **Facebook** | Large audience | Page vs user complexity; Meta app review |
+- **Market:** Algeria e-commerce sellers
+- **MVP wedge A:** Post only — one video to **Facebook, Instagram, and TikTok**
+- **LinkedIn:** Explicitly out of scope
 
-## Decision
+Stashed LinkedIn integration code is **not** the product path. Rewrite `integrations/` for Meta + TikTok on a later implementation branch.
 
-**LinkedIn** is the v1.0 integration platform.
+Do not reference this ADR for active product decisions. Use [`SCOPE.md`](../product/SCOPE.md).
 
-- OAuth 2.0 authorization code flow for member posting (UGC Posts API / Share API as appropriate for app tier).
-- One connected account per user in v1.0.
-- Publish is **on-demand** via `POST /posts/:id/publish` (sync HTTP), not BullMQ.
+---
 
-## Rationale
+## Historical record (archived decision)
 
-- Aligns with a professional / B2B positioning for a learning SaaS codebase.
-- Single adapter boundary is easier to test (mock HTTP) before adding X or others in v1.2+.
-- Documented developer program and stable REST patterns.
+### Context (2026-05-31)
 
-## Consequences
+v1.0 was scoped as real OAuth and synchronous publish to one platform from the Android app.
 
-- **Positive**: Clear v1 scope; Flutter OAuth via Custom Tabs; one `LinkedInPublisherAdapter`.
-- **Negative**: LinkedIn app registration and token scopes required before demo; not representative of consumer social (X/TikTok).
+### Decision (revoked)
 
-## Alternatives considered
+LinkedIn was chosen for B2B demo ergonomics.
 
-- **X (Twitter)** — deferred to v1.2; evaluate API access tier at that time.
-- **Mock-only publish** — rejected for v1.0; user requested real OAuth demo.
+### Why superseded
+
+Product workshop (2026-06-10): repo purpose is **Algeria social-commerce** (cross-posting for e-commerce), not LinkedIn B2B posting.
+
+---
 
 ## References
 
-- [LinkedIn Marketing Developer Platform](https://learn.microsoft.com/en-us/linkedin/marketing/)
-- [`docs/features/integrations.md`](../features/integrations.md)
+- [`docs/product/SCOPE.md`](../product/SCOPE.md)
+- [`docs/product/PRODUCT_DEFINITION.md`](../product/PRODUCT_DEFINITION.md)
+- [`docs/features/integrations.md`](../features/integrations.md) (to be updated for Meta/TikTok)
