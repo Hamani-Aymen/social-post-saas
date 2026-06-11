@@ -1,6 +1,14 @@
 # Release Management & Engineering Playbook
 
-This document defines our release engineering principles, heavily inspired by "FAANG-tier" best practices (Google, Meta, Netflix). While `docs/git-workflow.md` covers the mechanics of commits and hooks, this playbook dictates **how we ship code safely, continuously, and predictably**.
+> **Trio nav**: You are in `operational/` (DevOps playbooks).
+> For the CI/CD topology rules → [`operational/ci-cd-architecture.md`](./ci-cd-architecture.md)
+> For the Git workflow mechanics → [`operational/git-workflow.md`](./git-workflow.md)
+
+> [!CAUTION]
+> **The git commands in this document are for human developers only.**
+> AI agents are strictly forbidden from running ANY git command per `AGENTS.md` section 2. All version control operations must be performed manually by the developer.
+
+---
 
 ---
 
@@ -11,6 +19,16 @@ In massive-scale organizations, human gatekeeping is a bottleneck. We rely on ma
 - **Main is Sacred, but Deployable**: The `main` branch must *always* be in a state ready to deploy to production.
 - **Fail Fast (Shift-Left)**: Errors should be caught on your local machine before they ever reach a Pull Request. We enforce this via strict Husky hooks (`pre-commit`, `pre-push`) which run linters, formatters, and unit tests locally.
 - **Automated Quality Gates**: CI (GitHub Actions) serves as the ultimate source of truth. If CI fails, the PR cannot be merged.
+- **Automated Rollback**: Deploy scripts must ping the `/liveness` and `/readiness` health probes. If they fail post-deploy, the deployment is automatically rolled back.
+- **Zero-Downtime Reloads**: Use `pm2 reload` (not `restart`) or equivalent Docker orchestration to deploy updates without dropping active API connections.
+
+### 1.1 Database Migrations (Expand/Contract)
+Never execute destructive, locking schema changes (like `ALTER TABLE ... ADD NOT NULL` without a default) in a CI pipeline. This locks the table, blocks incoming HTTP requests, and causes downtime.
+Instead, use the 4-phase Expand/Contract pattern:
+1. Add new feature (nullable column).
+2. Deploy code mapping to both old and new.
+3. Asynchronously backfill data.
+4. Add the `NOT NULL` constraint safely.
 
 ## 2. Decoupling Deployment from Release (Future Architecture)
 

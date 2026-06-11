@@ -4,6 +4,199 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-06-11 — Reconcile git rule (read-only allowed)
+
+### Summary
+
+Owner clarified that agents may run **read-only** git commands (`git status`, `git diff`, `git log`, etc.) but not mutating ones. Reconciled `AGENTS.md` §2 with the Continual Learning learned preference; removed duplicate bullet from learned section.
+
+### Changes Made
+
+- **Updated**: `AGENTS.md` §2 — replaced "NEVER run ANY git commands" with read-only vs mutating split.
+
+### Key Context for Future Agents
+
+- Read-only git is allowed for inspection; staging, commits, pushes, checkout, stash, reset remain forbidden.
+
+---
+
+## Session: 2026-06-10 (continued) — Workshop paused; ask-when-blocked protocol
+
+### Summary
+
+Owner paused full workshop Q&A (Q1–Q85) — overwhelming. Agreed protocol: **continue build/docs; agents ask only when a decision blocks progress** (1–2 questions, with why). Question bank remains in `WORKSHOP_QUESTIONS.md` for later. Resume trigger: owner says "continue product workshop".
+
+### Key Context for Future Agents
+
+- Do NOT re-paste all 85 questions.
+- DO ask before coding when scope is ambiguous (e.g. text-only posts, multi-Page v1.0, Messenger in v1.0.1).
+- Owner validation: ship to Sétif e-commerce friend, iterate.
+
+---
+
+## Session: 2026-06-10 (continued) — Discovery checklist, Facebook-only MVP
+
+### Summary
+
+Tightened MVP to **Facebook Page video post only** (v1.0); Instagram/TikTok → v1.0.1/v1.0.2. Added [`DISCOVERY_CHECKLIST.md`](docs/product/DISCOVERY_CHECKLIST.md) — 11 pre-code gates, assumptions log, honest gap list (no seller interviews yet, no ADR-004, etc.). Owner feedback: first workshop skipped many discovery steps.
+
+### Changes Made
+
+- **New**: `docs/product/DISCOVERY_CHECKLIST.md`
+- **Updated**: `SCOPE.md`, `PRODUCT_DEFINITION.md`, `PRODUCT_ROADMAP.md`, `FEATURE_CATALOG.md`, `integrations.md`, `docs/README.md`, `AGENTS.md`
+
+### Key Context for Future Agents
+
+- **Do not start code** until Gate 11 in `DISCOVERY_CHECKLIST.md` or explicit owner override.
+- **v1.0 = Facebook Page + video only** — ask owner about Page vs Group, UI language, photo vs video.
+
+---
+
+## Session: 2026-06-10 (Product definition workshop — Algeria e-commerce, MVP wedge A)
+
+### Summary
+
+Product definition workshop: owner vision documented (Algeria e-commerce sellers, centralized multi-platform posting). MVP wedge **A (post only)** locked — one video to Facebook, Instagram, TikTok. Hard **no-assumption** rule in `SCOPE.md`. Neutralized LinkedIn/wrong v1 assumptions across product docs, ADRs, features, reference, learning, governance. ADR-001 superseded. Sister repo `c:\dev\ecommerce-store-api` noted for future integration (not MVP).
+
+### Changes Made
+
+- **New**: `docs/product/SCOPE.md`, `docs/product/PRODUCT_DEFINITION.md`
+- **Reset**: `PRODUCT_ROADMAP.md`, `FEATURE_CATALOG.md`, `VERSIONING.md` for MVP wedge A
+- **Superseded**: `ADR-001` (LinkedIn)
+- **Sweep**: `integrations.md`, `auth.md`, `posts.md`, `learning-roadmap.md`, `docs/README.md`, `README.md`, reference + learning docs, `GOVERNANCE.md`, `technical-debt.md`, `AGENTS.md`, `CONTRIBUTING.md`
+
+### Key Context for Future Agents
+
+- **Read `SCOPE.md` first** — no product assumptions without owner update.
+- **MVP v1.0**: sync publish video to Facebook + Instagram + TikTok; no inbox, no ads proxy, no AI.
+- **Stashed LinkedIn code**: discardable spike; rewrite integrations on later branch.
+- **ecommerce-store-api**: `c:\dev\ecommerce-store-api` — future catalog/orders; not MVP.
+- **No git operations** from agents (user handles all staging/commits).
+
+---
+
+## Session: 2026-06-01 (Product roadmap, refactors, integrations, Flutter shell)
+
+### Summary
+
+Implemented the full "Documentation, product roadmap, and pre-v1 refactors" plan: product docs (PRODUCT_ROADMAP, FEATURE_CATALOG, ADRs), Result/AppError refactor, hexagonal folder renames, Phase 2 API polish (rate limit, correlation IDs, status index), LinkedIn integrations module with sync publish, and Flutter v0.2 Android shell.
+
+### Changes Made
+
+- **Docs**: `docs/product/`, `docs/adr/` (ADR-001 LinkedIn, ADR-002 Result, ADR-003 folders), `docs/ai/GOVERNANCE.md`, `docs/features/auth.md`, `docs/features/integrations.md`, `docs/learning/ecosystem-lessons.md`, postmortem template; updated `docs/README.md`, `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, learning-roadmap, backend-nestjs, frontend-flutter, posts feature, technical-debt.
+- **Backend**: `common/domain/result.ts`, `AppError` hierarchy, `unwrapResult()`, `CommonModule` (correlation + request logging), `AuthRateLimitGuard`, module folders `primary-adapters` / `secondary-adapters`, `integrations/` module, `SocialAccount` Prisma model, `POST /posts/:id/publish`, `.env.example`.
+- **Frontend**: `frontend/` Flutter app (Riverpod, Dio, auth + posts + publish UI).
+
+### Key Context for Future Agents
+
+- **v1.0 LinkedIn**: use `LINKEDIN_USE_MOCK=true` for local demo without LinkedIn developer app.
+- **OAuth state**: in-memory `Map` in `LinkedInOAuthService` — not multi-instance safe (Phase 3).
+- **Flutter**: run `flutter create . --platforms=android` in `frontend/` if `android/` folder missing; API via `--dart-define=API_BASE_URL=...`.
+- **Import Result**: use `common/domain/result` (`ok`/`fail` or `Result.ok`/`Result.fail`); avoid duplicate type/value export in `common/types/result.ts`.
+
+---
+
+## Session: 2026-05-31 (Add "build" Commit Type)
+
+### Summary
+
+Added "build" to the allowed commit types in commitlint.config.js to support build system and dependency changes. Also updated documentation to reflect this change.
+
+### Changes Made
+
+- **`commitlint.config.js`**: Added "build" to ALLOWED_TYPES array (comment: "build system or external dependencies").
+- **`docs/operational/git-workflow.md`**: Updated allowed types list to include "build".
+
+### Key Context for Future Agents
+
+- "build" is now an allowed commit type for changes related to build system or external dependencies.
+
+---
+
+## Session: 2026-05-09 (Doc Fixes Pass)
+
+### Summary
+
+Fixed multiple documentation issues across reference, learning, and roadmaps docs. Verified each finding against current code, fixing only still-valid issues. Also cleaned up root package.json.
+
+### Changes Made
+
+- **`docs/reference/background-jobs.md`**: Fixed misleading `removeOnFail` comment (was "Keep DLQ entries for 7 days", corrected to "Keep last 100 failed jobs (count-based; time-based DLQ retention handled separately)"). Added AGENTS_LOG entry for this reference doc.
+- **`docs/roadmaps/chaos-engineering.md`**: Added AGENTS_LOG entry — roadmap doc exists but was never logged.
+- **`docs/reference/coding-standards.md`**: Fixed incorrect doc paths — changed `docs/backend-nestjs.md` to `docs/reference/backend-nestjs.md` (line 40) and `docs/frontend-flutter.md` to `docs/reference/frontend-flutter.md` (line 89).
+- **`docs/reference/frontend-flutter.md`**: Fixed folder path — changed `feature/presentation` to `features/<feature>/presentation` (line 59).
+- **`docs/learning/resilience.md`**: Clarified p-limit ESM status — changed "v4+ switched to ESM-only" to "v4+ (including v5) switched to ESM-only".
+- **`docs/reference/resilience.md`**: (1) Removed "DB query timeout (5s)" from Timeout Hierarchy — now explicitly applies to external calls only. (2) Added explicit time window to Volume Threshold — "10 calls in 60-second rolling window" and "5 calls in 60-second rolling window", plus note explaining rolling window.
+- **`docs/reference/domain-patterns.md`**: Added link to Result type definition near use case signature — points to `backend/src/common/core/Result.ts`.
+- **`docs/reference/security.md`**: Separated Phase 2 vs Phase 3 rate limiting guidance — Phase 2 now explicitly states in-memory, per-IP; Phase 3 states Redis-backed, per-user with Rate Limiter Factory.
+- **`docs/roadmaps/technical-debt.md`**: Replaced 3 Windows absolute file URIs (file:///c:/dev/...) with relative paths — update-post.use-case.ts, prisma-post.repository.ts, posts.controller.ts now use relative links.
+- **`package.json`**: (1) Removed unused devDependencies `@commitlint/config-conventional` and `commitlint-plugin-jira-rules` (no longer referenced in commitlint.config.js). (2) Added `eslint` ^9.0.0 and `prettier` ^3.0.0 to root devDependencies so lint-staged can find the binaries.
+
+### Key Context for Future Agents
+
+- **Phase 2 active** — DB indexing, rate limiting, request logging in progress. Phase 3 will bring Redis caching and BullMQ.
+- **lint-staged at root** — now has its own eslint/prettier in root devDependencies (Option A chosen over JS config).
+- **All docs use relative paths** — no more `file:///` or absolute Windows paths in markdown.
+
+---
+
+## Session: 2026-04-04 (Documentation Perfection Pass)
+
+### Summary
+
+Full documentation restructuring and review pass. Transitioned all docs to the trio pattern (`learning/` theory + sources, `reference/` rules, `roadmaps/` phase-gated plans). Addressed all findings from an external documentation review (11 issues, ranging from broken paths to version mismatches).
+
+### Changes Made
+
+- **New `docs/README.md`**: Master documentation index — all agents read this before anything else.
+- **New `docs/learning/` documents** (each with `📚 Sources & References` and `📌 Version Snapshot`):
+  - `ddd.md`, `background-jobs.md`, `caching.md`, `database.md`, `resilience.md`
+- **Rewrote all `reference/` docs**: Rules-only, trio-nav headers, Phase 2 status callouts, stale paths fixed.
+- **Rewrote all `roadmaps/`**: Phase gate alerts, current-phase markers, linked sources, step-by-step plans.
+- **`CONTRIBUTING.md`**: Fixed 5 broken doc paths in agent pre-flight section (was pointing to flat paths).
+- **`docs/roadmaps/learning-roadmap.md`**: Fixed duplicate Goal line, marked pagination ✅ as complete, clarified phase gate table ambiguity.
+- **`docs/roadmaps/database-roadmap.md`**: Corrected Prisma version v6 → **v7** (matches codebase).
+- **`docs/operational/ci-cd-architecture.md`**: Corrected Node.js version v20 → **v22** (matches CI per 2026-03-17 session).
+- **`docs/roadmaps/caching-roadmap.md`**: Rewrote stale sections 2–3; now matches tone and structure of other roadmaps.
+- **`docs/roadmaps/ci-cd-roadmap.md`**: Replaced sparse duplicate content with a proper current-state table + Phase 2 checklist + Phase 3 plan.
+- **`docs/reference/performance.md`**: Fixed orphaned list items in section 2.1.
+- **`docs/operational/release-management.md`**: Added explicit agent git-ban callout.
+- **Root `package.json`**: Replaced 282-line bloated file (250 transitive deps) with clean 40-line monorepo manifest. Added `"prepare": "husky"`, proper scripts, `lint-staged` config at root. Version corrected `1.0.0` → `0.1.0`. Resolves AGENTS_LOG outstanding issue #1.
+- **`backend/package.json`**: Removed `lint-staged` config (it was never read from here; the pre-commit hook runs from root).
+- **`.husky/pre-commit`, `.husky/commit-msg`, `.husky/pre-push`**: Updated from Husky v8 format to **Husky v9 format** (removed deprecated `_/husky.sh` sourcing).
+- **`commitlint.config.js`**: Replaced incompatible `commitlint-plugin-jira-rules` external plugin with an inline `header-format` rule and custom `headerPattern` parser preset. Resolves AGENTS_LOG outstanding issue #2.
+- **`docs/operational/git-workflow.md`**: Updated to reflect Husky v9, inline commitlint plugin, correct `npm run` commands.
+- **`docs/roadmaps/technical-debt.md`**: Marked root `package.json` item (ℙ4) as ✅ resolved.
+
+### Outstanding Issues (Carried Forward)
+
+1. ~~**🔴 Root `package.json` is broken**~~ — ✅ **Resolved 2026-04-04**
+   - Replaced with clean 40-line manifest. Husky, commitlint, commitizen, lint-staged all correctly wired.
+
+2. ~~**🟠 `commitlint.config.js` decision (external vs. inline plugin)**~~ — ✅ **Resolved 2026-04-04**
+   - Decision: **inline plugin wins**. External `commitlint-plugin-jira-rules` v1.6 is incompatible with `@commitlint/cli` v20.
+   - Inline `header-format` rule validates the complete `<JIRA-KEY> <type>(<scope>): <description>` pattern using a single regex.
+   - Custom `headerPattern` parser preset added so commitlint correctly extracts `type` from the prefixed format.
+
+3. **🟡 Husky hooks improvements** (original Outstanding Issue #3):
+   - Auto-prefix Jira key from branch name — ✅ **Done** (`.husky/commit-msg.js` was already implemented).
+   - Branch protection in `pre-commit` — ✅ **Done** (already in place).
+   - Merge commit handling — ✅ **Done** (handled in `commit-msg.js` line 37).
+   - **Status**: All three sub-items were already implemented. The original issue was a false alarm — the hooks weren’t running because Husky wasn’t initialized, not because the hooks were missing.
+
+### Key Context for Future Agents
+
+- **All doc paths are now hierarchical**. Never reference flat paths like `docs/architecture.md`. Always use `docs/learning/architecture.md`, `docs/reference/backend-nestjs.md`, etc.
+- **Every `learning/` doc has a `📌 Version Snapshot`**. When a major library version changes, check the relevant learning doc and update it.
+- **The Phase 2 checklist** in `learning-roadmap.md` is the canonical progress tracker. Mark items `[x]` when completed.
+- **Node.js is v22 in CI** (not v20). Prisma is v7 (not v6). Both are now correct in docs.
+- **Husky v9 is in use**. The `"prepare": "husky"` script in root `package.json` is all that’s needed. Do NOT suggest `husky install` — it is deprecated in v9.
+- **commitlint uses an inline plugin** (`commitlint.config.js`). Do NOT add or reference `commitlint-plugin-jira-rules` — it is incompatible with `@commitlint/cli` v20.
+- **lint-staged config is in root `package.json`** (not in `backend/package.json`). The pre-commit hook runs `npx lint-staged` from the repo root.
+
+---
+
+
 ## Session: 2026-04-03 (Code Review & Doc Regression Recovery)
 
 ### Summary

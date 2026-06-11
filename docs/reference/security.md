@@ -1,6 +1,13 @@
-## Security guidelines – social-post-saas
+# Security — Rules & Conventions
 
-This document outlines security principles and concrete expectations for both backend (NestJS) and frontend (Flutter).
+> **Trio nav**: You are in `reference/` (rules).
+> For CI/CD trust proxy configuration → [`operational/ci-cd-architecture.md`](../operational/ci-cd-architecture.md)
+
+> [!NOTE]
+> **Learning sources**: [OWASP Top 10](https://owasp.org/www-project-top-ten/) · [JWT Best Practices RFC 8725](https://datatracker.ietf.org/doc/html/rfc8725) · [NestJS Security](https://docs.nestjs.com/security/helmet)
+
+> [!IMPORTANT]
+> **Phase gate for Redis rate limiting**: Per-user Redis-backed rate limiting is Phase 3. Phase 2 uses in-memory per-IP rate limiting on auth routes only.
 
 ---
 
@@ -89,12 +96,23 @@ Frontend:
 
 ## 6. Rate limiting and abuse protection
 
-- Use Redis-backed rate limiting for:
-  - Authentication endpoints (login, password reset).
-  - High-risk endpoints (account linking, posting, scheduling).
-- Implement:
-  - Reasonable limits per IP and per user.
-  - Transparent error messages when limits are exceeded.
+### Phase 2 (in-memory, per-IP)
+
+- Use in-memory rate limiting for authentication routes (login, password reset) and high-risk endpoints.
+- Implementers may use simple `rateLimit({...})` calls or a basic in-memory Rate Limiter Factory for standardized headers, custom messages, and logging.
+
+### Phase 3 (Redis-backed, per-user)
+
+- Upgrade to Redis-backed, per-user rate limiting for centralized control.
+- Use a **Rate Limiter Factory**: Replace raw `rateLimit({...})` calls with a factory function that centralizes:
+  - Standardized headers (e.g., `draft-7`)
+  - Custom message structures
+  - Logging for exceeded limits
+  - Transparent error messages
+- Apply to:
+  - Authentication endpoints (login, password reset)
+  - High-risk endpoints (account linking, posting, scheduling)
+- Implement reasonable limits per IP and per user.
 
 Consider:
 
@@ -105,10 +123,16 @@ Consider:
 ## 7. Secure HTTP and headers
 
 - Enable:
-  - HTTP security headers via a package like Helmet (or equivalent).
+  - HTTP security headers via a package like Helmet. Ensure it's the very first middleware.
   - CORS with explicitly allowed origins, methods, and headers.
+  - **Trust Proxy**: If the backend is behind a reverse proxy (like Nginx or a cloud API gateway), you MUST set `app.set('trust proxy', 1)` so rate limiters see the real client IP instead of the proxy's IP.
+  - **Request Size Limits**: Prevent oversized request bodies from exhausting memory (e.g., `express.json({ limit: '10mb' })`).
 - Enforce:
   - HTTPS in production environments.
+
+### 7.1 Process-Level & Graceful Shutdown
+- **Graceful Shutdown**: Intercept `SIGTERM` and `SIGINT` to safely close the HTTP server and database connection pools before exiting.
+- **Crash Guards**: Log `uncaughtException` as `ERROR` and exit gracefully. Log `unhandledRejection` but do not exit blindly unless the state is unrecoverable. 
 
 Document any deviations from secure defaults and why they are necessary.
 

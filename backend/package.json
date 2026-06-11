@@ -81,11 +81,5 @@
       "node_modules",
       "<rootDir>"
     ]
-  },
-  "lint-staged": {
-    "src/**/*.ts": [
-      "eslint --fix",
-      "prettier --write"
-    ]
   }
 }

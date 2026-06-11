@@ -1,6 +1,7 @@
-## Frontend guide – Flutter
+# Frontend — Rules & Conventions (Flutter)
 
-This document defines how the Flutter frontend should be structured, how state management works, and how it communicates with the backend.
+> **Trio nav**: You are in `reference/` (rules).
+> For coding standards (naming, error handling) → [`reference/coding-standards.md`](./coding-standards.md)
 
 ---
 
@@ -55,7 +56,7 @@ Guidelines (tool-agnostic but compatible with both):
 
 When adding new state:
 
-- Place state-related classes (notifiers/blocs/providers) under `feature/presentation` or a subfolder like `presentation/state/`.
+- Place state-related classes (notifiers/blocs/providers) under `features/<feature>/presentation` or a subfolder like `presentation/state/`.
 - Document any non-obvious behavior in code comments and, if cross-cutting, in this doc.
 
 ---
@@ -126,7 +127,7 @@ Details and concrete tokens should be documented in this file as they are introd
 
 ## 6. Testing (frontend)
 
-See `docs/testing.md` for testing strategy. High-level expectations:
+See [`reference/testing.md`](./testing.md) for testing strategy. High-level expectations:
 
 - **Unit tests**:
   - For pure logic (state notifiers/blocs, repositories, utilities).
@@ -143,4 +144,27 @@ Conventions:
   - Integration tests using `integration_test` package.
 
 Critical user flows should always have at least widget or integration test coverage.
+
+---
+
+## 7. Product version screen map
+
+**v0.2 (Android only)**
+
+| Screen | Route / entry | API |
+|--------|----------------|-----|
+| Splash | `SplashScreen` | Optional `GET /auth/me` |
+| Login | `LoginScreen` | `POST /auth/login` |
+| Register | `RegisterScreen` | `POST /auth/register` |
+| Post list | `PostListScreen` | `GET /posts` |
+| Create / edit post | `PostEditorScreen` | `POST /posts`, `PATCH /posts/:id` |
+
+**v1.0 additions (MVP wedge A — see [`SCOPE.md`](../product/SCOPE.md))**
+
+| Screen | API |
+|--------|-----|
+| Connect platform (FB / IG / TikTok) | `POST /integrations/{platform}/connect` + callback |
+| Post detail + Publish video | `POST /posts/:id/publish`, show per-target status |
+
+State management: **Riverpod**. Base URL via `--dart-define=API_BASE_URL=...` or env config file.
 

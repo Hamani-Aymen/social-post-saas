@@ -1,6 +1,13 @@
-## Coding standards – social-post-saas
+# Coding Standards — Rules & Conventions
 
-This document defines cross-cutting conventions for both the NestJS backend and Flutter frontend, including formatting, naming, and workflow expectations.
+> **Trio nav**: You are in `reference/` (rules).
+> For error handling theory → [`learning/error-handling.md`](../learning/error-handling.md)
+> For DDD building block rules → [`reference/domain-patterns.md`](./domain-patterns.md)
+
+---
+
+> [!NOTE]
+> **Learning sources**: [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html) · [Conventional Commits spec](https://www.conventionalcommits.org/) · [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html)
 
 ---
 
@@ -30,22 +37,25 @@ Any deviation from these standards should be clearly justified in the PR descrip
 
 ### 2.2 File and folder structure
 
-- Align with `docs/backend-nestjs.md`:
+- Align with `docs/reference/backend-nestjs.md`:
   - `backend/src/modules/<domain>/`
-    - `<domain>.controller.ts`
-    - `<domain>.service.ts`
-    - `dto/`
-    - `entities/` or `models/`
-  - Shared pieces in `backend/src/common/`.
+    - `domain/` (Entities, Value Objects, Domain Errors)
+    - `application/` (UseCases, DTOs)
+    - `infrastructure/` (Repositories, DB clients)
+    - `primary-adapters/` (controllers, DTOs)
+    - `secondary-adapters/` (Prisma, external clients)
+  - Shared pieces in `backend/src/common/domain/` (`Result`, `AppError`, domain errors).
 - Avoid deep nesting where not needed; prefer clear, discoverable locations.
 
-### 2.3 Error handling and logging
+### 2.3 Error handling and The Result Pattern
 
+- **The Result Pattern**: Every method/usecase that can fail must return `Result<T, AppError>` instead of throwing. This applies heavily to the Application and Domain layers.
+  - Return `Result.ok(data)` or `ok(data)` on success; `Result.fail(error)` or `fail(error)` on failure.
+  - Controllers use `unwrapResult()` from `common/utils/http-result.util.ts` — no string matching on `error.message`.
 - Never swallow errors silently.
-- Use consistent exception types for:
-  - Validation errors.
-  - Authorization/authentication failures.
-  - Internal server errors.
+- Use explicit, typed exceptions that extend a base `AppError`.
+  - Domain errors are expected (`isOperational: true`).
+  - Infrastructure errors are unexpected (`isOperational: false`).
 - Log:
   - Contextually useful data (IDs, key parameters) without secrets.
   - Errors with stack traces in development and structured data in production.
@@ -60,7 +70,7 @@ Any deviation from these standards should be clearly justified in the PR descrip
 Any new dependency must be:
 
 - Justified in the PR description.
-- Mentioned in the relevant doc (`docs/backend-nestjs.md`, `docs/architecture.md`).
+- Mentioned in the relevant doc ([`reference/backend-nestjs.md`](./backend-nestjs.md), [`learning/architecture.md`](../learning/architecture.md)).
 
 ---
 
@@ -76,7 +86,7 @@ Any new dependency must be:
 
 ### 3.2 Structure and patterns
 
-- Align with `docs/frontend-flutter.md`:
+- Align with `docs/reference/frontend-flutter.md`:
   - Feature-first layout under `lib/features/`.
   - Shared infrastructure under `lib/core/`.
 - State management:
@@ -174,11 +184,11 @@ For tracking work, we use a fully integrated **Jira + GitHub** workflow. We no l
 When making changes:
 
 - Follow the patterns defined here and in:
-  - `docs/backend-nestjs.md`
-  - `docs/frontend-flutter.md`
-  - `docs/testing.md`
-  - `docs/security.md`
-  - `docs/performance-reliability.md`
+  - [`reference/backend-nestjs.md`](./backend-nestjs.md)
+  - [`reference/frontend-flutter.md`](./frontend-flutter.md)
+  - [`reference/testing.md`](./testing.md)
+  - [`reference/security.md`](./security.md)
+  - [`reference/performance.md`](./performance.md)
 - Run appropriate linters and formatters before committing.
 - Keep Issues/Projects updated if using GitHub for planning.
 

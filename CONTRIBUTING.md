@@ -12,13 +12,18 @@ If you are an AI assistant, bot, or any form of automation:
 
 1. Read `README.md`.
 2. Read `AGENTS.md`.
-3. Read the relevant sections of:
-   - `docs/architecture.md`
-   - `docs/coding-standards.md`
-   - `docs/backend-nestjs.md` (if touching the backend)
-   - `docs/frontend-flutter.md` (if touching the frontend)
-   - `docs/testing.md`
-4. Summarize (in your own words) how your planned changes:
+3. Read `docs/README.md` — the master documentation index.
+4. Read the relevant sections of:
+   - [`docs/learning/architecture.md`](docs/learning/architecture.md)
+   - [`docs/reference/coding-standards.md`](docs/reference/coding-standards.md)
+   - [`docs/reference/backend-nestjs.md`](docs/reference/backend-nestjs.md) (if touching the backend)
+   - [`docs/reference/frontend-flutter.md`](docs/reference/frontend-flutter.md) (if touching the frontend)
+   - [`docs/reference/testing.md`](docs/reference/testing.md)
+5. Read [`docs/roadmaps/learning-roadmap.md`](docs/roadmaps/learning-roadmap.md) to identify the **current active phase** and ensure your changes do not cross a phase gate.
+6. Read [`docs/product/SCOPE.md`](docs/product/SCOPE.md) for **MVP in/out** (scope authority — no assumptions).
+7. Read [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md) for the **current product version** (API + app deliverables). Do not add user-facing API endpoints without a matching app task in that version.
+8. When proposing new product ideas, add them to [`docs/product/FEATURE_CATALOG.md`](docs/product/FEATURE_CATALOG.md); update `SCOPE.md` if MVP-affecting.
+9. Summarize (in your own words) how your planned changes:
    - Respect the documented architecture and module boundaries.
    - Follow the coding standards.
    - Include or update appropriate tests and documentation.
@@ -60,9 +65,10 @@ Before opening a PR (humans and agents alike), ensure you have:
 1. **Read the docs**
    - `README.md`
    - `AGENTS.md`
-   - `docs/architecture.md`
-   - `docs/coding-standards.md`
-   - Feature-relevant docs under `docs/`.
+   - `docs/README.md` (master index)
+   - [`docs/learning/architecture.md`](docs/learning/architecture.md)
+   - [`docs/reference/coding-standards.md`](docs/reference/coding-standards.md)
+   - Feature-relevant docs under `docs/learning/`, `docs/reference/`, `docs/roadmaps/`.
 2. **Updated docs if needed**
    - If you changed behavior, modules, or architecture, update the relevant doc(s).
 3. **Added or updated tests**
@@ -91,9 +97,9 @@ Reviewers (human or automated) should:
 
 - Verify that the contributor followed the pre-PR checklist.
 - Check that code aligns with:
-  - `docs/coding-standards.md`
-  - `docs/backend-nestjs.md` / `docs/frontend-flutter.md`
-  - `docs/security.md`
+  - [`docs/reference/coding-standards.md`](docs/reference/coding-standards.md)
+  - [`docs/reference/backend-nestjs.md`](docs/reference/backend-nestjs.md) / [`docs/reference/frontend-flutter.md`](docs/reference/frontend-flutter.md)
+  - [`docs/reference/security.md`](docs/reference/security.md)
 - Confirm that tests are:
   - Present for new behavior.
   - Meaningful and not brittle.
@@ -108,9 +114,9 @@ When introducing a new library, framework feature, or architectural pattern:
 
 1. Justify the change in the PR description.
 2. Add a brief section to the appropriate doc(s), for example:
-   - `docs/backend-nestjs.md` for backend dependencies and patterns.
-   - `docs/frontend-flutter.md` for frontend dependencies and patterns.
-   - `docs/architecture.md` for cross-cutting or structural changes.
+   - [`docs/reference/backend-nestjs.md`](docs/reference/backend-nestjs.md) for backend dependencies and patterns.
+   - [`docs/reference/frontend-flutter.md`](docs/reference/frontend-flutter.md) for frontend dependencies and patterns.
+   - [`docs/learning/architecture.md`](docs/learning/architecture.md) for cross-cutting or structural changes.
 3. Add tests that demonstrate why the new tool is valuable and how it should be used.
 
 Avoid:

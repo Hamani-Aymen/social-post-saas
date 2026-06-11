@@ -1,11 +1,10 @@
 #!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # COMMIT-MSG HOOK (two-stage pipeline)
 #
 # Stage 1: Auto-prefix the Jira issue key from the branch name.
-#           This modifies the commit message FILE before commitlint runs.
+#           Modifies the commit message FILE before commitlint runs.
 #           Example: branch "feature/SPS-16-finish-phase-1"
 #             Input:  "feat(posts): add update endpoint"
 #             Output: "SPS-16 feat(posts): add update endpoint"

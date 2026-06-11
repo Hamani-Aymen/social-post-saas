@@ -5,6 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Product discovery: [`docs/product/DISCOVERY_CHECKLIST.md`](docs/product/DISCOVERY_CHECKLIST.md), [`WORKSHOP_QUESTIONS.md`](docs/product/WORKSHOP_QUESTIONS.md) (Q bank paused; ask-when-blocked protocol).
+- Product scope authority: [`docs/product/SCOPE.md`](docs/product/SCOPE.md) (no-assumption rule; v1.0 Facebook-only MVP).
+- Product definition workshop: [`docs/product/PRODUCT_DEFINITION.md`](docs/product/PRODUCT_DEFINITION.md) (Algeria e-commerce vision, market, feasibility).
+- Product documentation: [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md), [`FEATURE_CATALOG.md`](docs/product/FEATURE_CATALOG.md), [`VERSIONING.md`](docs/product/VERSIONING.md).
+- ADRs: ADR-001 (LinkedIn v1), ADR-002 (Result pattern), ADR-003 (hexagonal folders); [`docs/ai/GOVERNANCE.md`](docs/ai/GOVERNANCE.md).
+- `integrations` module: LinkedIn OAuth (mock mode), `SocialAccount` model, sync `POST /posts/:id/publish`.
+- Flutter Android app under `frontend/` (auth, posts CRUD, publish button).
+- Phase 2: correlation ID middleware, request logging, in-memory auth rate limiting, `Post.status` index.
+- `AppError` + typed domain errors; `unwrapResult()` in controllers.
+- `backend/.env.example` with LinkedIn mock flags.
+
+### Changed
+
+- `AGENTS.md` §2 — agents may run read-only git (`status`, `diff`, `log`); mutating git commands remain forbidden.
+- Product direction: Algeria e-commerce posting; v1.0 Facebook Page video only; Instagram/TikTok deferred; ADR-001 superseded.
+- Neutralized LinkedIn-as-v1 assumptions across product, feature, reference, and learning docs.
+- `AGENTS.md`, `CONTRIBUTING.md`, `GOVERNANCE.md` — `SCOPE.md` as scope authority.
+- Renamed `presentation/` → `primary-adapters/`, `infrastructure/` → `secondary-adapters/` in auth, users, posts modules.
+- `docs/README.md`, `README.md`, `CONTRIBUTING.md`, `AGENTS.md` — dual-track (learning + product) navigation.
+
+### Fixed
+
+- Removed fragile string-based HTTP error mapping in posts controller (typed `AppError` instead).
+- Root `package.json` restored to clean 40-line monorepo manifest: removed 250 transitive dependencies, corrected version to `0.1.0`, added all missing scripts (`prepare`, `commit`, `lint:backend`, `test:backend`, `build:backend`).
+- `"prepare": "husky"` script added — Husky v9 now initializes automatically on `npm install`. All three hooks updated from deprecated v8 format to v9 format (removed `_/husky.sh` sourcing).
+- `lint-staged` config moved from `backend/package.json` to root `package.json` with correct root-relative paths (`backend/src/**/*.ts`). The pre-commit hook now correctly finds and runs lint-staged.
+- `commitlint.config.js`: replaced incompatible external `commitlint-plugin-jira-rules` plugin with an inline `header-format` rule and custom `headerPattern` parser preset. Fully compatible with `@commitlint/cli` v20.
+
+### Changed
+
+- Documentation system restructured to trio pattern (`learning/`, `reference/`, `roadmaps/`). All internal paths updated.
+- 5 broken doc paths in `CONTRIBUTING.md` agent pre-flight section corrected.
+- Prisma version corrected to v7 in `docs/roadmaps/database-roadmap.md`.
+- Node.js version corrected to v22 in `docs/operational/ci-cd-architecture.md`.
+
+---
+
 ## [0.1.0] - 2026-04-04
 
 ### Added

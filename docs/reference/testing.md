@@ -1,6 +1,13 @@
-## Testing strategy – social-post-saas
+# Testing — Rules & Conventions
 
-This document describes how testing should be approached across the backend (NestJS) and frontend (Flutter).
+> **Trio nav**: You are in `reference/` (rules).
+> For testing evolution roadmap (Phase 1 → testcontainers → contract testing) → [`roadmaps/testing-roadmap.md`](../roadmaps/testing-roadmap.md)
+
+> [!NOTE]
+> **Current Phase 2 testing priorities**: Integration tests for paginated list endpoints. E2E coverage for rate-limited auth routes. See section 2 for specifics.
+
+> [!NOTE]
+> **Learning sources**: [Jest Docs](https://jestjs.io/docs/getting-started) · [NestJS Testing](https://docs.nestjs.com/fundamentals/testing) · [Testcontainers for Node](https://node.testcontainers.org/)
 
 ---
 
@@ -12,6 +19,10 @@ This document describes how testing should be approached across the backend (Nes
   - Unit coverage for core logic.
   - Integration or E2E coverage for end-to-end behavior.
 - Any significant bug fix should be accompanied by at least one test that would have caught it.
+- **The Testing Philosophy**:
+  - **Deterministic**: Tests must not rely on random values, current time (`Date.now()`), or real external network calls.
+  - **Fast**: Fast test suites are ran often.
+  - **Independent**: Tests must run in isolation without depending on shared mutable state.
 
 ---
 
@@ -44,22 +55,27 @@ Test types:
    - Examples:
      - Register → login → create post → schedule → verify status.
 
-⚠️ **Important Troubleshooting Note**:
-Before running Integration or E2E tests locally, **you MUST ensure the Docker containers are running**.
-If the database isn't running, Prisma connection will fail with `P1001` or similar errors.
-- Start the DB: `npm run db:up` (or `docker compose up -d`)
-- Stop the DB: `npm run db:down`
-
-If you encounter `Cannot read properties of undefined (reading 'user')` (or similar Prisma entity undefined errors) during E2E tests:
-- This is often caused by `PrismaService` failing to initialize or complete Dependency Injection.
-- Ensure all NestJS decorators (e.g., `@Injectable()`, `@Inject()`) are properly imported from `@nestjs/common`. Missing imports will cause silent DI failures or TS compiler errors.
-- Always run `npm run build` or `npm run test` after structural changes to catch missing imports early.
+> [!WARNING]
+> **Docker must be running before integration or E2E tests.**
+> Start: `npm run db:up` (or `docker compose up -d`).
+> Stop: `npm run db:down`.
+> If the database isn't running, Prisma will fail with `P1001`. If you see `Cannot read properties of undefined (reading 'user')`, this is typically a Prisma DI initialization issue — ensure all NestJS decorators are properly imported from `@nestjs/common`.
 
 Structure:
 
 - Either:
-  - Place tests next to source files (e.g., `posts.service.spec.ts` in the same folder).
-  - Or mirror source structure under `backend/test/` with `unit/`, `integration/`, and `e2e/` subfolders.
+  - Place unit/integration tests next to source files inside `__tests__` directories (e.g., `__tests__/posts.service.spec.ts`).
+  - Keep E2E tests at the project root under `backend/test/e2e/`.
+
+**Test Naming Rules**:
+Follow Arrange-Act-Assert and use descriptive descriptions:
+```typescript
+describe('[ClassName or FeatureName]', () => {
+  describe('[methodName()]()', () => {
+    it('[expected outcome] when [condition]', () => { ... });
+  });
+});
+```
 
 Minimum expectations (once code exists):
 

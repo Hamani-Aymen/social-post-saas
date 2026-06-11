@@ -1,6 +1,13 @@
-## Backend guide – NestJS
+# Backend — Rules & Conventions (NestJS)
 
-This document defines how the NestJS backend should be structured and how to work with PostgreSQL, Redis, and external integrations.
+> **Trio nav**: You are in `reference/` (rules).
+> For architecture theory → [`learning/architecture.md`](../learning/architecture.md)
+> For domain building block rules → [`reference/domain-patterns.md`](./domain-patterns.md)
+> For database rules → [`reference/database.md`](./database.md)
+
+> [!NOTE]
+> **Current phase: Phase 2 — Real Backend Thinking.**
+> Rate limiting, pagination, and request logging are now active requirements. See [`roadmaps/learning-roadmap.md`](../roadmaps/learning-roadmap.md) for full Phase 2 scope.
 
 ---
 
@@ -26,12 +33,14 @@ Expected backend layout (aligned with DDD + hexagonal principles):
     - `scheduling/`
     - `integrations/`
     - `billing/`
-  - Each module should follow a consistent internal layout inspired by Clean/Hexagonal Architecture:
-    - `domain/` – entities, value objects, domain services, repository **interfaces**.
-    - `application/` – use cases, application services, orchestration logic, using the Result pattern.
-    - `infrastructure/` – repository implementations, external clients, BullMQ job definitions.
-    - `presentation/` – controllers, DTOs, listeners, HTTP and job entrypoints.
+  - Each module should follow a strict internal layout enforcing Clean Architecture (see ADR-003):
+    - `domain/` – entities, value objects, domain errors, repository **interfaces**. Zero external imports here.
+    - `application/` – use cases, orchestration logic, using `Result` + `AppError` from `common/domain/`.
+    - `secondary-adapters/` – repository implementations (Prisma), external API clients, OAuth adapters.
+    - `primary-adapters/` – controllers, DTOs, HTTP entrypoints. Thin layer that delegates to use cases.
     - `[module].module.ts` – NestJS wiring for this bounded context.
+
+  **The Dependency Rule:** Inner layers (domain, application) must never import from outer layers (infrastructure, presentation). No NestJS decorators in `domain/`.
 - `backend/src/common/` (Migrated from `core/` to align with NestJS conventions)
   - `dto/` – shared DTOs.
   - `guards/` – authentication/authorization guards.
@@ -110,6 +119,7 @@ Too low level for this phase. Raw SQL is faster to execute but removes the type-
 - Avoid:
   - Using `PrismaClient` directly in controllers or use-cases.
   - Scattering `prisma.user.findMany(...)` calls across the codebase.
+- **Mappers & Domain Isolation**: Do not leak Prisma's auto-generated types into the Domain or Application layers. An `infrastructure` repository should query via Prisma, and use a `Mapper` to construct and return pure Domain Entities to the caller. Prisma models are DB records, not entities.
 - **Troubleshooting Prisma 7 & Type Errors**:
   - Prisma 7 requires driver adapters (e.g., `@prisma/adapter-pg` + `pg`) to configure the database connection rather than the old `datasources.db.url` approach.
   - If you see a TypeScript error like `Object literal may only specify known properties, and 'datasources' does not exist in type 'Subset<PrismaClientOptions, PrismaClientOptions>'`, it typically means:
@@ -181,7 +191,7 @@ Avoid:
 
 ## 6. Security
 
-See also `docs/security.md`. Backend-specific highlights:
+See also [`reference/security.md`](./security.md). Backend-specific highlights:
 
 - Authentication:
   - Central `AuthModule` that handles login, token issuance, and verification.
@@ -211,13 +221,13 @@ See also `docs/security.md`. Backend-specific highlights:
   - Key business events (post scheduled, post published, token refreshed).
   - Errors with enough context to debug but without sensitive data.
 
-Hook these into metrics/tracing systems as described in `docs/performance-reliability.md` when those are introduced.
+Hook these into metrics/tracing systems as described in [`reference/performance.md`](./performance.md) when those are introduced. For theory on structured logging and Correlation IDs, see [`learning/observability.md`](../learning/observability.md).
 
 ---
 
 ## 8. Testing (backend)
 
-See `docs/testing.md` for details. At a high level:
+See [`reference/testing.md`](./testing.md) for details. At a high level:
 
 - Use Jest with Nest testing utilities.
 - Test layers:
@@ -225,17 +235,18 @@ See `docs/testing.md` for details. At a high level:
   - **Integration tests**: modules with DB/Redis (using test containers or local instances).
   - **E2E tests**: HTTP-level tests that spin up the full Nest app (possibly with in-memory or test DBs).
 
-Conventions:
+Conventions: Follow naming rules from [`reference/coding-standards.md`](./coding-standards.md).
 
 ---
 
-## 9. Performance & Security Trade-offs (Phase 1)
+## 9. Phase Status Summary
 
-- **Performance**:
-  - No caching (Redis) is used in Phase 1 to keep the architecture simple and focus on core CRUD.
-  - No database indexing optimization yet (Phase 2).
-- **Security**:
-  - Access tokens only; no refresh tokens yet (Phase 2).
-  - Basic JWT secret fallback for development (production requires environment variables).
-  - Synchronous password hashing with bcrypt (salt rounds = 10).
-
+| Concern | Phase 1 ✅ | Phase 2 ▶ (now) | Phase 3 ⏳ |
+|---|---|---|---|
+| Auth (JWT access tokens) | ✅ Done | Refresh tokens | — |
+| Pagination | — | ✅ Active — offset-based | Cursor-based for feeds |
+| DB Indexes | — | ✅ Active — add for frequent queries | Profile + optimize |
+| Rate Limiting | — | ✅ Active — per-IP on auth routes | Redis-backed per-user |
+| Request Logging | — | ✅ Active — Correlation IDs | — |
+| Redis Caching | — | — | ✅ Phase 3 |
+| Background Jobs | — | — | ✅ Phase 3 |
