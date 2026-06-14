@@ -13,7 +13,9 @@
     "lint:backend": "cd backend && npm run lint",
     "test:backend": "cd backend && npm run test",
     "build:backend": "cd backend && npm run build",
-    "format:check:backend": "cd backend && npm run format:check"
+    "format:check:backend": "cd backend && npm run format:check",
+    "validate:arch:backend": "cd backend && npm run validate:arch",
+    "validate:circular:backend": "cd backend && npm run validate:circular"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.4.4",
@@ -25,7 +27,7 @@
     "prettier": "^3.0.0"
   },
   "lint-staged": {
-    "backend/src/**/*.ts": [
+    "backend/{src,test}/**/*.ts": [
       "eslint --fix",
       "prettier --write"
     ]
