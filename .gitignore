@@ -35,11 +35,12 @@ Thumbs.db
 .next/
 .turbo/
 
-# IDEs
-.vscode/
+# IDEs — commit shared recommendations; keep personal settings local
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example
 .idea/
 
-# npm
-package-lock.json
+# npm — root lockfile is tracked for Husky/commitlint pinning
+# backend/package-lock.json is tracked separately under backend/
 node_modules/
-node_modules
