@@ -1,0 +1,12 @@
+---
+description: Docs-only branches must not touch application code
+globs: docs/**
+alwaysApply: false
+---
+
+# Docs branch guard
+
+On documentation branches (e.g. `docs/*`, or when the user says docs-only):
+
+- Edit files under `docs/`, root markdown (`README.md`, `AGENTS.md`, `CHANGELOG.md`, etc.), and `.cursor/` config only.
+- Do NOT modify `backend/`, `frontend/`, Prisma schema, or migrations unless the user explicitly expands scope.

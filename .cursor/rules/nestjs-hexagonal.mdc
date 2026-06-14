@@ -1,0 +1,20 @@
+---
+description: NestJS module layer boundaries (current folder names on disk)
+globs: backend/src/**/*.ts
+alwaysApply: false
+---
+
+# NestJS hexagonal layers (current code paths)
+
+Modules under `backend/src/modules/*/` use these folders today:
+
+- `domain/` — entities, repository interfaces; pure TypeScript, no NestJS/Prisma imports
+- `application/` — use cases; depends on domain only; returns `Result<T, AppError>`
+- `infrastructure/` — Prisma repos, JWT strategy, external adapters
+- `presentation/` — controllers, DTOs; thin HTTP boundary
+
+**Dependency rule:** domain ← application ← (infrastructure | presentation). Inner layers must not import outer layers.
+
+Target rename to `primary-adapters/` / `secondary-adapters/` is deferred until modules multiply (see `AGENTS.md` learned preferences).
+
+Reference: `docs/reference/backend-nestjs.md`, ADR-003.

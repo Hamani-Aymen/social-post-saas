@@ -1,0 +1,19 @@
+---
+description: Canonical npm scripts and docs-sync expectations for this repo
+alwaysApply: true
+---
+
+# Project commands
+
+Run from repo root unless noted:
+
+- `npm run lint:backend` — ESLint on backend
+- `npm run test:backend` — Jest unit tests
+- `npm run build:backend` — NestJS compile
+- `npm run format:check:backend` — Prettier check
+- `cd backend && npm run validate:arch` — dependency-cruiser (delta vs baseline)
+- `cd backend && npm run validate:circular` — madge circular deps
+
+Non-trivial changes must update relevant `docs/`, `AGENTS_LOG.md`, and `CHANGELOG.md` `[Unreleased]` per `AGENTS.md` section 4.
+
+Git: read-only commands (`status`, `diff`, `log`) allowed; staging/commits/pushes are human-only.
