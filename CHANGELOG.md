@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Dev automation (SPS-19): `.cursor/rules/`, `.cursor/commands/`, [`docs/ai/CURSOR_WORKFLOW.md`](docs/ai/CURSOR_WORKFLOW.md).
+- Architecture gates: dependency-cruiser + madge, [`docs/architecture/`](docs/architecture/) graph and baseline.
+- [`.vscode/extensions.json`](.vscode/extensions.json) — recommended GitHub PR, Atlassian, ESLint, Prettier extensions.
 - Product discovery: [`docs/product/DISCOVERY_CHECKLIST.md`](docs/product/DISCOVERY_CHECKLIST.md), [`WORKSHOP_QUESTIONS.md`](docs/product/WORKSHOP_QUESTIONS.md) (Q bank paused; ask-when-blocked protocol).
 - Product scope authority: [`docs/product/SCOPE.md`](docs/product/SCOPE.md) (no-assumption rule; v1.0 Facebook-only MVP).
 - Product definition workshop: [`docs/product/PRODUCT_DEFINITION.md`](docs/product/PRODUCT_DEFINITION.md) (Algeria e-commerce vision, market, feasibility).
@@ -22,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Husky pre-push: lint + architecture delta + circular deps + tests.
+- CI `pr-checks.yml`: architecture validation, mermaid graph artifact.
+- Doc drift (SPS-19): `SPS-` prefix, README Facebook-only v1.0, coding-standards commit format.
+- `lint-staged`: includes `backend/test/**/*.ts`.
+- Root `package-lock.json` tracked for Husky/commitlint pinning.
 - `AGENTS.md` §2 — agents may run read-only git (`status`, `diff`, `log`); mutating git commands remain forbidden.
 - Product direction: Algeria e-commerce posting; v1.0 Facebook Page video only; Instagram/TikTok deferred; ADR-001 superseded.
 - Neutralized LinkedIn-as-v1 assumptions across product, feature, reference, and learning docs.

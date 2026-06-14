@@ -4,6 +4,26 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-06-11 — SPS-19 dev automation stack
+
+### Summary
+
+Implemented portable Cursor config, architecture tooling (dependency-cruiser + madge), expanded Husky/CI gates, and doc drift fixes on `feature/SPS-19-dev-automation-stack`.
+
+### Changes Made
+
+- **PR 1**: SPS- prefix in git-workflow/CONTRIBUTING; README Facebook-only MVP; coding-standards commit format + link fix; `.vscode/extensions.json`; root `package-lock.json` tracking; AGENTS.md stale learned facts
+- **PR 2**: `.cursor/rules/` (4 rules), `.cursor/commands/` (preflight, start-ticket, implement-ticket, ship-pr), `docs/ai/CURSOR_WORKFLOW.md`
+- **PR 3–5**: `dependency-cruiser` + madge, `.dependency-cruiser-known-violations.json` baseline (1 known violation), pre-push arch gates, CI arch + graph artifact, `docs/architecture/`
+
+### Key Context for Future Agents
+
+- Architecture validate uses `depcruise --ignore-known` (not `--known-violations-file`).
+- Code folders are `presentation/` / `infrastructure/` today; dep-cruiser rules match current paths.
+- `/ship-pr` is drafting assist only — human opens PR via GitHub extension.
+
+---
+
 ## Session: 2026-06-11 — Reconcile git rule (read-only allowed)
 
 ### Summary
@@ -195,7 +215,6 @@ Full documentation restructuring and review pass. Transitioned all docs to the t
 - **lint-staged config is in root `package.json`** (not in `backend/package.json`). The pre-commit hook runs `npx lint-staged` from the repo root.
 
 ---
-
 
 ## Session: 2026-04-03 (Code Review & Doc Regression Recovery)
 
