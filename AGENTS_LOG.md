@@ -4,6 +4,38 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-06-11 — Zero-issues automation policy (SPS-19)
+
+### Summary
+
+Unified pre-push and CI on `backend` `validate:all` with a zero-issues policy: no lint/TS/arch/circular/test failures; architecture baseline file must remain `[]`.
+
+### Changes Made
+
+- **Added**: `assert-zero-known-violations.js`, `typecheck`, `validate:all`, root `verify:backend`
+- **Changed**: pre-push, CI, madge (`--ts-config`), dep-cruiser (`--no-ignore-known`), docs and `.cursor` rules/commands
+- **Added**: `.cursor/rules/commit-message.mdc`
+
+### Key Context for Future Agents
+
+- Run **`npm run verify:backend`** before handoff; do not add known-violations to baseline.
+- `validate:arch:update-baseline` is disabled — fix violations instead.
+
+---
+
+## Session: 2026-06-11 — Fix architecture baseline violation (posts domain)
+
+### Summary
+
+Removed `PaginationParams` import from `PostRepository` domain interface; repository now takes `page` and `limit` as primitives. Cleared `.dependency-cruiser-known-violations.json` (zero baselined debt).
+
+### Changes Made
+
+- **Updated**: `post.repository.ts`, use case, Prisma/in-memory repos, spec
+- **Cleared**: architecture known-violations baseline
+
+---
+
 ## Session: 2026-06-11 — SPS-19 dev automation stack
 
 ### Summary
@@ -18,7 +50,7 @@ Implemented portable Cursor config, architecture tooling (dependency-cruiser + m
 
 ### Key Context for Future Agents
 
-- Architecture validate uses `depcruise --ignore-known` (not `--known-violations-file`).
+- Architecture validate: zero violations (`--no-ignore-known`); baseline file must be `[]`.
 - Code folders are `presentation/` / `infrastructure/` today; dep-cruiser rules match current paths.
 - `/ship-pr` is drafting assist only — human opens PR via GitHub extension.
 

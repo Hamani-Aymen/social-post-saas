@@ -22,10 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 2: correlation ID middleware, request logging, in-memory auth rate limiting, `Post.status` index.
 - `AppError` + typed domain errors; `unwrapResult()` in controllers.
 - `backend/.env.example` with LinkedIn mock flags.
+- Zero-issues automation: `assert-zero-known-violations.js`, `validate:all`, root `npm run verify:backend`; typecheck in gate chain.
+- `.cursor/rules/commit-message.mdc` — commitlint format (Jira key auto-prefixed).
 
 ### Changed
 
-- Husky pre-push: lint + architecture delta + circular deps + tests.
+- Zero-issues policy: pre-push and CI run `validate:all`; architecture baseline must stay `[]`.
+- Husky pre-push and CI: single `validate:all` (format, lint, typecheck, arch, circular, tests).
+- Madge: `--ts-config tsconfig.json --warning`; dependency-cruiser: `--no-ignore-known`.
 - CI `pr-checks.yml`: architecture validation, mermaid graph artifact.
 - Doc drift (SPS-19): `SPS-` prefix, README Facebook-only v1.0, coding-standards commit format.
 - `lint-staged`: includes `backend/test/**/*.ts`.
@@ -39,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Removed fragile string-based HTTP error mapping in posts controller (typed `AppError` instead).
+- Architecture: `PostRepository` domain no longer imports `common/types/pagination.types`; known-violations baseline cleared.
 - Root `package.json` restored to clean 40-line monorepo manifest: removed 250 transitive dependencies, corrected version to `0.1.0`, added all missing scripts (`prepare`, `commit`, `lint:backend`, `test:backend`, `build:backend`).
 - `"prepare": "husky"` script added — Husky v9 now initializes automatically on `npm install`. All three hooks updated from deprecated v8 format to v9 format (removed `_/husky.sh` sourcing).
 - `lint-staged` config moved from `backend/package.json` to root `package.json` with correct root-relative paths (`backend/src/**/*.ts`). The pre-commit hook now correctly finds and runs lint-staged.

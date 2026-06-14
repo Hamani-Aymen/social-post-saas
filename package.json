@@ -14,8 +14,10 @@
     "test:backend": "cd backend && npm run test",
     "build:backend": "cd backend && npm run build",
     "format:check:backend": "cd backend && npm run format:check",
+    "typecheck:backend": "cd backend && npm run typecheck",
     "validate:arch:backend": "cd backend && npm run validate:arch",
-    "validate:circular:backend": "cd backend && npm run validate:circular"
+    "validate:circular:backend": "cd backend && npm run validate:circular",
+    "verify:backend": "cd backend && npm run validate:all"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.4.4",
