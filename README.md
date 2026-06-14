@@ -1,6 +1,6 @@
 ## social-post-saas
 
-NestJS + Flutter app for **Algerian e-commerce sellers** — centralized multi-platform posting (MVP: one video to Facebook, Instagram, and TikTok). Long-term vision includes inbox, ad boosting, and automation. Backed by PostgreSQL; Redis/BullMQ per learning phase gates.
+NestJS + Flutter app for **Algerian e-commerce sellers** — centralized social posting from one app. **v1.0 MVP: Facebook Page** (video + multi-photo), Android; Instagram/TikTok in v1.0.1+. Long-term vision includes inbox, ad boosting, and automation. Backed by PostgreSQL; Redis/BullMQ per learning phase gates.
 
 **Product scope:** [`docs/product/SCOPE.md`](docs/product/SCOPE.md) · **Vision:** [`docs/product/PRODUCT_DEFINITION.md`](docs/product/PRODUCT_DEFINITION.md)
 
@@ -156,7 +156,7 @@ flutter pub get
 flutter run
 ```
 
-**Current product version:** v0.2 in progress (API polish + Android shell). v1.0 adds OAuth publish to one platform.
+**Current product version:** v1.0 in planning (Facebook Page publish + Android). See [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md).
 
 Details: [`docs/reference/backend-nestjs.md`](docs/reference/backend-nestjs.md), [`docs/reference/frontend-flutter.md`](docs/reference/frontend-flutter.md), [`docs/reference/testing.md`](docs/reference/testing.md).
 
@@ -175,4 +175,3 @@ See `CONTRIBUTING.md` for:
 ## License
 
 License information will be added before the project is made public.
-

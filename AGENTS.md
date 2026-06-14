@@ -127,21 +127,21 @@ When you start changing the repo:
   - Call out any performance or security trade-offs in your explanation to the user.
 - **Mandatory doc update checklist** — run this after EVERY non-trivial change:
 
-  | What changed | Docs to update |
-  |---|---|
-  | Any code or config change | `AGENTS_LOG.md` (new session entry) + `CHANGELOG.md` (`[Unreleased]`) |
-  | New behavior / API contract | Relevant doc in `docs/reference/` or `docs/learning/` |
-  | New tooling or scripts (e.g., Husky, commitlint, scripts) | `docs/operational/git-workflow.md`, `CONTRIBUTING.md` |
-  | Phase progress (item completed) | `docs/roadmaps/learning-roadmap.md` checklist |
-  | Product scope / MVP change | `docs/product/SCOPE.md` (owner approval required) |
-  | Product version progress | `docs/product/PRODUCT_ROADMAP.md` checklists |
-  | New product idea / deprioritization | `docs/product/FEATURE_CATALOG.md` + `SCOPE.md` if MVP-affecting |
-  | Architectural decision | New or updated file in `docs/adr/` |
-  | Technical debt resolved | `docs/roadmaps/technical-debt.md` (move to Resolved) |
-  | Version bump of a library | `📌 Version Snapshot` table in the relevant `docs/learning/` doc |
-  | Architecture or module structure change | `docs/learning/architecture.md`, `docs/reference/backend-nestjs.md` |
-  | Test strategy change | `docs/reference/testing.md` |
-  | Security posture change | `docs/reference/security.md` |
+  | What changed                                              | Docs to update                                                        |
+  | --------------------------------------------------------- | --------------------------------------------------------------------- |
+  | Any code or config change                                 | `AGENTS_LOG.md` (new session entry) + `CHANGELOG.md` (`[Unreleased]`) |
+  | New behavior / API contract                               | Relevant doc in `docs/reference/` or `docs/learning/`                 |
+  | New tooling or scripts (e.g., Husky, commitlint, scripts) | `docs/operational/git-workflow.md`, `CONTRIBUTING.md`                 |
+  | Phase progress (item completed)                           | `docs/roadmaps/learning-roadmap.md` checklist                         |
+  | Product scope / MVP change                                | `docs/product/SCOPE.md` (owner approval required)                     |
+  | Product version progress                                  | `docs/product/PRODUCT_ROADMAP.md` checklists                          |
+  | New product idea / deprioritization                       | `docs/product/FEATURE_CATALOG.md` + `SCOPE.md` if MVP-affecting       |
+  | Architectural decision                                    | New or updated file in `docs/adr/`                                    |
+  | Technical debt resolved                                   | `docs/roadmaps/technical-debt.md` (move to Resolved)                  |
+  | Version bump of a library                                 | `📌 Version Snapshot` table in the relevant `docs/learning/` doc      |
+  | Architecture or module structure change                   | `docs/learning/architecture.md`, `docs/reference/backend-nestjs.md`   |
+  | Test strategy change                                      | `docs/reference/testing.md`                                           |
+  | Security posture change                                   | `docs/reference/security.md`                                          |
 
   > **You do not need user approval to update docs. Update them. Always.**
 
@@ -186,6 +186,6 @@ Following this guide strictly is part of that responsibility.
 - Stashed LinkedIn integration spike is wrong product direction—discard on rewrite, do not reuse.
 - `frontend/` was never on the remote; Flutter exists only locally or in stash until a dedicated feature branch adds it.
 - Sister repos in `c:\dev` (`crm-api`, `ecommerce-store-api`, phi-api) are reference patterns; `ecommerce-store-api` is a future catalog/checkout partner, not MVP.
-- Active docs branch: `feature/SPS-18-improve-documentation`; implementation WIP is stashed separately from docs-only commits.
+- Active automation work: `feature/SPS-19-dev-automation-stack` (dev tooling, Cursor config, architecture gates).
 - Scope authority chain: `DISCOVERY_CHECKLIST.md` (readiness) → `SCOPE.md` (in/out) → `PRODUCT_DEFINITION.md` (vision).
-- Commit messages use `SPS-XX <type>(<scope>): <description>`; allowed types are feat, fix, docs, style, refactor, perf, test, chore, ci, revert (not `build`).
+- Commit messages use `SPS-XX <type>(<scope>): <description>`; allowed types match [`commitlint.config.js`](../commitlint.config.js) at repo root (includes `build`, `ci`, `revert`).

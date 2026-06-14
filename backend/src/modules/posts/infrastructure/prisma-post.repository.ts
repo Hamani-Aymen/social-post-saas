@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'database/prisma.service';
 import { Post, PostStatus } from '../domain/entities/post.entity';
 import { PostRepository } from '../domain/repositories/post.repository';
-import { PaginationParams } from 'common/types/pagination.types';
 
 @Injectable()
 export class PrismaPostRepository implements PostRepository {
@@ -58,7 +57,8 @@ export class PrismaPostRepository implements PostRepository {
    */
   async findByUserId(
     userId: string,
-    { page, limit }: PaginationParams,
+    page: number,
+    limit: number,
   ): Promise<{ posts: Post[]; total: number }> {
     // Named variables make the intent unambiguous and mirror Prisma's own argument names.
     const skip = (page - 1) * limit;

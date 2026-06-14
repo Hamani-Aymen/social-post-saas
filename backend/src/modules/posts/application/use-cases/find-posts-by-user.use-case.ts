@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { UseCase } from 'common/interfaces/use-case.interface';
 import { Result, ok } from 'common/types/result';
-import { PaginationMeta, PaginationParams } from 'common/types/pagination.types';
+import { PaginationMeta } from 'common/types/pagination.types';
 import { PostStatus } from '../../domain/entities/post.entity';
 import { PostRepository, POST_REPOSITORY } from '../../domain/repositories/post.repository';
 
@@ -69,9 +69,11 @@ export class FindPostsByUserUseCase implements UseCase<
   ) {}
 
   async execute(input: FindPostsByUserInput): Promise<Result<FindPostsByUserOutput>> {
-    const pagination: PaginationParams = { page: input.page, limit: input.limit };
-
-    const { posts, total } = await this.postRepository.findByUserId(input.userId, pagination);
+    const { posts, total } = await this.postRepository.findByUserId(
+      input.userId,
+      input.page,
+      input.limit,
+    );
 
     const meta: PaginationMeta = {
       total,

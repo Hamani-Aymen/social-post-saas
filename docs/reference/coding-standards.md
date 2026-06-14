@@ -127,25 +127,21 @@ To avoid "Delete `␍`" errors (CRLF vs LF issues) across different operating sy
 
 For the **backend** (NestJS/TypeScript), we follow a Husky + lint-staged workflow. Backend code is expected under `backend/src/`.
 
-The full quality gate pipeline is documented in detail in `docs/git-workflow.md` section 5.
+The full quality gate pipeline is documented in detail in [`docs/operational/git-workflow.md`](../operational/git-workflow.md) section 5.
 
 **Current hook pipeline:**
 
-| Hook | Tool | Action |
-|------|------|--------|
-| `pre-commit` | lint-staged | ESLint + Prettier on staged `.ts` files. Commit aborted on failure. |
-| `commit-msg` | commitlint | Validates conventional commit format + Jira key. Commit aborted on failure. |
-| `pre-push` | npm scripts | Blocks pushes to `main`/`develop`. Runs full `npm run lint` + `npm run test` from `backend/`. Push aborted on failure. |
+| Hook         | Tool        | Action                                                                                                                 |
+| ------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `pre-commit` | lint-staged | ESLint + Prettier on staged `.ts` files. Commit aborted on failure.                                                    |
+| `commit-msg` | commitlint  | Validates conventional commit format + Jira key. Commit aborted on failure.                                            |
+| `pre-push`   | npm scripts | Blocks pushes to `main`/`develop`. Runs `npm run validate:all` from `backend/` (zero-issues). Push aborted on failure. |
 
-The root `package.json` contains the `lint-staged` configuration:
+The root `lint-staged.config.mjs` runs ESLint from `backend/` (where `eslint.config.mjs` and plugins live) and Prettier from the repo root:
 
-```json
-  "lint-staged": {
-    "backend/src/**/*.ts": [
-      "eslint --fix",
-      "prettier --write"
-    ]
-  }
+```javascript
+// lint-staged.config.mjs — ESLint via scripts/lint-staged-backend-eslint.mjs
+'backend/{src,test}/**/*.ts': (files) => [/* eslint in backend cwd */, 'prettier --write …']
 ```
 
 > [!IMPORTANT]
@@ -158,22 +154,26 @@ The root `package.json` contains the `lint-staged` configuration:
 For tracking work, we use a fully integrated **Jira + GitHub** workflow. We no longer rely purely on GitHub Issues/Projects.
 
 ### 5.1 Jira Tracking & Smart Commits
+
 - **Jira Tasks**: All work must correspond to a Jira ticket (e.g., `SPS-12`).
-- **Commits**: Every commit message MUST include the Jira ticket number, formatted as a Conventional Commit. `commitlint` enforces this via a `.husky/commit-msg` hook.
-  - Correct: `feat(backend): [SPS-12] add pagination`
-- **Smart Commits**: Your Jira is connected to GitHub. Use Smart Commits inside your commit message to automatically update Jira:
-  - Transition issue: `fix(auth): [SPS-13] correct token error #close`
-  - Comment: `chore: [SPS-14] refactor dto #comment this was nasty`
-  - Track time: `feat: [SPS-15] build ui #time 1w 2d 4h 30m`
+- **Commits**: Every commit message MUST include the Jira ticket number. The `.husky/commit-msg` hook auto-prefixes the key from the branch name; `commitlint` validates the final format.
+  - Correct: `SPS-12 feat(posts): add pagination`
+  - Correct: `SPS-12 fix: correct null check`
+- **Smart Commits**: Jira is connected to GitHub. Add Smart Commit tokens in the commit body:
+  - Transition issue: `SPS-13 fix(auth): correct token error #close`
+  - Comment: `SPS-14 chore: refactor dto #comment this was nasty`
+  - Track time: `SPS-15 feat: build ui #time 1w 2d 4h 30m`
 
 ### 5.2 Branching Strategy (`develop` & `main`)
+
 - `main` is strictly reserved for production code.
 - `develop` is the base branch for ongoing work.
-- Create feature branches originating from `develop`, formatted as `<type>/<JiraID>-<short-desc>` (e.g., `feat/SPS-12-pagination`).
+- Create feature branches originating from `develop`, formatted as `<type>/<JiraID>-<short-desc>` (e.g., `feature/SPS-12-pagination`).
 - Open a PR targeting the `develop` branch.
 - A **Husky `pre-push` hook** will block direct pushes to `main` or `develop` locally to enforce this PR workflow.
 
 ### 5.3 Pull Requests & CI
+
 - Use the `.github/pull_request_template.md` to ensure all Jira links and QA checks are verified before review.
 - GitHub Actions (`.github/workflows/pr-checks.yml`) automatically lints and tests code for PRs targeting `main` and `develop`.
 

@@ -1,0 +1,22 @@
+---
+description: Canonical npm scripts and docs-sync expectations for this repo
+alwaysApply: true
+---
+
+# Project commands
+
+Run from repo root unless noted:
+
+- **`npm run verify:backend`** — **required before push/PR**; zero-issues gate (format, lint, typecheck, arch, circular, tests)
+- `npm run lint:backend` — ESLint only
+- `npm run typecheck:backend` — `tsc --noEmit`
+- `npm run test:backend` — Jest unit tests
+- `npm run format:check:backend` — Prettier check
+- `cd backend && npm run validate:arch` — dependency-cruiser (zero violations; empty baseline)
+- `cd backend && npm run validate:circular` — madge (zero circular deps, zero skipped files)
+
+**Zero-issues policy:** no ESLint errors, no TypeScript errors, no architecture violations, no circular dependencies, no madge skipped files, no failing tests. Do not add entries to `.dependency-cruiser-known-violations.json`.
+
+Non-trivial changes must update relevant `docs/`, `AGENTS_LOG.md`, and `CHANGELOG.md` `[Unreleased]` per `AGENTS.md` section 4.
+
+Git: read-only commands (`status`, `diff`, `log`) allowed; staging/commits/pushes are human-only.

@@ -7,8 +7,7 @@
 #          Catches mistakes EARLY — before lint-staged even runs.
 #
 # Gate 2: Run lint-staged on all staged files.
-#          Config lives in root package.json → "lint-staged" key.
-#          Scoped to: backend/src/**/*.ts → [eslint --fix, prettier --write]
+#          Config: lint-staged.config.mjs (eslint via backend/, prettier at root)
 #
 # If ANY gate fails the commit is ABORTED.
 # DO NOT add "|| true" — the whole point is to fail on errors.

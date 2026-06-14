@@ -30,10 +30,11 @@ A task is done only when:
 - Result / `AppError` for expected failures (ADR-002).
 - Secrets not committed; auth per [`security.md`](../reference/security.md).
 
-### Gate C — Verification
+### Gate C — Verification (zero issues)
 
-- Tests run at appropriate level (unit / e2e).
-- New failure modes have assertions.
+- **`npm run verify:backend`** passes from repo root before PR (format, lint, typecheck, architecture, circular deps, tests).
+- `.dependency-cruiser-known-violations.json` must remain **`[]`**.
+- Tests run at appropriate level (unit / e2e); new failure modes have assertions.
 
 ### Gate D — Review readiness
 

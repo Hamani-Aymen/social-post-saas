@@ -1,0 +1,14 @@
+---
+description: Learning phase and product scope gates
+alwaysApply: true
+---
+
+# Phase and scope gates
+
+Before planning implementation:
+
+1. Read `docs/product/SCOPE.md` — scope authority; v1.0 is Facebook Page only.
+2. Read `docs/product/DISCOVERY_CHECKLIST.md` — do not start product code until Gate 11 or explicit owner override.
+3. Read `docs/roadmaps/learning-roadmap.md` — identify active phase; no Redis/queues until their phase gate.
+
+When uncertain about product scope, ask 1–2 blocking questions; do not invent MVP features.

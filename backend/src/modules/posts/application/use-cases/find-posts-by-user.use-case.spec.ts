@@ -151,9 +151,6 @@ describe('FindPostsByUserUseCase', () => {
 
     await useCase.execute({ userId: 'user-42', page: 3, limit: 10 });
 
-    expect(mockRepository.findByUserId).toHaveBeenCalledWith('user-42', {
-      page: 3,
-      limit: 10,
-    });
+    expect(mockRepository.findByUserId).toHaveBeenCalledWith('user-42', 3, 10);
   });
 });

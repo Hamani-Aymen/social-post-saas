@@ -4,6 +4,72 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-06-14 — Fix pre-commit ESLint (lint-staged cwd)
+
+### Summary
+
+Pre-commit failed because lint-staged invoked root `eslint` with no config. ESLint config and plugins live in `backend/`.
+
+### Changes Made
+
+- **Added**: `lint-staged.config.mjs`, `scripts/lint-staged-backend-eslint.mjs`
+- **Removed**: `lint-staged` key from root `package.json`
+- **Updated**: `.husky/pre-commit` comment, git-workflow, coding-standards
+
+---
+
+## Session: 2026-06-11 — Zero-issues automation policy (SPS-19)
+
+### Summary
+
+Unified pre-push and CI on `backend` `validate:all` with a zero-issues policy: no lint/TS/arch/circular/test failures; architecture baseline file must remain `[]`.
+
+### Changes Made
+
+- **Added**: `assert-zero-known-violations.js`, `typecheck`, `validate:all`, root `verify:backend`
+- **Changed**: pre-push, CI, madge (`--ts-config`), dep-cruiser (`--no-ignore-known`), docs and `.cursor` rules/commands
+- **Added**: `.cursor/rules/commit-message.mdc`
+
+### Key Context for Future Agents
+
+- Run **`npm run verify:backend`** before handoff; do not add known-violations to baseline.
+- `validate:arch:update-baseline` is disabled — fix violations instead.
+
+---
+
+## Session: 2026-06-11 — Fix architecture baseline violation (posts domain)
+
+### Summary
+
+Removed `PaginationParams` import from `PostRepository` domain interface; repository now takes `page` and `limit` as primitives. Cleared `.dependency-cruiser-known-violations.json` (zero baselined debt).
+
+### Changes Made
+
+- **Updated**: `post.repository.ts`, use case, Prisma/in-memory repos, spec
+- **Cleared**: architecture known-violations baseline
+
+---
+
+## Session: 2026-06-11 — SPS-19 dev automation stack
+
+### Summary
+
+Implemented portable Cursor config, architecture tooling (dependency-cruiser + madge), expanded Husky/CI gates, and doc drift fixes on `feature/SPS-19-dev-automation-stack`.
+
+### Changes Made
+
+- **PR 1**: SPS- prefix in git-workflow/CONTRIBUTING; README Facebook-only MVP; coding-standards commit format + link fix; `.vscode/extensions.json`; root `package-lock.json` tracking; AGENTS.md stale learned facts
+- **PR 2**: `.cursor/rules/` (4 rules), `.cursor/commands/` (preflight, start-ticket, implement-ticket, ship-pr), `docs/ai/CURSOR_WORKFLOW.md`
+- **PR 3–5**: `dependency-cruiser` + madge, `.dependency-cruiser-known-violations.json` baseline (1 known violation), pre-push arch gates, CI arch + graph artifact, `docs/architecture/`
+
+### Key Context for Future Agents
+
+- Architecture validate: zero violations (`--no-ignore-known`); baseline file must be `[]`.
+- Code folders are `presentation/` / `infrastructure/` today; dep-cruiser rules match current paths.
+- `/ship-pr` is drafting assist only — human opens PR via GitHub extension.
+
+---
+
 ## Session: 2026-06-11 — Reconcile git rule (read-only allowed)
 
 ### Summary
@@ -195,7 +261,6 @@ Full documentation restructuring and review pass. Transitioned all docs to the t
 - **lint-staged config is in root `package.json`** (not in `backend/package.json`). The pre-commit hook runs `npx lint-staged` from the repo root.
 
 ---
-
 
 ## Session: 2026-04-03 (Code Review & Doc Regression Recovery)
 
