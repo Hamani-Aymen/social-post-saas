@@ -36,7 +36,28 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 
-# ── Gate 3: Backend tests ────────────────────────────────────────────────────
+# ── Gate 3: Architecture (delta vs baseline) ─────────────────────────────────
+echo ""
+echo "🏗️  Running architecture checks..."
+echo "-----------------------------------------------------------"
+npm run validate:arch
+if [ $? -ne 0 ]; then
+  echo "==========================================================="
+  echo "❌ ERROR: New architecture violations detected. Push aborted."
+  echo "   Fix violations or update baseline via validate:arch:update-baseline."
+  echo "==========================================================="
+  exit 1
+fi
+
+npm run validate:circular
+if [ $? -ne 0 ]; then
+  echo "==========================================================="
+  echo "❌ ERROR: Circular dependencies detected. Push aborted."
+  echo "==========================================================="
+  exit 1
+fi
+
+# ── Gate 4: Backend tests ────────────────────────────────────────────────────
 echo ""
 echo "🧪 Running backend tests..."
 echo "-----------------------------------------------------------"
