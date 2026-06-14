@@ -28,12 +28,6 @@
     "lint-staged": "^15.5.0",
     "prettier": "^3.0.0"
   },
-  "lint-staged": {
-    "backend/{src,test}/**/*.ts": [
-      "eslint --fix",
-      "prettier --write"
-    ]
-  },
   "config": {
     "commitizen": {
       "path": "./node_modules/cz-conventional-changelog"

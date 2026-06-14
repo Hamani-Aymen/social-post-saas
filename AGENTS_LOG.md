@@ -4,6 +4,20 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-06-14 — Fix pre-commit ESLint (lint-staged cwd)
+
+### Summary
+
+Pre-commit failed because lint-staged invoked root `eslint` with no config. ESLint config and plugins live in `backend/`.
+
+### Changes Made
+
+- **Added**: `lint-staged.config.mjs`, `scripts/lint-staged-backend-eslint.mjs`
+- **Removed**: `lint-staged` key from root `package.json`
+- **Updated**: `.husky/pre-commit` comment, git-workflow, coding-standards
+
+---
+
 ## Session: 2026-06-11 — Zero-issues automation policy (SPS-19)
 
 ### Summary

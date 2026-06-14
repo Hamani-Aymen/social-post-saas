@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Pre-commit lint-staged: ESLint runs from `backend/` via `lint-staged.config.mjs` (root had no `eslint.config.*`).
 - Architecture: `PostRepository` domain no longer imports `common/types/pagination.types`; known-violations baseline cleared.
 - Root `package.json` restored to clean 40-line monorepo manifest: removed 250 transitive dependencies, corrected version to `0.1.0`, added all missing scripts (`prepare`, `commit`, `lint:backend`, `test:backend`, `build:backend`).
 - `"prepare": "husky"` script added — Husky v9 now initializes automatically on `npm install`. All three hooks updated from deprecated v8 format to v9 format (removed `_/husky.sh` sourcing).
