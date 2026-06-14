@@ -6,14 +6,13 @@ on:
       - main
       - develop
 
-# Cancel in-flight runs for the same PR to save CI minutes
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   backend-checks:
-    name: Backend Lint & Test
+    name: Backend Lint, Test & Architecture
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,8 +25,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version: "22"
+          cache: "npm"
           cache-dependency-path: backend/package-lock.json
 
       - name: Install Dependencies
@@ -38,6 +37,22 @@ jobs:
 
       - name: Run Linter
         run: npm run lint
+
+      - name: Architecture Check (delta vs baseline)
+        run: npm run validate:arch
+
+      - name: Circular Dependency Check
+        run: npm run validate:circular
+
+      - name: Generate Dependency Graph
+        run: npm run graph:deps
+
+      - name: Upload Dependency Graph
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-graph
+          path: docs/architecture/dependency-graph.md
+          if-no-files-found: warn
 
       - name: Run Tests
         run: npm run test -- --forceExit
