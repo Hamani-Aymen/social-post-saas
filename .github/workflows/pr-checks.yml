@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   backend-checks:
-    name: Backend Lint, Test & Architecture
+    name: Backend Zero-Issues Verification
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -32,17 +32,8 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Check Formatting
-        run: npm run format:check
-
-      - name: Run Linter
-        run: npm run lint
-
-      - name: Architecture Check (delta vs baseline)
-        run: npm run validate:arch
-
-      - name: Circular Dependency Check
-        run: npm run validate:circular
+      - name: Zero-Issues Verification
+        run: npm run validate:all
 
       - name: Generate Dependency Graph
         run: npm run graph:deps
@@ -53,6 +44,3 @@ jobs:
           name: dependency-graph
           path: docs/architecture/dependency-graph.md
           if-no-files-found: warn
-
-      - name: Run Tests
-        run: npm run test -- --forceExit
