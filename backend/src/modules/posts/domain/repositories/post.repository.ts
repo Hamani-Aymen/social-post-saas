@@ -1,5 +1,4 @@
 import { Post } from '../entities/post.entity';
-import { PaginationParams } from 'common/types/pagination.types';
 
 /**
  * Domain repository interface for Post persistence.
@@ -27,11 +26,13 @@ export interface PostRepository {
    * not here. That way this interface stays stable even if the meta shape evolves.
    *
    * @param userId  - Owner of the posts.
-   * @param pagination - Page number (1-indexed) and per-page limit.
+   * @param page    - 1-indexed page number.
+   * @param limit   - Items per page.
    */
   findByUserId(
     userId: string,
-    pagination: PaginationParams,
+    page: number,
+    limit: number,
   ): Promise<{ posts: Post[]; total: number }>;
 
   /**

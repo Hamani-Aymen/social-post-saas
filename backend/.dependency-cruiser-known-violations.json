@@ -1,16 +1,1 @@
-[
-  {
-    "type": "dependency",
-    "from": "src/modules/posts/domain/repositories/post.repository.ts",
-    "to": "src/common/types/pagination.types.ts",
-    "unresolvedTo": "common/types/pagination.types",
-    "dependencyTypes": [
-      "undetermined",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "no-domain-to-framework"
-    }
-  }
-]
+[]

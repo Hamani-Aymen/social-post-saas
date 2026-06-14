@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Post } from '../domain/entities/post.entity';
 import { PostRepository } from '../domain/repositories/post.repository';
-import { PaginationParams } from 'common/types/pagination.types';
 
 /**
  * In-memory implementation of PostRepository used exclusively in unit tests.
@@ -31,7 +30,8 @@ export class InMemoryPostRepository implements PostRepository {
 
   async findByUserId(
     userId: string,
-    { page, limit }: PaginationParams,
+    page: number,
+    limit: number,
   ): Promise<{ posts: Post[]; total: number }> {
     // Gather all posts for this user, sorted by createdAt DESC (newest first).
     const all = Array.from(this.items.values())
@@ -50,6 +50,10 @@ export class InMemoryPostRepository implements PostRepository {
       posts: all.slice(skip, skip + take),
       total,
     };
+  }
+
+  async update(post: Post): Promise<void> {
+    this.items.set(post.id, post);
   }
 
   async delete(id: string): Promise<void> {
