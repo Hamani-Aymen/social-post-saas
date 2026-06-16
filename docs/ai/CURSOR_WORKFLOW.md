@@ -35,6 +35,21 @@ See [`.vscode/extensions.json`](../../.vscode/extensions.json):
 
 ---
 
+## Jira MCP (full read/write)
+
+Configured in [`.cursor/mcp.json`](../../.cursor/mcp.json). Agents use **Atlassian Rovo MCP** for project **`SPS`** (`hamaniaymen123.atlassian.net`).
+
+| Agent can                          | Agent cannot (use Jira UI)        |
+| ---------------------------------- | --------------------------------- |
+| Create / edit / transition tickets | Create the SPS project (one-time) |
+| JQL search, comments, worklogs     | Start or close sprints            |
+
+Full setup: [`../operational/jira-integration.md`](../operational/jira-integration.md) · seed: [`../operational/jira-backlog-seed.md`](../operational/jira-backlog-seed.md) · rule: [`.cursor/rules/jira-mcp.mdc`](../../.cursor/rules/jira-mcp.mdc).
+
+**Workflow addition:** agent fetches ticket context at `/start-ticket` via MCP before Plan Mode.
+
+---
+
 ## End-to-end flow
 
 ```mermaid
@@ -58,12 +73,13 @@ flowchart TD
 
 ## Slash commands (repo)
 
-| Command             | Purpose                                 |
-| ------------------- | --------------------------------------- |
-| `/preflight`        | Scope/phase check only                  |
-| `/start-ticket`     | Preflight + Plan Mode                   |
-| `/implement-ticket` | Code + tests + docs after plan approval |
-| `/ship-pr`          | Draft PR from template (you submit)     |
+| Command              | Purpose                                          |
+| -------------------- | ------------------------------------------------ |
+| `/preflight`         | Scope/phase check only                           |
+| `/start-ticket`      | Preflight + Plan Mode                            |
+| `/implement-ticket`  | Code + tests + docs after plan approval          |
+| `/ship-pr`           | Draft PR from template (you submit)              |
+| `/jira-seed-backlog` | Seed SPS backlog via MCP (after project created) |
 
 ---
 
