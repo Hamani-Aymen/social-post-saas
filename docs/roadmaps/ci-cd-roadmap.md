@@ -10,18 +10,18 @@
 
 The following CI/CD infrastructure is already in place:
 
-| Component           | Status     | Detail                                                                                       |
-| ------------------- | ---------- | -------------------------------------------------------------------------------------------- |
-| GitHub Actions CI   | ✅ Live    | `.github/workflows/pr-checks.yml` — runs on all PRs to `main`/`develop`                      |
-| CI Node.js version  | ✅ v22 LTS | Upgraded 2026-03-17 (see AGENTS_LOG)                                                         |
-| CI steps            | ✅         | `validate:all` (format → lint → typecheck → arch → circular → tests) + `graph:deps` artifact |
-| Concurrency control | ✅         | In-flight runs for same PR are cancelled                                                     |
-| Husky pre-commit    | ✅         | `lint-staged` on `backend/{src,test}/**/*.ts`                                                |
-| Husky commit-msg    | ✅         | `commitlint` — conventional commits + Jira key                                               |
-| Husky pre-push      | ✅         | Branch guard + `validate:all` (zero-issues)                                                  |
-| Architecture gates  | ✅         | dependency-cruiser (zero violations; empty baseline) + madge (`--ts-config`)                 |
-| PM2 mode            | ✅ Fork    | Single worker, correct for Phase 2                                                           |
-| Trust proxy         | ⏳ Pending | Must configure `app.set('trust proxy', 1)` before rate limiting                              |
+| Component           | Status     | Detail                                                                                                       |
+| ------------------- | ---------- | ------------------------------------------------------------------------------------------------------------ |
+| GitHub Actions CI   | ✅ Live    | `.github/workflows/pr-checks.yml` — runs on all PRs to `main`/`develop`                                      |
+| CI Node.js version  | ✅ v22 LTS | Upgraded 2026-03-17 (see AGENTS_LOG)                                                                         |
+| CI steps            | ✅         | `db:generate` → `validate:all` (format → lint → typecheck → arch → circular → tests) + `graph:deps` artifact |
+| Concurrency control | ✅         | In-flight runs for same PR are cancelled                                                                     |
+| Husky pre-commit    | ✅         | `lint-staged` on `backend/{src,test}/**/*.ts`                                                                |
+| Husky commit-msg    | ✅         | `commitlint` — conventional commits + Jira key                                                               |
+| Husky pre-push      | ✅         | Branch guard + `validate:all` (zero-issues)                                                                  |
+| Architecture gates  | ✅         | dependency-cruiser (zero violations; empty baseline) + madge (`--ts-config`)                                 |
+| PM2 mode            | ✅ Fork    | Single worker, correct for Phase 2                                                                           |
+| Trust proxy         | ⏳ Pending | Must configure `app.set('trust proxy', 1)` before rate limiting                                              |
 
 ---
 

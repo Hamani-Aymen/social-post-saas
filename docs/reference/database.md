@@ -53,6 +53,7 @@ Post-migration:
 - Review unused indexes monthly using `pg_stat_user_indexes`. Remove any with `idx_scan = 0` after 30 days in production.
 
 **Required indexes for Phase 2 (add if missing):**
+
 - `posts(user_id)` — used by all user-scoped post list queries
 - `posts(status)` — used by scheduled post queries
 - `posts(created_at DESC)` — used by paginated post lists
@@ -70,6 +71,7 @@ Example: 2-core DB, 2 PM2 workers:
 ```
 
 Set in `PrismaService` initialization or database URL:
+
 ```
 DATABASE_URL="postgresql://...?connection_limit=2&pool_timeout=5"
 ```
@@ -89,5 +91,6 @@ DATABASE_URL="postgresql://...?connection_limit=2&pool_timeout=5"
 
 - Never call `PrismaClient` directly in controllers or use cases. All DB access goes through Repository classes.
 - Repository method signatures return Domain Entities or `null` — never raw `Prisma.*` types.
-- Always run `npx prisma generate` after modifying `schema.prisma` before committing.
+- Always run `npm run db:generate` after modifying `schema.prisma` before committing.
+- CI runs `postinstall` → `prisma generate` on `npm ci`, plus an explicit `db:generate` step before `validate:all`.
 - Review the generated `migration.sql` before running it — Prisma's auto-generated SQL may not use `CONCURRENTLY` for indexes.
