@@ -49,7 +49,8 @@ We enforce conventional commits prefixed with the Jira issue key.
 
 - **Smart Commits**: Use `#comment`, `#time`, and `#transition` in your commits to update Jira issues directly.
   - Example: `SPS-24 #comment Fixed validation #transition "In Review"`
-- **VS Code Extension**: Use the **Atlassian for VS Code** extension to manage issues and branches directly from your editor.
+- **VS Code Extension**: Use the **Atlassian for VS Code** extension to manage issues and branches directly from your editor. **Start work** creates `feature/SPS-XX-...` branches (prefixes in [`.vscode/settings.json`](../../.vscode/settings.json)) and moves the ticket **To Do → In Progress**.
+- **Cursor MCP**: Agents read/write Jira via Atlassian Rovo MCP — see [`jira-integration.md`](./jira-integration.md). Project key: **`SPS`** (`hamaniaymen123.atlassian.net`).
 
 ## 5. Quality Gates (Defense in Depth)
 
