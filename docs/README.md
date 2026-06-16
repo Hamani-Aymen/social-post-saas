@@ -101,6 +101,8 @@
 | Document                                                                                                 | What it covers                                          |
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | [`operational/git-workflow.md`](./operational/git-workflow.md)                                           | Branch strategy, commit conventions, Husky hooks        |
+| [`operational/jira-integration.md`](./operational/jira-integration.md)                                   | Jira SPS setup from scratch, MCP, GitHub sync           |
+| [`operational/jira-backlog-seed.md`](./operational/jira-backlog-seed.md)                                 | Backlog seed for agent after SPS project created        |
 | [`operational/release-management.md`](./operational/release-management.md)                               | Release train, hotfix workflow, Jira sync               |
 | [`operational/ci-cd-architecture.md`](./operational/ci-cd-architecture.md)                               | Reverse proxy topology, trust proxy, PM2 modes          |
 | [`operational/sre-slos.md`](./operational/sre-slos.md)                                                   | SLI/SLO/SLA definitions, error budgets, Phase 2 targets |

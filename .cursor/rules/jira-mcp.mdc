@@ -1,0 +1,62 @@
+---
+description: Jira Cloud site, SPS project, and Atlassian MCP capabilities for agents
+alwaysApply: true
+---
+
+# Jira MCP integration
+
+## Site and project (source of truth)
+
+| Setting       | Value                                  |
+| ------------- | -------------------------------------- |
+| Site URL      | `https://hamaniaymen123.atlassian.net` |
+| cloudId (MCP) | `hamaniaymen123.atlassian.net`         |
+| Project key   | **`SPS`** (Social Post SaaS)           |
+| Project name  | Social Post SaaS                       |
+
+**Do not use** the default onboarding project **`SCRUM`** — it is not this repo.
+
+If `getVisibleJiraProjects` returns no `SPS` project, stop and tell the human to complete Phase 1 in [`docs/operational/jira-integration.md`](../docs/operational/jira-integration.md).
+
+Branch naming: `feature/SPS-XX-short-description` (e.g. `feature/SPS-6-dev-automation-stack`). Workspace `.vscode/settings.json` configures Atlassian **Start work** branch prefixes.
+
+**Status on create:** always leave issues in **To Do**. Never transition to In Progress via MCP — that is the human **Start work** action in the IDE.
+
+## MCP server
+
+Configured in `.cursor/mcp.json`. Tool server name: `user-Atlassian-MCP-Server`.
+
+## Agent capabilities
+
+| Action             | MCP tool                                            |
+| ------------------ | --------------------------------------------------- |
+| Search (JQL)       | `searchJiraIssuesUsingJql`                          |
+| CRUD issues        | `createJiraIssue`, `editJiraIssue`, `getJiraIssue`  |
+| Workflow           | `transitionJiraIssue`, `getTransitionsForJiraIssue` |
+| Comments / worklog | `addCommentToJiraIssue`, `addWorklogToJiraIssue`    |
+| Links              | `createIssueLink`                                   |
+
+## Agent cannot (human / Jira UI)
+
+- Create the **SPS project** (one-time setup)
+- Start, close, or create **sprints**
+- Delete issues
+
+## JQL examples
+
+```
+project = SPS AND sprint in openSprints() ORDER BY rank
+project = SPS AND assignee = currentUser() AND status != Done
+```
+
+## Backlog seed
+
+After human confirms SPS project exists, run [`docs/operational/jira-backlog-seed.md`](../docs/operational/jira-backlog-seed.md).
+
+## Workflow
+
+1. Fetch ticket via MCP at `/start-ticket`
+2. Branch `feature/SPS-XX-...`
+3. Husky auto-prefixes commit key
+4. PR title includes `SPS-XX`
+5. Merge → Done (GitHub for Jira)

@@ -49,12 +49,13 @@ If you cannot follow or reconcile your proposal with these documents, **do not p
 
 ## 3. Jira and project management
 
-We use **Jira** for tracking work and automating our workflow:
+We use **Jira** (project **`SPS`**) for tracking work and automating our workflow:
 
 - **Jira Issues** are the source of truth for all dev tasks.
 - **Smart Commits**: Update Jira issues directly from commit messages using `#comment`, `#time`, and `#transition`.
 - **VS Code Integration**: Use the **Atlassian for VS Code** extension to manage issues and branches directly.
 - **GitHub Integration**: Merging PRs will automatically transition Jira issues to **DONE**.
+- **Cursor MCP**: Agents manage tickets via Atlassian MCP — setup: [`docs/operational/jira-integration.md`](docs/operational/jira-integration.md).
 
 ---
 

@@ -4,6 +4,80 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-06-15 — Jira Start work branch prefixes + To Do policy
+
+### Summary
+
+User reported SPS-6 was In Progress before using **Start work**; extension created branch without `feature/` prefix. Configured atlascode branch template/prefixes in `.vscode/settings.json`, narrowed Start work JQL to To Do only, documented status handoff (MCP seed → To Do; extension Start work → In Progress).
+
+### Changes Made
+
+- **Updated**: `.vscode/settings.json` — `startWorkBranchTemplate` + customPrefixes; Start work JQL `status = "To Do"`
+- **Updated**: `docs/operational/jira-integration.md`, `jira-backlog-seed.md`, `git-workflow.md`, `.cursor/rules/jira-mcp.mdc`, `.cursor/commands/jira-seed-backlog.md`
+
+---
+
+## Session: 2026-06-15 — SPS backlog seeded via MCP
+
+### Summary
+
+User created SPS project (board 34). Agent seeded 16 issues: 4 epics, 3 Sprint 1 items, 3 v0.2 tasks, 6 v1.0 stories/tasks — all linked to parent epics.
+
+### Jira keys created
+
+SPS-1..SPS-16 (see docs/operational/jira-integration.md backlog table)
+
+---
+
+### Summary
+
+Original SPS project was lost; default Atlassian onboarding project `SCRUM` is wrong. Rewrote Jira docs for full from-scratch setup: company-managed Scrum project with key **SPS**, GitHub for Jira, MCP, backlog seed. MCP cannot create projects — human must complete Phase 1 in Jira UI.
+
+### Changes Made
+
+- **Rewrote**: `docs/operational/jira-integration.md` — Phase 1–5 setup runbook
+- **Added**: `docs/operational/jira-backlog-seed.md`, `.cursor/commands/jira-seed-backlog.md`
+- **Updated**: `.cursor/rules/jira-mcp.mdc` (SPS only), reverted SCRUM references in PR template, commitlint, git-workflow, CURSOR_WORKFLOW, CONTRIBUTING
+
+### Decisions
+
+- **SPS** is the canonical project key (matches all repo hooks).
+- Archive/disregard **SCRUM** onboarding project.
+- Backlog seed runs via `/jira-seed-backlog` after human creates SPS project.
+
+---
+
+## Session: 2026-06-15 — Jira MCP full integration (read/write)
+
+### Summary
+
+Verified Atlassian Rovo MCP connected to `hamaniaymen123.atlassian.net`. Live project key is **SCRUM** (not historical `SPS` placeholder). Set up agent rules, project MCP config, operational doc, and seeded initial backlog.
+
+### Changes Made
+
+- **Added**: `.cursor/mcp.json`, `.cursor/rules/jira-mcp.mdc`, `docs/operational/jira-integration.md`
+- **Updated**: `docs/ai/CURSOR_WORKFLOW.md` (MCP section), `.github/pull_request_template.md` (SCRUM-XXX), `commitlint.config.js` (SCRUM- prefix)
+- **Jira (via MCP)**: enriched SCRUM-1, created SCRUM-2 (Gate 11 story), SCRUM-3 (Facebook MVP epic), verification comment on SCRUM-1
+
+### Decisions
+
+- Project key **SCRUM** is source of truth; `SPS` kept as legacy prefix in commitlint only.
+- Sprint start/close remains human-only (MCP has no sprint lifecycle tools).
+
+---
+
+### Summary
+
+GitHub Actions `validate:all` failed on `tsc` because `@prisma/client` is generated locally but not committed — fresh `npm ci` had no Prisma types.
+
+### Changes Made
+
+- **Added**: `db:generate`, `postinstall` in `backend/package.json`
+- **Changed**: `validate:all` prepends `db:generate`; CI adds explicit Generate Prisma Client step
+- **Updated**: `docs/reference/database.md`
+
+---
+
 ## Session: 2026-06-14 — Fix pre-commit ESLint (lint-staged cwd)
 
 ### Summary

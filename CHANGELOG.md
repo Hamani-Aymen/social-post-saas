@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `.vscode/settings.json` — Start work branch template (`feature/SPS-XX-...` prefixes); Start work JQL limited to **To Do** tickets.
+- Jira docs — agents must not transition seeded issues to In Progress; **Start work** owns To Do → In Progress.
+
 ### Added
 
-- Dev automation (SPS-19): `.cursor/rules/`, `.cursor/commands/`, [`docs/ai/CURSOR_WORKFLOW.md`](docs/ai/CURSOR_WORKFLOW.md).
+- `.vscode/settings.json` — Atlassian extension JQL filters for project SPS (`atlascode.jira.jqlList`).
 - Architecture gates: dependency-cruiser + madge, [`docs/architecture/`](docs/architecture/) graph and baseline.
 - [`.vscode/extensions.json`](.vscode/extensions.json) — recommended GitHub PR, Atlassian, ESLint, Prettier extensions.
 - Product discovery: [`docs/product/DISCOVERY_CHECKLIST.md`](docs/product/DISCOVERY_CHECKLIST.md), [`WORKSHOP_QUESTIONS.md`](docs/product/WORKSHOP_QUESTIONS.md) (Q bank paused; ask-when-blocked protocol).
@@ -43,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- CI typecheck: `db:generate` / `postinstall` + explicit CI step before `validate:all` (Prisma client not generated on fresh `npm ci`).
 - Pre-commit lint-staged: ESLint runs from `backend/` via `lint-staged.config.mjs` (root had no `eslint.config.*`).
 - Architecture: `PostRepository` domain no longer imports `common/types/pagination.types`; known-violations baseline cleared.
 - Root `package.json` restored to clean 40-line monorepo manifest: removed 250 transitive dependencies, corrected version to `0.1.0`, added all missing scripts (`prepare`, `commit`, `lint:backend`, `test:backend`, `build:backend`).
