@@ -1,5 +1,7 @@
 # AGENTS LOG
 
+<!-- markdownlint-disable MD024 -->
+
 This log tracks interactions between users and AI agents (assistants) to maintain context and continuity across sessions.
 
 ---
