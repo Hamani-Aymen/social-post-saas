@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `docs/operational/jira-integration.md` — Phase 2b Jira Automation rules (PR → In Review, merge → Done); clarified GitHub for Jira only links dev info.
 - `.vscode/settings.json` — Start work branch template (`feature/SPS-XX-...` prefixes); Start work JQL limited to **To Do** tickets.
 - Jira docs — agents must not transition seeded issues to In Progress; **Start work** owns To Do → In Progress.
 

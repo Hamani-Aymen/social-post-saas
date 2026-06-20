@@ -4,6 +4,23 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-06-16 — Jira PR status automation (In Review / Done)
+
+### Summary
+
+User reported Jira tickets not moving to **In Review** on PR open or **Done** on merge. Root cause: GitHub for Jira links PRs/commits but status transitions require **Jira Automation** rules (Phase 2b), which were not documented as mandatory. SPS workflow has all four statuses; SPS-6 stuck at In Progress with zero tickets in In Review.
+
+### Changes Made
+
+- **Updated**: `docs/operational/jira-integration.md` — Phase 2b automation runbook, architecture diagram, troubleshooting
+- **Updated**: `docs/operational/release-management.md`, `git-workflow.md` — correct lifecycle sync wording
+
+### Human action required
+
+Create two Jira Automation rules in SPS project settings (see Phase 2b in jira-integration.md).
+
+---
+
 ## Session: 2026-06-15 — Jira Start work branch prefixes + To Do policy
 
 ### Summary
