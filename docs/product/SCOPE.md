@@ -55,7 +55,7 @@ Instagram and TikTok are **v1.0.1 / v1.0.2** — not v1.0. See platform phasing 
 | Post types parity with Facebook | Video + multi-photo minimum; text/link — see workshop Q22–Q25 |
 | Synchronous **publish now** | No BullMQ scheduler (Phase 3 gate) |
 | One `PostTarget` for Facebook | Status: pending → publishing → published / failed |
-| Android app: connect Facebook + publish + status UX | Riverpod + Dio patterns from v0.2 |
+| Android app: connect Facebook + publish + status UX | Bloc + Dio patterns from v0.2 ([ADR-004](../adr/ADR-004-flutter-state-management-bloc.md)) |
 | Meta Graph API — Page video post | Permissions TBD in ADR-004 |
 
 ### Out of scope (v1.0)

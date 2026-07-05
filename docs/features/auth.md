@@ -6,11 +6,11 @@
 
 ## Implemented today (API)
 
-| Endpoint | Description |
-|----------|-------------|
+| Endpoint                     | Description                 |
+| ---------------------------- | --------------------------- |
 | `POST /api/v1/auth/register` | Create account, returns JWT |
-| `POST /api/v1/auth/login` | Login, returns JWT |
-| `GET /api/v1/auth/me` | Current user (JWT required) |
+| `POST /api/v1/auth/login`    | Login, returns JWT          |
+| `GET /api/v1/auth/me`        | Current user (JWT required) |
 
 - Passwords hashed with bcrypt; never stored plain text.
 - Guard: `JwtAuthGuard` on protected routes.
@@ -19,14 +19,14 @@
 
 ## v0.2 — Flutter (Android)
 
-| Screen / flow | API |
-|---------------|-----|
-| Register | `POST /auth/register` |
-| Login | `POST /auth/login` |
+| Screen / flow   | API                             |
+| --------------- | ------------------------------- |
+| Register        | `POST /auth/register`           |
+| Login           | `POST /auth/login`              |
 | Session restore | Secure storage + `GET /auth/me` |
-| Logout | Clear local token |
+| Logout          | Clear local token               |
 
-State: Riverpod (see [`frontend-flutter.md`](../reference/frontend-flutter.md)).
+State: Bloc/Cubit ([ADR-004](../adr/ADR-004-flutter-state-management-bloc.md)). Target stack: get_it, go_router, domain use cases ([ADR-009](../adr/ADR-009-flutter-client-stack-v1-ready.md)). SPS-8 prototype uses Navigator 1.0 until migration.
 
 ---
 
