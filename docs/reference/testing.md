@@ -69,6 +69,7 @@ Structure:
 
 **Test Naming Rules**:
 Follow Arrange-Act-Assert and use descriptive descriptions:
+
 ```typescript
 describe('[ClassName or FeatureName]', () => {
   describe('[methodName()]()', () => {
@@ -92,13 +93,19 @@ Tooling:
 - `flutter test` for unit and widget tests.
 - `integration_test` package for integration tests.
 
+### get_it test isolation (ADR-009)
+
+| Layer                          | Rule                                                                         |
+| ------------------------------ | ---------------------------------------------------------------------------- |
+| **Cubit unit tests**           | `AuthCubit(FakeLoginUseCase())` via constructor — **never** `GetIt.instance` |
+| **Use case unit tests**        | Fake repository ports                                                        |
+| **Widget / integration tests** | If using GetIt, call `GetIt.instance.reset()` in `setUp` and `tearDown`      |
+| **Repository tests**           | Mock generated API client or Dio; test mappers separately                    |
+
 Test types:
 
 1. **Unit tests**
-   - Scope: pure Dart logic:
-     - State notifiers/blocs.
-     - Repositories (with mocked HTTP).
-     - Utility functions.
+   - Scope: use cases, Cubits (fake use cases), mappers, repositories (mocked HTTP/API).
 
 2. **Widget tests**
    - Scope: individual widgets and screens.
@@ -150,4 +157,3 @@ When you open a PR or propose a change, explicitly state:
 - Which tests you added or updated.
 - How they relate to the code you changed.
 - If you intentionally skipped tests for any part, why (this should be rare and documented).
-
