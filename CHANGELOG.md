@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **ADR-009**: Flutter client stack (v1.0-ready) — get_it, go_router, required domain layer, OpenAPI client; supersedes ADR-005.
+- [`docs/learning/flutter-architecture.md`](docs/learning/flutter-architecture.md) — Flutter layer model and migration notes.
+- **SPS-8**: Flutter v0.2 Android shell in `frontend/` (Bloc, Dio, secure storage; ADR-005 prototype).
+- ADR-004 (Flutter state management — Bloc/Cubit), ADR-005 (Flutter v0.2 client stack, now superseded).
+- `backend/.env.example` for local dev (APP_PORT, DATABASE_URL, JWT_SECRET, JWT_ACCESS_EXPIRATION).
+
+### Changed
+
+- **ADR-005**: Status → Superseded by ADR-009 (one-line pointer only; body frozen).
+- **ADR-004**: Light edit — Cubits call use cases; DI via get_it per ADR-009.
+- [`docs/reference/frontend-flutter.md`](docs/reference/frontend-flutter.md) — ADR-009 stack, routes, SessionNotifier, OpenAPI pipeline.
+- [`docs/ai/GOVERNANCE.md`](docs/ai/GOVERNANCE.md) — ADR supersede + light-edit rules; Gate B cites ADR-009.
+- [`docs/reference/testing.md`](docs/reference/testing.md) — get_it test isolation for Flutter.
+- [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md) — OpenAPI required; ADR-009 migration milestones.
+- [`docs/operational/jira-backlog-seed.md`](docs/operational/jira-backlog-seed.md) — ADR-009 and phased migration tickets.
+- Flutter stack: **Riverpod → Bloc** per owner decision; docs-first via ADR-004/005.
+- Product docs (`SCOPE`, `PRODUCT_ROADMAP`, `FEATURE_CATALOG`, `auth.md`) — Bloc / ADR-009 references.
+
 ### Changed
 
 - `docs/operational/jira-integration.md` — Phase 2b Jira Automation rules (PR → In Review, merge → Done); clarified GitHub for Jira only links dev info.
