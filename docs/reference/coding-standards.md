@@ -86,12 +86,14 @@ Any new dependency must be:
 
 ### 3.2 Structure and patterns
 
-- Align with `docs/reference/frontend-flutter.md`:
-  - Feature-first layout under `lib/features/`.
-  - Shared infrastructure under `lib/core/`.
+- Align with [`frontend-flutter.md`](./frontend-flutter.md) and [`flutter-architecture.md`](../learning/flutter-architecture.md):
+  - Feature-first layout: **domain + data + presentation** per feature ([ADR-009](../adr/ADR-009-flutter-client-stack-v1-ready.md)).
+  - Shared infrastructure under `lib/core/` (DI, routing, networking).
 - State management:
-  - Use a single primary state management solution (e.g., Riverpod or Bloc) consistently.
-  - Keep state logic out of UI widgets where possible (push it into controllers/notifiers/blocs).
+  - **Bloc/Cubit** primary ([ADR-004](../adr/ADR-004-flutter-state-management-bloc.md)); Cubits call **use cases**, not repositories.
+  - DI via **get_it** composition root ([ADR-009](../adr/ADR-009-flutter-client-stack-v1-ready.md)); do not add service locators without ADR.
+- API contract:
+  - OpenAPI-generated `packages/api_client/`; repositories + mappers wrap generated DTOs.
 
 ### 3.3 Error handling and UX
 
