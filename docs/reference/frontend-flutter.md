@@ -1,170 +1,139 @@
 # Frontend — Rules & Conventions (Flutter)
 
 > **Trio nav**: You are in `reference/` (rules).
-> For coding standards (naming, error handling) → [`reference/coding-standards.md`](./coding-standards.md)
+> For architecture theory → [`learning/flutter-architecture.md`](../learning/flutter-architecture.md)
+> For coding standards → [`reference/coding-standards.md`](./coding-standards.md)
+> For ADRs → [`adr/ADR-004`](../adr/ADR-004-flutter-state-management-bloc.md), [`adr/ADR-009`](../adr/ADR-009-flutter-client-stack-v1-ready.md) (supersedes ADR-005)
+
+> [!IMPORTANT]
+> **Docs-first rule (same as backend):** Agents must not introduce libraries or patterns not listed in an **Accepted** ADR. Propose an ADR + owner approval before changing state management, routing, HTTP client, or storage.
+
+> [!NOTE]
+> **SPS-8 prototype:** Code on `feature/SPS-8-*` may still use ADR-005 patterns (`RepositoryProvider`, Navigator 1.0). **Do not extend those patterns.** New work and migrations follow **ADR-009**.
 
 ---
 
 ## 1. Project structure
 
-Expected Flutter layout:
-
-- `frontend/lib/main.dart`
-  - Entrypoint that initializes the app and calls `runApp`.
-  - Sets up dependency injection / providers and base configuration.
-- `frontend/lib/app.dart`
-  - Root widget that:
-    - Configures theme.
-    - Sets up routing/navigation.
-    - Provides global state providers if needed.
-- `frontend/lib/features/`
-  - Feature-first folders, e.g.:
-    - `auth/`
-    - `posts/`
-    - `scheduling/`
-    - `settings/`
-  - Each feature should have a roughly consistent internal layout:
-    - `data/` – DTOs, API clients, repositories.
-    - `domain/` – entities, value objects, use-cases.
-    - `presentation/` – screens, widgets, and state notifiers/blocs.
-- `frontend/lib/core/`
-  - Shared infrastructure:
-    - `networking/` – HTTP client (e.g., Dio/http), interceptors.
-    - `errors/` – error models and mapping utilities.
-    - `theme/` – design tokens, color schemes, typography.
-    - `routing/` – route definitions and helpers.
-    - `widgets/` – reusable UI pieces.
-    - `localization/` – i18n utilities.
+```
+frontend/lib/
+  main.dart                 # await setupServiceLocator(); runApp(...)
+  app.dart                  # MaterialApp.router
+  core/
+    di/                     # get_it composition root
+    routing/                # go_router (app_router.dart)
+    api/                    # openapi_generator config
+    networking/             # Dio factory, interceptors
+    config/                 # API_BASE_URL (dart-define)
+    storage/                # TokenStorage, SessionNotifier
+    theme/                  # when ADR-006 lands
+  packages/api_client/      # generated OpenAPI dart-dio (path dep)
+  features/<feature>/
+    domain/
+      entities/
+      repositories/         # I*Repository ports
+      use_cases/
+    data/
+      repositories/         # *RepositoryImpl
+      mappers/
+    presentation/
+      *_cubit.dart, screens, widgets/
+```
 
 ---
 
-## 2. State management
+## 2. State management (ADR-004)
 
-Choose a single primary state management solution (e.g., **Riverpod** or **Bloc**) and use it consistently.
+**Primary:** **Bloc/Cubit** via `flutter_bloc`.
 
-Guidelines (tool-agnostic but compatible with both):
+Rules:
 
-- Each feature should own its state:
-  - Authentication state lives in `features/auth`.
-  - Post composition/scheduling state lives in `features/posts` and `features/scheduling`.
-- Favor:
-  - Immutable state objects.
-  - Single source of truth per logical concern.
-- Avoid:
-  - Ad-hoc `setState` scattered across the app for complex flows.
-  - Cross-feature state coupling without going through a shared, documented interface in `core/`.
-
-When adding new state:
-
-- Place state-related classes (notifiers/blocs/providers) under `features/<feature>/presentation` or a subfolder like `presentation/state/`.
-- Document any non-obvious behavior in code comments and, if cross-cutting, in this doc.
+- Cubits under `features/<feature>/presentation/`.
+- Cubits call **use cases** only — not repositories or Dio (ADR-009).
+- Provide Cubits via `BlocProvider`; resolve use cases from get_it in `create:`.
+- Sealed / final state classes (`AuthState`, `PostsState`).
+- **Local ephemeral UI** (text fields): `StatefulWidget` is fine.
+- **Do not** add Riverpod, Provider-as-global-state, or GetX without a new ADR.
 
 ---
 
-## 3. Networking and data layer
+## 3. Dependency injection (ADR-009)
 
-All HTTP communication with the backend should go through:
+- **get_it** — `setupServiceLocator()` in `core/di/service_locator.dart`.
+- Register: Dio, `TokenStorage`, generated API client, repository impls, use cases, `SessionNotifier`.
+- **No** `GetIt.instance` in Cubits, use cases, or widgets.
 
-- A centrally configured client in `core/networking/` (e.g., Dio/http with:
-  - Base URL.
-  - Auth headers and interception.
-  - Error mapping to domain errors).
-
-Per-feature repositories:
-
-- Live under `features/<feature>/data/`.
-- Expose methods in terms of domain concepts (e.g., `schedulePost`, `linkSocialAccount`) rather than raw HTTP calls.
-- Convert between:
-  - DTOs (JSON) ↔ domain entities.
-
-Avoid:
-
-- Performing raw HTTP calls directly from widgets.
-- Duplicating base URLs or header logic in features.
+See [`testing.md`](./testing.md) for test isolation rules.
 
 ---
 
-## 4. Error handling and UX
+## 4. Navigation (go_router)
 
-Error handling should be:
+Router: `core/routing/app_router.dart`.
 
-- **Centralized** for cross-cutting concerns (e.g., network down, auth expired).
-- **Explicit** in domain logic (e.g., invalid schedule time, post too long for platform).
+| Route             | Screen                          |
+| ----------------- | ------------------------------- |
+| `/`               | redirect → `/posts` or `/login` |
+| `/login`          | `LoginScreen`                   |
+| `/posts`          | `PostListScreen`                |
+| `/posts/new`      | `PostEditorScreen`              |
+| `/posts/:id`      | `PostEditorScreen`              |
+| `/oauth/callback` | v1.0 placeholder                |
 
-Patterns:
-
-- Map low-level errors (network, HTTP status) to domain errors in the data layer.
-- Expose domain-friendly error types to the presentation layer.
-- Provide:
-  - Consistent user-facing error messages.
-  - Retry options where it makes sense (e.g., retry scheduling).
-
-Avoid:
-
-- Throwing raw exceptions into the widget tree without mapping.
-- Showing generic “Something went wrong” for predictable, known errors.
+**SessionNotifier:** `refreshListenable` on `GoRouter`; `redirect` reads in-memory auth flag only. Startup: `await setupServiceLocator()` before `runApp()`; token read in try/catch (failure → unauthenticated). See ADR-009.
 
 ---
 
-## 5. Theming, layout, and responsiveness
+## 5. Networking and API contract (ADR-009)
 
-- Define theme configuration in `core/theme/`:
-  - Colors, typography, spacing, elevations, shapes.
-  - Light/dark mode support as needed.
-- Use consistent spacing and typography tokens instead of magic numbers.
-- Ensure layouts:
-  - Work across common device sizes.
-  - Degrade gracefully on narrow or wide screens.
+- **OpenAPI-generated** client in `frontend/packages/api_client/`.
+- Shared **Dio** with JWT interceptor passed into generated client constructor.
+- Repositories implement domain ports; **mappers** convert generated DTOs → domain entities.
+- Base URL: `ApiConfig.baseUrl` from `--dart-define=API_BASE_URL=...`.
 
-Accessibility:
+**Dev URLs:**
 
-- Use semantic widgets and proper contrast.
-- Respect text scaling and accessibility settings where possible.
+| Target                      | Example `API_BASE_URL`                               |
+| --------------------------- | ---------------------------------------------------- |
+| Android emulator            | `http://10.0.2.2:3000/api/v1`                        |
+| Physical phone (PC hotspot) | `http://192.168.137.1:3000/api/v1` (hotspot gateway) |
 
-Details and concrete tokens should be documented in this file as they are introduced.
+Physical-device HTTP: `android:usesCleartextTraffic="true"` (dev only).
 
----
-
-## 6. Testing (frontend)
-
-See [`reference/testing.md`](./testing.md) for testing strategy. High-level expectations:
-
-- **Unit tests**:
-  - For pure logic (state notifiers/blocs, repositories, utilities).
-- **Widget tests**:
-  - For key screens and widgets (e.g., post composer, schedule picker, account linking).
-- **Integration tests**:
-  - For flows that cross multiple screens (e.g., log in → link account → schedule post).
-
-Conventions:
-
-- `test/`:
-  - Unit and widget tests.
-- `integration_test/`:
-  - Integration tests using `integration_test` package.
-
-Critical user flows should always have at least widget or integration test coverage.
+**Backend:** committed `backend/openapi/openapi.json` — required for Flutter codegen (v0.2).
 
 ---
 
-## 7. Product version screen map
+## 6. Error handling and UX
 
-**v0.2 (Android only)**
+- Map `DioException` in **data layer**; Cubits emit domain-friendly failure states.
+- SnackBars or inline errors on screens.
+- Avoid generic messages for known validation errors.
 
-| Screen | Route / entry | API |
-|--------|----------------|-----|
-| Splash | `SplashScreen` | Optional `GET /auth/me` |
-| Login | `LoginScreen` | `POST /auth/login` |
-| Register | `RegisterScreen` | `POST /auth/register` |
-| Post list | `PostListScreen` | `GET /posts` |
-| Create / edit post | `PostEditorScreen` | `POST /posts`, `PATCH /posts/:id` |
+---
 
-**v1.0 additions (MVP wedge A — see [`SCOPE.md`](../product/SCOPE.md))**
+## 7. Theming and i18n
 
-| Screen | API |
-|--------|-----|
-| Connect platform (FB / IG / TikTok) | `POST /integrations/{platform}/connect` + callback |
-| Post detail + Publish video | `POST /posts/:id/publish`, show per-target status |
+- Theme tokens: `core/theme/` when **ADR-006** accepted (v0.2 uses Material 3 seed).
+- i18n (fr/ar/en): **ADR-007** — deferred until public beta.
 
-State management: **Riverpod**. Base URL via `--dart-define=API_BASE_URL=...` or env config file.
+---
 
+## 8. Testing
+
+See [`testing.md`](./testing.md).
+
+- **Cubit unit tests:** constructor-inject fake use cases — never `GetIt.instance`.
+- **Repository tests:** mock generated API or Dio; test mappers separately.
+- **Widget tests:** `BlocProvider` + fakes; `GetIt.instance.reset()` in setUp/tearDown if locator used.
+- Run: `flutter analyze`, `flutter test`.
+
+---
+
+## 9. Product version screen map
+
+**v0.2 (Android)** — routes above; APIs unchanged from prototype.
+
+**v1.0** — Facebook OAuth, publish UX; see [`SCOPE.md`](../product/SCOPE.md).
+
+**Stack:** Bloc, get_it, go_router, Dio, flutter_secure_storage, OpenAPI client. ADR-004 + ADR-009.

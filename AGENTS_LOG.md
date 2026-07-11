@@ -1,6 +1,69 @@
 # AGENTS LOG
 
+<!-- markdownlint-disable MD024 -->
+
 This log tracks interactions between users and AI agents (assistants) to maintain context and continuity across sessions.
+
+---
+
+## Session: 2026-07-05 — ADR-009 Flutter stack (Wave 1 docs)
+
+### Summary
+
+Owner approved v1.0-ready Flutter foundation: **get_it**, **go_router**, required **domain** layer, **OpenAPI** client. **ADR-009** supersedes ADR-005 (body frozen). SPS-8 prototype (RepositoryProvider, Navigator 1.0) merges as-is; migration is phased (auth → posts) after OpenAPI export.
+
+### Changes Made
+
+- **Added**: `docs/adr/ADR-009-flutter-client-stack-v1-ready.md`, `docs/learning/flutter-architecture.md`
+- **Superseded**: ADR-005 (status + pointer only)
+- **Light edit**: ADR-004 (Cubits → use cases; get_it per ADR-009)
+- **Updated**: `frontend-flutter.md`, `GOVERNANCE.md` (ADR governance rules), `testing.md`, `coding-standards.md`, `PRODUCT_ROADMAP.md`, `FEATURE_CATALOG.md`, `jira-backlog-seed.md`, `docs/README.md`, `CHANGELOG.md`
+
+### Key Context for Future Agents
+
+- **Stack authority**: ADR-004 (Bloc) + **ADR-009** (DI, routing, domain, OpenAPI). ADR-005 is historical only.
+- **Do not extend SPS-8 patterns** (`RepositoryProvider`, Navigator 1.0, hand-rolled Dio).
+- **SessionNotifier**: `await setupServiceLocator()` before `runApp()`; token read try/catch; `refreshListenable` for redirects.
+- **OpenAPI**: required v0.2; check Jira `SPS-9` before duplicate ticket.
+- **ADR-006–008 reserved** for theme, i18n, analyze gate — not stack.
+
+---
+
+## Session: 2026-06-20 — SPS-8 Flutter docs-first + Bloc ADRs
+
+### Summary
+
+User rejected agent-assumed **Riverpod**; chose **Bloc** and asked for the same docs-first / ADR discipline as the API. Created ADR-004 (state management) and ADR-005 (v0.2 client stack), rewrote `frontend-flutter.md`, restored Flutter shell from stash, migrated code to Bloc, stripped v1.0 LinkedIn/publish UI for v0.2 scope.
+
+### Changes Made
+
+- **Added**: `docs/adr/ADR-004-flutter-state-management-bloc.md`, `ADR-005-flutter-v02-client-stack.md`
+- **Updated**: `docs/reference/frontend-flutter.md`, `GOVERNANCE.md`, product docs, `coding-standards.md`, `README.md`
+- **Added**: `frontend/` (Bloc, Dio, auth + posts CRUD), `backend/.env.example`
+- **Removed**: broken empty Prisma migration folder `20260531220000_phase2_indexes_and_social_account`
+
+### Key Context for Future Agents
+
+- **No Riverpod** — owner decision; ADR required for any new frontend library.
+- **Deferred without ADR**: i18n (ADR-007 planned); see ADR-009 for accepted stack. ADR-005 deferrals are historical.
+- **Physical device**: `--dart-define=API_BASE_URL=http://<LAN_IP>:3000/api/v1` + cleartext traffic flag on Android.
+
+---
+
+## Session: 2026-06-16 — Jira PR status automation (In Review / Done)
+
+### Summary
+
+User reported Jira tickets not moving to **In Review** on PR open or **Done** on merge. Root cause: GitHub for Jira links PRs/commits but status transitions require **Jira Automation** rules (Phase 2b), which were not documented as mandatory. SPS workflow has all four statuses; SPS-6 stuck at In Progress with zero tickets in In Review.
+
+### Changes Made
+
+- **Updated**: `docs/operational/jira-integration.md` — Phase 2b automation runbook, architecture diagram, troubleshooting
+- **Updated**: `docs/operational/release-management.md`, `git-workflow.md` — correct lifecycle sync wording
+
+### Human action required
+
+Create two Jira Automation rules in SPS project settings (see Phase 2b in jira-integration.md).
 
 ---
 

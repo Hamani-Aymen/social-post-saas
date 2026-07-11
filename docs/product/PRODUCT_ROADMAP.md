@@ -7,7 +7,7 @@
 > Feature backlog → [`FEATURE_CATALOG.md`](./FEATURE_CATALOG.md)
 > Semver → [`VERSIONING.md`](./VERSIONING.md)
 
-This document is the **product track**: what we ship in each version so API and app stay balanced. The **learning track** controls *when* advanced infrastructure (Redis queues, etc.) may be introduced.
+This document is the **product track**: what we ship in each version so API and app stay balanced. The **learning track** controls _when_ advanced infrastructure (Redis queues, etc.) may be introduced.
 
 ---
 
@@ -23,15 +23,15 @@ This document is the **product track**: what we ship in each version so API and 
 
 ## Dual-track alignment
 
-| Product version | Learning phase | Notes |
-|-----------------|----------------|-------|
-| v0.1 | Phase 1 complete | API-only baseline |
-| v0.2 | Phase 2 (in progress) | API polish + Android shell |
-| v1.0 | Phase 2 (allowed) | **MVP wedge A:** sync publish video to **Facebook Page only** |
-| v1.0.1 | Phase 2 | + Instagram |
-| v1.0.2 | Phase 2 | + TikTok |
-| v1.1+ | Phase 3+ | Scheduled publish, Redis; inbox wedge B |
-| v2.0+ | Product decision | Ads proxy, store integration, AI |
+| Product version | Learning phase        | Notes                                                         |
+| --------------- | --------------------- | ------------------------------------------------------------- |
+| v0.1            | Phase 1 complete      | API-only baseline                                             |
+| v0.2            | Phase 2 (in progress) | API polish + Android shell                                    |
+| v1.0            | Phase 2 (allowed)     | **MVP wedge A:** sync publish video to **Facebook Page only** |
+| v1.0.1          | Phase 2               | + Instagram                                                   |
+| v1.0.2          | Phase 2               | + TikTok                                                      |
+| v1.1+           | Phase 3+              | Scheduled publish, Redis; inbox wedge B                       |
+| v2.0+           | Product decision      | Ads proxy, store integration, AI                              |
 
 ---
 
@@ -66,17 +66,18 @@ This document is the **product track**: what we ship in each version so API and 
 
 ### API
 
-- [x] Complete Phase 2 checklist ([`learning-roadmap.md`](../roadmaps/learning-roadmap.md)) *(2026-06-01)*
+- [x] Complete Phase 2 checklist ([`learning-roadmap.md`](../roadmaps/learning-roadmap.md)) _(2026-06-01)_
 - [x] **Result pattern** — `AppError`, typed domain errors ([`ADR-002`](../adr/ADR-002-result-pattern.md))
 - [x] **Hexagonal folder names** — `primary-adapters` / `secondary-adapters` ([`ADR-003`](../adr/ADR-003-hexagonal-folder-names.md))
-- [ ] OpenAPI/Swagger (optional but recommended for Flutter contract)
+- [ ] OpenAPI/Swagger — **required** for Flutter contract (`backend/openapi/openapi.json`; see ADR-009)
+- [ ] Stack migration to ADR-009 (phased: auth pilot → posts; after SPS-8 merge)
 
 ### App (Android only)
 
-- [x] Flutter project under `frontend/` (Riverpod, Dio, secure storage)
+- [x] Flutter project under `frontend/` (SPS-8 prototype — ADR-005 patterns; migrate per [ADR-009](../adr/ADR-009-flutter-client-stack-v1-ready.md))
 - [x] Screens: login/register → post list → create/edit post
 - [x] JWT interceptor + error mapping
-- [ ] Run `flutter create` / `flutter pub get` on your machine if platform folders missing
+- [x] Run `flutter create` / `flutter pub get` on your machine if platform folders missing _(2026-06-20, SPS-8)_
 
 ### Exit criteria
 
@@ -129,12 +130,12 @@ This document is the **product track**: what we ship in each version so API and 
 
 ## v1.1+ — Future product milestones (planned)
 
-| Version | Theme | Depends on |
-|---------|-------|------------|
-| v1.1 | Schedule post for later (background worker) | Phase 3, [`background-jobs-roadmap.md`](../roadmaps/background-jobs-roadmap.md) |
-| v1.2 | Unified inbox (comments/DMs); WhatsApp/Viber | Wedge B, platform APIs |
-| v1.3 | Media format adaptation (resize/transcode per platform) | Storage + processing decision |
-| v2.0 | Ad boosting proxy; `ecommerce-store-api` link; billing | Product + legal review |
+| Version | Theme                                                   | Depends on                                                                      |
+| ------- | ------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| v1.1    | Schedule post for later (background worker)             | Phase 3, [`background-jobs-roadmap.md`](../roadmaps/background-jobs-roadmap.md) |
+| v1.2    | Unified inbox (comments/DMs); WhatsApp/Viber            | Wedge B, platform APIs                                                          |
+| v1.3    | Media format adaptation (resize/transcode per platform) | Storage + processing decision                                                   |
+| v2.0    | Ad boosting proxy; `ecommerce-store-api` link; billing  | Product + legal review                                                          |
 
 Details in [`FEATURE_CATALOG.md`](./FEATURE_CATALOG.md).
 
@@ -142,11 +143,11 @@ Details in [`FEATURE_CATALOG.md`](./FEATURE_CATALOG.md).
 
 ## Review in 5 minutes
 
-| What to inspect | Why |
-|-----------------|-----|
-| [`SCOPE.md`](./SCOPE.md) | MVP in/out — **source of truth** |
-| [`PRODUCT_DEFINITION.md`](./PRODUCT_DEFINITION.md) | Vision and market |
-| [`PRODUCT_ROADMAP.md`](./PRODUCT_ROADMAP.md) (this file) | Version checklists |
-| [`learning-roadmap.md`](../roadmaps/learning-roadmap.md) | Phase gates |
-| `backend/src/modules/posts/` | Core domain |
-| `frontend/lib/features/` | App progress (from v0.2) |
+| What to inspect                                          | Why                              |
+| -------------------------------------------------------- | -------------------------------- |
+| [`SCOPE.md`](./SCOPE.md)                                 | MVP in/out — **source of truth** |
+| [`PRODUCT_DEFINITION.md`](./PRODUCT_DEFINITION.md)       | Vision and market                |
+| [`PRODUCT_ROADMAP.md`](./PRODUCT_ROADMAP.md) (this file) | Version checklists               |
+| [`learning-roadmap.md`](../roadmaps/learning-roadmap.md) | Phase gates                      |
+| `backend/src/modules/posts/`                             | Core domain                      |
+| `frontend/lib/features/`                                 | App progress (from v0.2)         |

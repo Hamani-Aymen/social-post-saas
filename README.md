@@ -148,13 +148,18 @@ API base: `http://localhost:<APP_PORT>/api/v1`
 
 ### Frontend (Flutter — from v0.2)
 
-The Android app lives under `frontend/`. See [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md) for current version scope.
+The Android app lives under `frontend/`. Stack decisions: [ADR-004](docs/adr/ADR-004-flutter-state-management-bloc.md) (Bloc), [ADR-005](docs/adr/ADR-005-flutter-v02-client-stack.md) (Dio, secure storage).
 
 ```bash
 cd frontend
 flutter pub get
+# Android emulator (default API_BASE_URL):
 flutter run
+# Physical phone on same Wi‑Fi (replace with your PC LAN IP):
+flutter run --dart-define=API_BASE_URL=http://192.168.x.x:3000/api/v1
 ```
+
+Ensure the backend is running and reachable at the URL you pass. See [`docs/reference/frontend-flutter.md`](docs/reference/frontend-flutter.md).
 
 **Current product version:** v1.0 in planning (Facebook Page publish + Android). See [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md).
 

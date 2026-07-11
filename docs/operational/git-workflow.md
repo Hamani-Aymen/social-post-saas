@@ -43,7 +43,7 @@ We enforce conventional commits prefixed with the Jira issue key.
 1. **Title**: Must contain the Jira key (e.g., `SPS-24 feat(post): implement create post endpoint`).
 2. **Template**: Fill out the provided PR template.
 3. **Review**: At least one approval is required before merging.
-4. **Transition**: Merging the PR will automatically move the Jira issue to **DONE** (if integration is configured).
+4. **Transition**: Merging the PR moves the Jira issue to **Done** when [Jira Automation](jira-integration.md#phase-2b--jira-automation-pr--in-review-merge--done-10-min) is configured (Phase 2b). Opening the PR moves it to **In Review**.
 
 ## 4. Jira Integration
 

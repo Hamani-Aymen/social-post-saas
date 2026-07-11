@@ -26,15 +26,17 @@ flowchart LR
   T <-->|read/write issues| MCP
   T <-->|Start issue branch| Ext
   Husky -->|SCRUM key from branch| T
-  GHJ -->|PR merge → Done| T
+  GHJ -->|PR events| T
+  Auto[Jira Automation] -->|In Review / Done| T
+  GHJ --> Auto
 ```
 
-| Layer            | Tool                  | Purpose                                 |
-| ---------------- | --------------------- | --------------------------------------- |
-| **Cursor MCP**   | Atlassian Rovo MCP    | Agent creates/edits/transitions tickets |
-| **IDE**          | Atlassian for VS Code | Browse issues, Start issue → branch     |
-| **Git**          | Husky + commitlint    | Auto-prefix `SPS-XX` from branch name   |
-| **CI lifecycle** | GitHub for Jira       | Merge PR → transition to Done           |
+| Layer            | Tool                              | Purpose                                 |
+| ---------------- | --------------------------------- | --------------------------------------- |
+| **Cursor MCP**   | Atlassian Rovo MCP                | Agent creates/edits/transitions tickets |
+| **IDE**          | Atlassian for VS Code             | Browse issues, Start issue → branch     |
+| **Git**          | Husky + commitlint                | Auto-prefix `SPS-XX` from branch name   |
+| **CI lifecycle** | GitHub for Jira + Jira Automation | PR open → In Review; merge → Done       |
 
 ---
 
@@ -108,14 +110,59 @@ Use on every ticket:
 
 ## Phase 2 — Connect GitHub for Jira (~5 min)
 
-Enables: PR mentions link to tickets; merge → **Done**.
+Enables: Development panel on tickets, branch/PR/commit linking. **Does not auto-transition status by itself** — you need **Phase 2b** (Jira Automation).
 
 1. [GitHub for Jira](https://github.com/marketplace/jira-software-github) → Install on your GitHub account/org
-2. Connect repository: **`social-post-saas`**
+2. Connect repository: **`Hamani-Aymen/social-post-saas`**
 3. In Jira: **Apps → GitHub → Configure** → enable **SPS** project
-4. Enable automation: **When PR merged → transition issue to Done**
+4. Confirm the app can see commits (may take a few minutes after first push)
 
-Verify: open a PR with `SPS-1` in the title — Jira should show the development panel.
+### Verify linking (before automation)
+
+| Check                               | Expected                                             |
+| ----------------------------------- | ---------------------------------------------------- |
+| Branch name                         | `feature/SPS-6-dev-automation-stack` (key in branch) |
+| PR title                            | `SPS-6 feat(tooling): …` (key in title)              |
+| Jira ticket → Development panel     | Shows branch, commits, and PR after open             |
+| GitHub repo settings → Integrations | **Jira** app installed                               |
+
+If the Development panel is empty, fix Phase 2 first — automation rules will not run without a linked PR.
+
+---
+
+## Phase 2b — Jira Automation: PR → In Review, merge → Done (~10 min)
+
+> **Required** for automatic status moves. Without these rules, tickets stay **In Progress** after you open a PR.
+
+SPS workflow statuses (confirmed): **To Do → In Progress → In Review → Done**.
+
+### Rule 1 — PR opened → In Review
+
+1. Open [SPS project settings → Automation](https://hamaniaymen123.atlassian.net/jira/software/projects/SPS/settings/automation)
+2. **Create rule** → start from template **Pull request created** (or blank rule)
+3. **Trigger:** Pull request created
+4. **Condition (recommended):** Issue fields → Status = **In Progress**  
+   _(avoids moving tickets that are still To Do or already Done)_
+5. **Action:** Transition issue → **In Review**
+6. Name: `PR opened → In Review` → **Turn it on**
+
+### Rule 2 — PR merged → Done
+
+1. **Create rule** → template **Pull request merged**
+2. **Trigger:** Pull request merged
+3. **Condition (recommended):** Issue fields → Status = **In Review**
+4. **Optional condition:** JQL `development[pullrequests].open = 0` (no other open PRs on the ticket)
+5. **Action:** Transition issue → **Done**
+6. Name: `PR merged → Done` → **Turn it on**
+
+### Test the rules
+
+1. Pick a ticket in **In Progress** (e.g. SPS-6)
+2. Open a PR with `SPS-6` in the **title** and branch name
+3. Within ~1 min: ticket → **In Review**; Development panel shows the PR
+4. Merge PR → ticket → **Done**
+
+Audit log: Project settings → Automation → rule → **View audit log** if a transition fails.
 
 ---
 
@@ -206,7 +253,8 @@ Reload window after changing these settings.
 | -------------------- | ------------------------------------------------------------------------------------- |
 | **Agent / MCP seed** | Create and leave all issues in **To Do**. **Never** transition to In Progress.        |
 | **You (Start work)** | Extension moves ticket **To Do → In Progress** when you start work (transition `21`). |
-| **PR merge**         | GitHub for Jira → **Done**                                                            |
+| **PR opened**        | Jira Automation (Phase 2b) → **In Review**                                            |
+| **PR merge**         | Jira Automation (Phase 2b) → **Done**                                                 |
 
 If a ticket is already In Progress before you start, move it back to **To Do** in Jira (or ask the agent via MCP) so **Start work** owns the transition.
 
@@ -306,13 +354,13 @@ SPS-6 #comment Fixed CI #transition "In Review"
 
 ## Sprint workflow (solo dev best practice)
 
-| Step            | Who         | Action                                               |
-| --------------- | ----------- | ---------------------------------------------------- |
-| Plan            | You + agent | Groom backlog; agent can create tickets via MCP      |
-| Sprint planning | You         | Drag tickets into sprint; **Start sprint** in UI     |
-| Daily           | Agent + you | `/start-ticket` → plan → `/implement-ticket`         |
-| Review          | You         | Open PR; ticket → In Review (manual or Smart Commit) |
-| Done            | GitHub      | Merge PR → GitHub for Jira → Done                    |
+| Step            | Who                      | Action                                           |
+| --------------- | ------------------------ | ------------------------------------------------ |
+| Plan            | You + agent              | Groom backlog; agent can create tickets via MCP  |
+| Sprint planning | You                      | Drag tickets into sprint; **Start sprint** in UI |
+| Daily           | Agent + you              | `/start-ticket` → plan → `/implement-ticket`     |
+| Review          | GitHub + Jira Automation | Open PR → **In Review** (Phase 2b rule)          |
+| Done            | GitHub + Jira Automation | Merge PR → **Done** (Phase 2b rule)              |
 
 ### Useful JQL
 
@@ -326,14 +374,17 @@ project = SPS AND labels = backend AND status = "To Do"
 
 ## Troubleshooting
 
-| Problem                        | Fix                                                       |
-| ------------------------------ | --------------------------------------------------------- |
-| `SPS` project not found in MCP | Complete Phase 1; verify project key in Jira settings     |
-| Commits missing Jira key       | Branch must contain `SPS-NNN` (e.g. `feature/SPS-19-...`) |
-| MCP tools greyed out           | Reconnect OAuth in Cursor MCP settings                    |
-| PR doesn't close ticket        | Install/configure GitHub for Jira (Phase 2)               |
-| Wrong project key `SCRUM`      | Archive SCRUM; use SPS only — repo hooks expect `SPS`     |
-| Extension shows no issues      | Jira login in extension + reload; see Phase 4 checklist   |
+| Problem                        | Fix                                                               |
+| ------------------------------ | ----------------------------------------------------------------- |
+| `SPS` project not found in MCP | Complete Phase 1; verify project key in Jira settings             |
+| Commits missing Jira key       | Branch must contain `SPS-NNN` (e.g. `feature/SPS-19-...`)         |
+| MCP tools greyed out           | Reconnect OAuth in Cursor MCP settings                            |
+| Development panel empty        | Phase 2: GitHub for Jira installed + `social-post-saas` connected |
+| PR opens but status unchanged  | Phase 2b: create **Pull request created → In Review** rule        |
+| PR merges but not Done         | Phase 2b: create **Pull request merged → Done** rule              |
+| Transition fails silently      | Automation audit log; ensure status is **In Progress** before PR  |
+| Wrong project key `SCRUM`      | Archive SCRUM; use SPS only — repo hooks expect `SPS`             |
+| Extension shows no issues      | Jira login in extension + reload; see Phase 4 checklist           |
 
 ---
 
@@ -341,5 +392,7 @@ project = SPS AND labels = backend AND status = "To Do"
 
 - [Atlassian Rovo MCP — IDE setup](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/setting-up-ides/)
 - [GitHub for Jira](https://support.atlassian.com/jira-cloud-administration/docs/integrate-with-github/)
-- [Jira Smart Commits](https://support.atlassian.com/jira-software-cloud/docs/process-issues-with-smart-commits/)
+- [Jira Automation — Pull request created trigger](https://support.atlassian.com/cloud-automation/docs/jira-automation-triggers/)
+- [Jira Automation template — PR merged → Done](https://www.atlassian.com/software/jira/automation-template-library/devops-pr-merged)
+- [Jira Smart Commits](https://support.atlassian.com/jira-software-cloud/docs/process-issues-with-smart-commits/) (fallback if automation is off)
 - [Create project REST API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-projects/) (requires API token; MCP does not expose this)

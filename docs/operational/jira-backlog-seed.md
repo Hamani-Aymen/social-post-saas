@@ -30,11 +30,14 @@ Link child Stories/Tasks to epics via **parent** field (team-managed) or **Epic 
 
 ## Backlog — v0.2 polish
 
-| Type | Summary                                         | Labels     | Component |
-| ---- | ----------------------------------------------- | ---------- | --------- |
-| Task | OpenAPI/Swagger for Flutter contract            | `backend`  | api       |
-| Task | Flutter platform folders + pub get verification | `frontend` | android   |
-| Task | APK demo: auth + posts CRUD end-to-end          | `frontend` | android   |
+| Type  | Summary                                                  | Labels     | Component | Notes                                                          |
+| ----- | -------------------------------------------------------- | ---------- | --------- | -------------------------------------------------------------- |
+| Task  | OpenAPI/Swagger export (`openapi.json`)                  | `backend`  | api       | **Check SPS-9 first:** `project = SPS AND summary ~ "OpenAPI"` |
+| Task  | Flutter platform folders + pub get verification (SPS-8)  | `frontend` | android   | Prototype per ADR-005; merge before ADR-009 migration          |
+| Story | ADR-009 Flutter stack + doc cascade                      | `docs`     | android   | Supersedes ADR-005; no Dart in this story                      |
+| Story | Flutter: auth stack migration (GetIt, go_router, domain) | `frontend` | android   | After OpenAPI + ADR-009; auth pilot only                       |
+| Story | Flutter: posts stack migration                           | `frontend` | android   | After auth migration                                           |
+| Task  | APK demo: auth + posts CRUD end-to-end                   | `frontend` | android   | After posts migration                                          |
 
 ---
 

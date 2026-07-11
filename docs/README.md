@@ -39,44 +39,45 @@
 
 ## Architecture decisions & governance
 
-| Document                                           | Purpose                                                         |
-| -------------------------------------------------- | --------------------------------------------------------------- |
-| [`adr/`](./adr/)                                   | ADR index (Result pattern, folder names; ADR-001 superseded)    |
-| [`ai/GOVERNANCE.md`](./ai/GOVERNANCE.md)           | Definition of Done, quality gates for agents                    |
-| [`ai/CURSOR_WORKFLOW.md`](./ai/CURSOR_WORKFLOW.md) | Jira → PR pipeline (Pro path), slash commands, automation tiers |
+| Document                                           | Purpose                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`adr/`](./adr/)                                   | ADR index — Flutter: ADR-004 (Bloc), ADR-009 (stack; supersedes ADR-005) |
+| [`ai/GOVERNANCE.md`](./ai/GOVERNANCE.md)           | Definition of Done, quality gates for agents                             |
+| [`ai/CURSOR_WORKFLOW.md`](./ai/CURSOR_WORKFLOW.md) | Jira → PR pipeline (Pro path), slash commands, automation tiers          |
 
 ---
 
 ## Learning (Theory + Sources)
 
-| Document                                                       | What you'll learn                                                       |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [`learning/architecture.md`](./learning/architecture.md)       | System overview, Clean Architecture layers, Dependency Rule, data flow  |
-| [`learning/ddd.md`](./learning/ddd.md)                         | Domain-Driven Design: Bounded Contexts, Aggregates, Ubiquitous Language |
-| [`learning/error-handling.md`](./learning/error-handling.md)   | Result Pattern theory, operational vs programmer errors                 |
-| [`learning/observability.md`](./learning/observability.md)     | Structured logging, Correlation IDs, monitoring vs observability        |
-| [`learning/background-jobs.md`](./learning/background-jobs.md) | Why async queues, job lifecycle, Dead Letter Queues, Worker patterns    |
-| [`learning/caching.md`](./learning/caching.md)                 | Cache strategies, TTL tiers, Cache-Aside, Stampede prevention           |
-| [`learning/database.md`](./learning/database.md)               | Zero-downtime migrations, index economics, connection pooling           |
-| [`learning/resilience.md`](./learning/resilience.md)           | Circuit breakers, bulkheads, retries, chaos engineering                 |
+| Document                                                                 | What you'll learn                                                       |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| [`learning/architecture.md`](./learning/architecture.md)                 | System overview, Clean Architecture layers, Dependency Rule, data flow  |
+| [`learning/flutter-architecture.md`](./learning/flutter-architecture.md) | Flutter layers, get_it, go_router, domain boundary (ADR-009)            |
+| [`learning/ddd.md`](./learning/ddd.md)                                   | Domain-Driven Design: Bounded Contexts, Aggregates, Ubiquitous Language |
+| [`learning/error-handling.md`](./learning/error-handling.md)             | Result Pattern theory, operational vs programmer errors                 |
+| [`learning/observability.md`](./learning/observability.md)               | Structured logging, Correlation IDs, monitoring vs observability        |
+| [`learning/background-jobs.md`](./learning/background-jobs.md)           | Why async queues, job lifecycle, Dead Letter Queues, Worker patterns    |
+| [`learning/caching.md`](./learning/caching.md)                           | Cache strategies, TTL tiers, Cache-Aside, Stampede prevention           |
+| [`learning/database.md`](./learning/database.md)                         | Zero-downtime migrations, index economics, connection pooling           |
+| [`learning/resilience.md`](./learning/resilience.md)                     | Circuit breakers, bulkheads, retries, chaos engineering                 |
 
 ---
 
 ## 📋 Reference (Rules & Daily How-To)
 
-| Document                                                           | What rules it enforces                                           |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| [`reference/backend-nestjs.md`](./reference/backend-nestjs.md)     | NestJS project structure, Prisma rules, Redis usage, HTTP design |
-| [`reference/frontend-flutter.md`](./reference/frontend-flutter.md) | Flutter feature layout, state management, networking             |
-| [`reference/coding-standards.md`](./reference/coding-standards.md) | TypeScript style, naming, Result Pattern, Husky hooks            |
-| [`reference/testing.md`](./reference/testing.md)                   | Test pyramid, naming conventions, coverage targets               |
-| [`reference/security.md`](./reference/security.md)                 | Auth, headers, rate limiting, secrets, trust proxy               |
-| [`reference/performance.md`](./reference/performance.md)           | DB indexing, connection pools, caching rules, health probes      |
-| [`reference/domain-patterns.md`](./reference/domain-patterns.md)   | Entity, Value Object, Use Case, Repository, Mapper rules         |
-| [`reference/resilience.md`](./reference/resilience.md)             | Circuit breaker order, retry rules, timeout hierarchy            |
-| [`reference/background-jobs.md`](./reference/background-jobs.md)   | Queue naming, job types, retry policy, DLQ rules                 |
-| [`reference/caching.md`](./reference/caching.md)                   | Key naming, TTL tiers, CacheService rules, invalidation          |
-| [`reference/database.md`](./reference/database.md)                 | Migration checklist, index policy, pool sizing                   |
+| Document                                                           | What rules it enforces                                            |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| [`reference/backend-nestjs.md`](./reference/backend-nestjs.md)     | NestJS project structure, Prisma rules, Redis usage, HTTP design  |
+| [`reference/frontend-flutter.md`](./reference/frontend-flutter.md) | Flutter layout, Bloc, get_it, go_router, OpenAPI client (ADR-009) |
+| [`reference/coding-standards.md`](./reference/coding-standards.md) | TypeScript style, naming, Result Pattern, Husky hooks             |
+| [`reference/testing.md`](./reference/testing.md)                   | Test pyramid, naming conventions, coverage targets                |
+| [`reference/security.md`](./reference/security.md)                 | Auth, headers, rate limiting, secrets, trust proxy                |
+| [`reference/performance.md`](./reference/performance.md)           | DB indexing, connection pools, caching rules, health probes       |
+| [`reference/domain-patterns.md`](./reference/domain-patterns.md)   | Entity, Value Object, Use Case, Repository, Mapper rules          |
+| [`reference/resilience.md`](./reference/resilience.md)             | Circuit breaker order, retry rules, timeout hierarchy             |
+| [`reference/background-jobs.md`](./reference/background-jobs.md)   | Queue naming, job types, retry policy, DLQ rules                  |
+| [`reference/caching.md`](./reference/caching.md)                   | Key naming, TTL tiers, CacheService rules, invalidation           |
+| [`reference/database.md`](./reference/database.md)                 | Migration checklist, index policy, pool sizing                    |
 
 ---
 
