@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
@@ -31,6 +32,7 @@ export class GetPostsQueryDto {
    * Page number (1-indexed).
    * Minimum: 1.  Default: 1.
    */
+  @ApiPropertyOptional({ minimum: 1, default: 1, description: '1-indexed page number.' })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -41,6 +43,12 @@ export class GetPostsQueryDto {
    * Number of posts per page.
    * Minimum: 1.  Maximum: 100.  Default: 20.
    */
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: 100,
+    default: 20,
+    description: 'Items per page (max 100).',
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()

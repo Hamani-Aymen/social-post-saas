@@ -11,6 +11,15 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { CreatePostUseCase } from '../application/use-cases/create-post.use-case';
@@ -21,6 +30,11 @@ import { UpdatePostUseCase } from '../application/use-cases/update-post.use-case
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { GetPostsQueryDto } from './dto/get-posts-query.dto';
+import { CreatePostResponseDto } from './dto/create-post-response.dto';
+import { PostResponseDto } from './dto/post-response.dto';
+import { UpdatePostResponseDto } from './dto/update-post-response.dto';
+import { PaginatedPostsResponseDto } from './dto/paginated-posts-response.dto';
+import { DeletePostResponseDto } from './dto/delete-post-response.dto';
 
 /**
  * PostsController — presentation layer for the posts bounded context.
@@ -36,6 +50,9 @@ import { GetPostsQueryDto } from './dto/get-posts-query.dto';
  *   - NestJS Controllers: https://docs.nestjs.com/controllers
  *   - NestJS Guards:      https://docs.nestjs.com/guards
  */
+@ApiTags('posts')
+@ApiBearerAuth()
+@ApiUnauthorizedResponse({ description: 'Missing, invalid, or expired token.' })
 @UseGuards(JwtAuthGuard)
 @Controller({ path: 'posts', version: '1' })
 export class PostsController {
@@ -48,6 +65,8 @@ export class PostsController {
   ) {}
 
   @HttpPost()
+  @ApiOperation({ summary: 'Create a post (DRAFT, or SCHEDULED if scheduledFor is set)' })
+  @ApiCreatedResponse({ type: CreatePostResponseDto })
   async create(@CurrentUser() user: any, @Body() dto: CreatePostDto) {
     const result = await this.createPostUseCase.execute({
       userId: user.id,
@@ -76,6 +95,8 @@ export class PostsController {
    * is not an error, it is a valid empty page.
    */
   @Get()
+  @ApiOperation({ summary: "List the current user's posts (paginated)" })
+  @ApiOkResponse({ type: PaginatedPostsResponseDto })
   async findAll(@CurrentUser() user: any, @Query() query: GetPostsQueryDto) {
     const result = await this.findPostsUseCase.execute({
       userId: user.id,
@@ -88,6 +109,9 @@ export class PostsController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get a single post by id' })
+  @ApiOkResponse({ type: PostResponseDto })
+  @ApiNotFoundResponse({ description: 'Post not found or not owned by the user.' })
   async findOne(@CurrentUser() user: any, @Param('id') id: string) {
     const result = await this.findPostByIdUseCase.execute({
       postId: id,
@@ -101,6 +125,9 @@ export class PostsController {
   }
 
   @Patch(':id')
+  @ApiOperation({ summary: 'Update a post (content and/or schedule)' })
+  @ApiOkResponse({ type: UpdatePostResponseDto })
+  @ApiNotFoundResponse({ description: 'Post not found.' })
   async update(@CurrentUser() user: any, @Param('id') id: string, @Body() dto: UpdatePostDto) {
     const result = await this.updatePostUseCase.execute({
       postId: id,
@@ -124,6 +151,8 @@ export class PostsController {
   }
 
   @Delete(':id')
+  @ApiOperation({ summary: 'Delete a post' })
+  @ApiOkResponse({ type: DeletePostResponseDto })
   async remove(@CurrentUser() user: any, @Param('id') id: string) {
     const result = await this.deletePostUseCase.execute({
       postId: id,

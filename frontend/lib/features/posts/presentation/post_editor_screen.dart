@@ -1,14 +1,30 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/networking/api_client.dart';
-import '../data/posts_repository.dart';
+import '../domain/use_cases/create_post_use_case.dart';
+import '../domain/use_cases/delete_post_use_case.dart';
+import '../domain/use_cases/get_post_use_case.dart';
+import '../domain/use_cases/update_post_use_case.dart';
 
 class PostEditorScreen extends StatefulWidget {
-  const PostEditorScreen({super.key, this.post});
+  const PostEditorScreen({
+    super.key,
+    this.postId,
+    required this.createPostUseCase,
+    required this.updatePostUseCase,
+    required this.deletePostUseCase,
+    required this.getPostUseCase,
+  });
 
-  final PostItem? post;
+  final String? postId;
+  final CreatePostUseCase createPostUseCase;
+  final UpdatePostUseCase updatePostUseCase;
+  final DeletePostUseCase deletePostUseCase;
+  final GetPostUseCase getPostUseCase;
+
+  bool get isEdit => postId != null;
 
   @override
   State<PostEditorScreen> createState() => _PostEditorScreenState();
@@ -17,11 +33,27 @@ class PostEditorScreen extends StatefulWidget {
 class _PostEditorScreenState extends State<PostEditorScreen> {
   late final TextEditingController _content;
   bool _loading = false;
+  String? _loadError;
 
   @override
   void initState() {
     super.initState();
-    _content = TextEditingController(text: widget.post?.content ?? '');
+    _content = TextEditingController();
+    if (widget.isEdit) {
+      _loadPost();
+    }
+  }
+
+  Future<void> _loadPost() async {
+    setState(() => _loading = true);
+    try {
+      final post = await widget.getPostUseCase.execute(widget.postId!);
+      _content.text = post.content;
+    } catch (e) {
+      _loadError = e is DioException ? messageFromDioError(e) : e.toString();
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override
@@ -33,14 +65,14 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
   Future<void> _save() async {
     setState(() => _loading = true);
     try {
-      final repo = context.read<PostsRepository>();
-      if (widget.post == null) {
-        await repo.createPost(_content.text.trim());
+      final text = _content.text.trim();
+      if (widget.isEdit) {
+        await widget.updatePostUseCase.execute(widget.postId!, text);
       } else {
-        await repo.updatePost(widget.post!.id, _content.text.trim());
+        await widget.createPostUseCase.execute(text);
       }
       if (!mounted) return;
-      Navigator.of(context).pop();
+      context.go('/posts');
     } on DioException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -52,12 +84,12 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
   }
 
   Future<void> _delete() async {
-    if (widget.post == null) return;
+    if (!widget.isEdit) return;
     setState(() => _loading = true);
     try {
-      await context.read<PostsRepository>().deletePost(widget.post!.id);
+      await widget.deletePostUseCase.execute(widget.postId!);
       if (!mounted) return;
-      Navigator.of(context).pop();
+      context.go('/posts');
     } on DioException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -70,13 +102,25 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isEdit = widget.post != null;
+    if (_loading &&
+        _content.text.isEmpty &&
+        widget.isEdit &&
+        _loadError == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (_loadError != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Edit post')),
+        body: Center(child: Text(_loadError!)),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEdit ? 'Edit post' : 'New post'),
+        title: Text(widget.isEdit ? 'Edit post' : 'New post'),
         actions: [
-          if (isEdit)
+          if (widget.isEdit)
             IconButton(
               icon: const Icon(Icons.delete_outline),
               onPressed: _loading ? null : _delete,
@@ -98,7 +142,7 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _loading ? null : _save,
-              child: Text(isEdit ? 'Save' : 'Create'),
+              child: Text(widget.isEdit ? 'Save' : 'Create'),
             ),
           ],
         ),

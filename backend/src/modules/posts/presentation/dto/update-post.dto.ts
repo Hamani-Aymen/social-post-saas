@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsISO8601, IsOptional, IsString, MaxLength } from 'class-validator';
 
 /**
@@ -12,11 +13,18 @@ import { IsISO8601, IsOptional, IsString, MaxLength } from 'class-validator';
  *   - NestJS validation pipes:    https://docs.nestjs.com/techniques/validation
  */
 export class UpdatePostDto {
+  @ApiPropertyOptional({ maxLength: 280, example: 'Updated caption' })
   @IsOptional()
   @IsString()
   @MaxLength(280)
   content?: string;
 
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'ISO-8601 timestamp, or null to clear the schedule (reverts to DRAFT).',
+  })
   @IsOptional()
   @IsISO8601()
   scheduledFor?: string | null;

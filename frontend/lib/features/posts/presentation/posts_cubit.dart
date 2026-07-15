@@ -1,18 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../data/posts_repository.dart';
+import '../domain/entities/post.dart';
+import '../domain/use_cases/list_posts_use_case.dart';
 
 part 'posts_state.dart';
 
 class PostsCubit extends Cubit<PostsState> {
-  PostsCubit(this._repository) : super(const PostsInitial());
+  PostsCubit(this._listPostsUseCase) : super(const PostsInitial());
 
-  final PostsRepository _repository;
+  final ListPostsUseCase _listPostsUseCase;
 
   Future<void> loadPosts() async {
     emit(const PostsLoading());
     try {
-      final posts = await _repository.listPosts();
+      final posts = await _listPostsUseCase.execute();
       emit(PostsLoaded(posts));
     } catch (e) {
       emit(PostsFailure(e.toString()));

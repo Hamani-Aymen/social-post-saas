@@ -1,3 +1,5 @@
+import { ApiProperty } from '@nestjs/swagger';
+
 /**
  * UserResponseDto
  *
@@ -7,7 +9,12 @@
  * - This DTO defines exactly what the client is allowed to see.
  */
 export class UserResponseDto {
+  @ApiProperty({ format: 'uuid' })
   id!: string;
+
+  @ApiProperty({ format: 'email', example: 'seller@example.com' })
   email!: string;
+
+  @ApiProperty({ type: String, format: 'date-time' })
   createdAt!: Date;
 }

@@ -1,17 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:social_post_saas/core/storage/session_notifier.dart';
+import 'package:social_post_saas/features/auth/domain/use_cases/login_use_case.dart';
+import 'package:social_post_saas/features/auth/domain/use_cases/logout_use_case.dart';
+import 'package:social_post_saas/features/auth/domain/use_cases/register_use_case.dart';
+import 'package:social_post_saas/features/auth/presentation/auth_cubit.dart';
+import 'package:social_post_saas/features/auth/presentation/login_screen.dart';
 
-import 'package:social_post_saas/features/posts/data/posts_repository.dart';
+class _MockLoginUseCase extends Mock implements LoginUseCase {}
+
+class _MockRegisterUseCase extends Mock implements RegisterUseCase {}
+
+class _MockLogoutUseCase extends Mock implements LogoutUseCase {}
 
 void main() {
-  test('PostItem maps API json', () {
-    final item = PostItem.fromJson({
-      'id': 'uuid-1',
-      'content': 'hello',
-      'status': 'DRAFT',
-    });
+  late _MockLoginUseCase loginUseCase;
+  late _MockRegisterUseCase registerUseCase;
+  late _MockLogoutUseCase logoutUseCase;
+  late SessionNotifier sessionNotifier;
 
-    expect(item.id, 'uuid-1');
-    expect(item.content, 'hello');
-    expect(item.status, 'DRAFT');
+  setUp(() {
+    loginUseCase = _MockLoginUseCase();
+    registerUseCase = _MockRegisterUseCase();
+    logoutUseCase = _MockLogoutUseCase();
+    sessionNotifier = SessionNotifier(isAuthenticated: false);
+  });
+
+  testWidgets('LoginScreen renders sign-in form', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider(
+          create: (_) => AuthCubit(
+            loginUseCase,
+            registerUseCase,
+            logoutUseCase,
+            sessionNotifier,
+          ),
+          child: const LoginScreen(),
+        ),
+      ),
+    );
+
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
   });
 }
