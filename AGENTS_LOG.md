@@ -6,6 +6,27 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-07-11 — SPS-9 APK demo (OpenAPI + ADR-009 migration)
+
+### Summary
+
+Implemented full v0.2 path on `feature/SPS-9-apk-demo-auth-posts-crud-end-to-end`: backend OpenAPI export, hand-maintained `packages/api_client` (codegen blocked: no Java, Dart 3.10 build_runner hooks), ADR-009 Flutter migration (get_it, go_router, domain/use-cases, SessionNotifier cold-launch bootstrap), unit + widget tests. APK build runbook added; manual device verification left to owner.
+
+### Changes Made
+
+- **Added**: `docs/ai/SPS-9-v02-apk-demo-verification.md`, `backend/openapi/openapi.json`, OpenAPI response DTOs, `packages/api_client/`, ADR-009 auth/posts layers, E2E tests for `/auth/me`, GET/DELETE posts
+- **Updated**: `docs/features/auth.md` (register does not return JWT), `frontend/README.md`, `PRODUCT_ROADMAP.md`, `backend-nestjs.md`
+- **Removed**: ADR-005 prototype repos (`auth_repository.dart`, `posts_repository.dart`), unused `post_detail_screen.dart`
+
+### Key Context for Future Agents
+
+- **Register flow**: `RegisterUseCase` chains register → login; partial failure → _"Account created — please log in"_
+- **Cold launch**: `await setupServiceLocator()` resolves session via `/auth/me` before `runApp`; offline = clear token (v0.2 accepted limitation)
+- **api_client**: hand-maintained until Java or build_runner codegen works; keep in sync with `openapi.json`
+- **APK exit criteria**: implementation done; owner runs manual script in verification doc
+
+---
+
 ## Session: 2026-07-05 — ADR-009 Flutter stack (Wave 1 docs)
 
 ### Summary

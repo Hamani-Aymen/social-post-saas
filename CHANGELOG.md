@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **SPS-9**: Backend OpenAPI export (`backend/openapi/openapi.json`, `npm run openapi:export`, Swagger UI at `/api/docs`).
+- **SPS-9**: Hand-maintained `frontend/packages/api_client` typed Dio client (mirrors OpenAPI spec).
+- **SPS-9**: ADR-009 Flutter migration — get_it DI, go_router, domain/use-cases, SessionNotifier cold-launch bootstrap.
+- **SPS-9**: Verification doc [`docs/ai/SPS-9-v02-apk-demo-verification.md`](docs/ai/SPS-9-v02-apk-demo-verification.md).
+- **SPS-9**: Backend E2E coverage for `GET /auth/me`, `GET /posts/:id`, `DELETE /posts/:id`.
+- **SPS-9**: Flutter unit tests (auth use cases, post mapper) + LoginScreen widget test.
 - **ADR-009**: Flutter client stack (v1.0-ready) — get_it, go_router, required domain layer, OpenAPI client; supersedes ADR-005.
 - [`docs/learning/flutter-architecture.md`](docs/learning/flutter-architecture.md) — Flutter layer model and migration notes.
 - **SPS-8**: Flutter v0.2 Android shell in `frontend/` (Bloc, Dio, secure storage; ADR-005 prototype).
@@ -17,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **SPS-9**: Flutter app migrated from ADR-005 (RepositoryProvider, Navigator 1.0) to ADR-009 stack.
+- **SPS-9**: `docs/features/auth.md` — register returns user DTO only; session via chained login.
+- [`frontend/README.md`](frontend/README.md) — APK build runbook and demo script link.
+- [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md) — OpenAPI + ADR-009 migration checked; APK demo pending manual verification.
 - **ADR-005**: Status → Superseded by ADR-009 (one-line pointer only; body frozen).
 - **ADR-004**: Light edit — Cubits call use cases; DI via get_it per ADR-009.
 - [`docs/reference/frontend-flutter.md`](docs/reference/frontend-flutter.md) — ADR-009 stack, routes, SessionNotifier, OpenAPI pipeline.
