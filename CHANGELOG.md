@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **SPS-9**: Verification doc [`docs/ai/SPS-9-v02-apk-demo-verification.md`](docs/ai/SPS-9-v02-apk-demo-verification.md).
 - **SPS-9**: Backend E2E coverage for `GET /auth/me`, `GET /posts/:id`, `DELETE /posts/:id`.
 - **SPS-9**: Flutter unit tests (auth use cases, post mapper) + LoginScreen widget test.
+- **SPS-9**: Flutter tests for `LoginUseCase`, `SessionNotifier`, `AuthRepositoryImpl` session clear, and login → posts widget happy path.
+- **SPS-9**: `CreatePostDto` RFC 3339 `scheduledFor` validation; hand-maintained `UpdatePostDto` omit/null/present PATCH bodies; Users OpenAPI `UserResponseDto` 200 schema.
 - **ADR-009**: Flutter client stack (v1.0-ready) — get_it, go_router, required domain layer, OpenAPI client; supersedes ADR-005.
 - [`docs/learning/flutter-architecture.md`](docs/learning/flutter-architecture.md) — Flutter layer model and migration notes.
 - **SPS-8**: Flutter v0.2 Android shell in `frontend/` (Bloc, Dio, secure storage; ADR-005 prototype).

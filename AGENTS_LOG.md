@@ -6,6 +6,38 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-07-16 — SPS-9 review findings (OpenAPI, validation, session)
+
+### Summary
+
+Applied review fixes: UsersController `ApiOkResponse`, CreatePostDto RFC3339 validation + DTO tests, PostsController `ApiBadRequestResponse`, README physical-device `cd frontend`, AuthCubit provider dedupe, session clear only on 401 (docs §4.4 updated), logout failure handling, hand-maintained `UpdatePostDto` omit/null/present (annotations 7.0.0 has no `useOptional`), Post mapper date fields, auth/widget test strengthenings.
+
+### Skipped
+
+- Verification scope bullet already said login→posts; no rename needed.
+- `DioProperties.useOptional` — not in `openapi_generator_annotations` 7.0.0; used hand-maintained DTO + `nullableFields: true` instead.
+
+---
+
+## Session: 2026-07-16 — SPS-9 verification checklist tests
+
+### Summary
+
+Closed Flutter verification gaps on SPS-9: `LoginUseCase` + `SessionNotifier` unit tests, `AuthRepositoryImpl` clear-token-on-DioException coverage, strengthened Register partial-fail assertions, and widget test for login → posts happy path (get_it reset + mocked use cases). `npm run verify:backend` and `flutter test` / `flutter analyze` green. Manual device APK demo + PR/push remain owner-owned (no agent git).
+
+### Changes Made
+
+- **Added**: `frontend/test/session_notifier_test.dart`, `frontend/test/auth_repository_test.dart`
+- **Updated**: `frontend/test/auth_use_cases_test.dart`, `frontend/test/widget_test.dart`, `docs/ai/SPS-9-v02-apk-demo-verification.md` §6 notes
+
+### Key Context for Future Agents
+
+- Widget login→posts uses `getIt.reset()` + register mocked use cases before `createAppRouter` (see `docs/reference/testing.md`).
+- Owner still must run §5 device demo before checking PRODUCT_ROADMAP v0.2 APK exit; force-with-lease if local/remote diverge after commit redo.
+- Draft PR: https://github.com/Hamani-Aymen/social-post-saas/pull/16 — push local test/doc commits before marking ready.
+
+---
+
 ## Session: 2026-07-11 — SPS-9 APK demo (OpenAPI + ADR-009 migration)
 
 ### Summary
