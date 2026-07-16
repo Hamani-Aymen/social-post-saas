@@ -48,9 +48,16 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> logout() async {
-    await _logoutUseCase.execute();
-    _sessionNotifier.signOut();
-    emit(const AuthUnauthenticated());
+    try {
+      await _logoutUseCase.execute();
+      _sessionNotifier.signOut();
+      emit(const AuthUnauthenticated());
+    } catch (e) {
+      // Repository logout clears local token; if it fails mid-clear, still drop
+      // in-memory session so the UI cannot stay "signed in" with a broken store.
+      _sessionNotifier.signOut();
+      emit(AuthFailure(_errorMessage(e)));
+    }
   }
 
   String _errorMessage(Object error) {

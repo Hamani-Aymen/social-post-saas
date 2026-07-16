@@ -32,9 +32,12 @@ class AuthRepositoryImpl implements IAuthRepository {
     try {
       final user = await _client.auth.me();
       return UserMapper.fromAuthUserDto(user);
-    } on DioException {
-      await _tokenStorage.clear();
-      return null;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await _tokenStorage.clear();
+        return null;
+      }
+      rethrow;
     }
   }
 

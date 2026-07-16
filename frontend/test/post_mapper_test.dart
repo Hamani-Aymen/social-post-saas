@@ -8,7 +8,7 @@ void main() {
       id: 'id-1',
       content: 'Hello',
       status: 'DRAFT',
-      scheduledFor: null,
+      scheduledFor: '2026-07-16T12:00:00.000Z',
       createdAt: '2026-01-01T00:00:00.000Z',
     );
 
@@ -17,5 +17,7 @@ void main() {
     expect(post.id, 'id-1');
     expect(post.content, 'Hello');
     expect(post.status, 'DRAFT');
+    expect(post.scheduledFor, DateTime.parse('2026-07-16T12:00:00.000Z'));
+    expect(post.createdAt, DateTime.parse('2026-01-01T00:00:00.000Z'));
   });
 }

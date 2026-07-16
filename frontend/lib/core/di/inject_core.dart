@@ -18,6 +18,15 @@ void injectCore(GetIt getIt) {
 }
 
 Future<SessionNotifier> resolveSessionNotifier(GetIt getIt) async {
-  final user = await getIt<CheckSessionUseCase>().execute();
-  return SessionNotifier(isAuthenticated: user != null);
+  try {
+    final user = await getIt<CheckSessionUseCase>().execute();
+    return SessionNotifier(isAuthenticated: user != null);
+  } on DioException {
+    // Transient /auth/me failure: keep stored token; treat as authenticated so
+    // cold launch does not wipe the session (see verification §4.4).
+    final token = await getIt<TokenStorage>().readToken();
+    return SessionNotifier(
+      isAuthenticated: token != null && token.isNotEmpty,
+    );
+  }
 }

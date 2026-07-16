@@ -66,11 +66,11 @@ class PostsApi {
 
   Future<UpdatePostResponseDto> updatePost({
     required String id,
-    required String content,
+    required UpdatePostDto body,
   }) async {
     final res = await _dio.patch<Map<String, dynamic>>(
       '/posts/$id',
-      data: {'content': content},
+      data: body.toJson(),
     );
     return UpdatePostResponseDto.fromJson(res.data!);
   }

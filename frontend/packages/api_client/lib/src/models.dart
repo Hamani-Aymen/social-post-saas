@@ -164,3 +164,34 @@ class DeletePostResponseDto {
 
   final bool success;
 }
+
+/// PATCH `/posts/:id` body that distinguishes omit / null / present for
+/// [scheduledFor] (OpenAPI Generator `useOptional` contract, hand-maintained).
+class UpdatePostDto {
+  const UpdatePostDto({
+    this.content,
+    Object? scheduledFor = omit,
+  }) : _scheduledFor = scheduledFor;
+
+  /// Sentinel: field must not appear in [toJson].
+  static const Object omit = Object();
+
+  final String? content;
+  final Object? _scheduledFor;
+
+  bool get includesScheduledFor => !identical(_scheduledFor, omit);
+
+  String? get scheduledFor =>
+      includesScheduledFor ? _scheduledFor as String? : null;
+
+  Map<String, dynamic> toJson() {
+    final map = <String, dynamic>{};
+    if (content != null) {
+      map['content'] = content;
+    }
+    if (includesScheduledFor) {
+      map['scheduledFor'] = _scheduledFor;
+    }
+    return map;
+  }
+}

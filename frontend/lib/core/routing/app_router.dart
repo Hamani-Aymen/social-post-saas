@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +15,18 @@ import '../../features/posts/presentation/post_editor_screen.dart';
 import '../../features/posts/presentation/post_list_screen.dart';
 import '../di/service_locator.dart';
 import '../storage/session_notifier.dart';
+
+BlocProvider<AuthCubit> _authCubitProvider({required Widget child}) {
+  return BlocProvider(
+    create: (_) => AuthCubit(
+      getIt<LoginUseCase>(),
+      getIt<RegisterUseCase>(),
+      getIt<LogoutUseCase>(),
+      getIt<SessionNotifier>(),
+    ),
+    child: child,
+  );
+}
 
 GoRouter createAppRouter(SessionNotifier sessionNotifier) {
   return GoRouter(
@@ -37,27 +50,13 @@ GoRouter createAppRouter(SessionNotifier sessionNotifier) {
     routes: [
       GoRoute(
         path: '/login',
-        builder: (context, state) => BlocProvider(
-          create: (_) => AuthCubit(
-            getIt<LoginUseCase>(),
-            getIt<RegisterUseCase>(),
-            getIt<LogoutUseCase>(),
-            getIt<SessionNotifier>(),
-          ),
-          child: const LoginScreen(),
-        ),
+        builder: (context, state) =>
+            _authCubitProvider(child: const LoginScreen()),
       ),
       GoRoute(
         path: '/posts',
-        builder: (context, state) => BlocProvider(
-          create: (_) => AuthCubit(
-            getIt<LoginUseCase>(),
-            getIt<RegisterUseCase>(),
-            getIt<LogoutUseCase>(),
-            getIt<SessionNotifier>(),
-          ),
-          child: const PostListScreen(),
-        ),
+        builder: (context, state) =>
+            _authCubitProvider(child: const PostListScreen()),
       ),
       GoRoute(
         path: '/posts/new',

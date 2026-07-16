@@ -28,7 +28,10 @@ class PostsRepositoryImpl implements IPostsRepository {
 
   @override
   Future<void> updatePost(String id, String content) async {
-    await _client.posts.updatePost(id: id, content: content);
+    await _client.posts.updatePost(
+      id: id,
+      body: UpdatePostDto(content: content),
+    );
   }
 
   @override
