@@ -102,9 +102,8 @@ sequenceDiagram
       di->>storage: clearToken
       di->>sn: isAuthenticated false
     else network or timeout error
-      Note over di,sn: v0.2 accepted limitation same as 401
-      di->>storage: clearToken
-      di->>sn: isAuthenticated false
+      Note over di,sn: preserve token; optimistic auth if token present
+      di->>sn: isAuthenticated true when token still stored
     end
   else no token
     di->>sn: isAuthenticated false
@@ -114,13 +113,14 @@ sequenceDiagram
   Note over app: redirect reads sn.isAuthenticated only never awaits
 ```
 
-### 4.4 Offline on cold launch — accepted v0.2 limitation
+### 4.4 Offline on cold launch — preserve token on transient errors
 
-A stored token that would be valid online is **cleared** when `/auth/me` fails for **any** reason
-(401 **or** network/timeout). A previously-authenticated user offline on cold launch lands on the login
-screen. Rationale: binary session model, no offline-cache ADR yet. Intermittent connectivity is common
-in the target market, but this is acceptable for a demo build. Revisit when an offline/session-resilience
-ADR lands (v0.3+).
+A stored token is **cleared only on HTTP 401** from `/auth/me`. Transient failures
+(timeouts, connection errors, 5xx) **preserve** the token and
+`resolveSessionNotifier` treats a present token as authenticated (optimistic) so
+the user is not forced through login solely because the network blipped. List/API
+calls may still fail until connectivity returns. Rationale: distinguish
+unauthenticated vs unavailable checks without a ternary SessionNotifier.
 
 ### 4.5 Create-post UX — navigate to list + reload
 
@@ -189,15 +189,15 @@ committed and Dart codegen is sensitive to version drift.
 | E2E: `DELETE /posts/:id` + 404 on re-fetch                | new                 |
 | `backend/openapi/openapi.json` committed and current      | OpenAPI export      |
 | `frontend/packages/api_client/` generated and committed   | codegen             |
-| Unit: `RegisterUseCase` happy path + partial failure      | §4.1, §4.2          |
-| Unit: `CheckSessionUseCase` (401 clears + network clears) | §4.3, §4.4          |
-| Unit: `LoginUseCase`, `SessionNotifier` transitions       | ADR-009             |
-| Unit: posts mappers (DTO → entity)                        | ADR-009             |
-| Widget: login → posts happy path                          | Jira exit criteria  |
-| `flutter analyze` + `flutter test` green                  | frontend gate       |
-| Manual APK demo performed                                 | Jira exit criteria  |
-| `PRODUCT_ROADMAP.md` v0.2 exit criteria checked           | roadmap             |
-| `AGENTS_LOG.md` + `CHANGELOG.md` updated                  | governance          |
+| Unit: `RegisterUseCase` happy path + partial failure      | §4.1, §4.2 — covered in `auth_use_cases_test.dart` |
+| Unit: `CheckSessionUseCase` (401 clears; network preserves + propagates) | §4.3, §4.4 — use case + `auth_repository_test.dart` |
+| Unit: `LoginUseCase`, `SessionNotifier` transitions       | ADR-009 — covered |
+| Unit: posts mappers (DTO → entity)                        | ADR-009 — covered |
+| Widget: login → posts happy path                          | Jira exit criteria — covered in `widget_test.dart` |
+| `flutter analyze` + `flutter test` green                  | frontend gate — verified locally |
+| Manual APK demo performed                                 | Jira exit criteria — **owner** on device/emulator (APK `assembleRelease` verified 2026-07-16 → `frontend/build/app/outputs/flutter-apk/app-release.apk`) |
+| `PRODUCT_ROADMAP.md` v0.2 exit criteria checked           | roadmap — check after §5 device flow |
+| `AGENTS_LOG.md` + `CHANGELOG.md` updated                  | governance — done |
 
 ---
 

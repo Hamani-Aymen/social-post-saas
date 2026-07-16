@@ -81,7 +81,7 @@ This document is the **product track**: what we ship in each version so API and 
 
 ### Exit criteria
 
-- [ ] APK demo: register/login, list/create/edit/delete posts _(implementation complete; owner manual verification per [`SPS-9-v02-apk-demo-verification.md`](../ai/SPS-9-v02-apk-demo-verification.md))_
+- [ ] APK demo: register/login, list/create/edit/delete posts _(APK `assembleRelease` builds; interactive §5 device demo still owner — [`SPS-9-v02-apk-demo-verification.md`](../ai/SPS-9-v02-apk-demo-verification.md))_
 - [x] Backend unit tests pass after refactors
 - [x] `CHANGELOG.md` and `AGENTS_LOG.md` updated
 
