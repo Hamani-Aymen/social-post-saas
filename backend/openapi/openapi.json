@@ -40,6 +40,9 @@
               }
             }
           },
+          "400": {
+            "description": "Validation or domain error creating the post."
+          },
           "401": {
             "description": "Missing, invalid, or expired token."
           }
@@ -91,6 +94,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Invalid query or domain error listing posts."
           },
           "401": {
             "description": "Missing, invalid, or expired token."
@@ -181,6 +187,9 @@
               }
             }
           },
+          "400": {
+            "description": "Validation or domain error updating the post."
+          },
           "401": {
             "description": "Missing, invalid, or expired token."
           },
@@ -220,6 +229,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Domain error deleting the post."
           },
           "401": {
             "description": "Missing, invalid, or expired token."
@@ -352,11 +364,22 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found."
           }
         },
+        "summary": "Get a user by id",
         "tags": [
-          "Users"
+          "users"
         ]
       }
     }
@@ -389,7 +412,8 @@
           "scheduledFor": {
             "type": "string",
             "format": "date-time",
-            "description": "ISO-8601 timestamp; when set, the post is created as SCHEDULED."
+            "description": "RFC 3339 date-time with timezone (e.g. 2026-07-16T12:00:00Z). When set, the post is created as SCHEDULED. Explicit null is rejected. Date-only or timezone-less ISO strings are rejected.",
+            "example": "2026-07-16T12:00:00Z"
           }
         },
         "required": [
