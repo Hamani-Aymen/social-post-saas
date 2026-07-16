@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiNotFoundResponse,
@@ -67,6 +68,7 @@ export class PostsController {
   @HttpPost()
   @ApiOperation({ summary: 'Create a post (DRAFT, or SCHEDULED if scheduledFor is set)' })
   @ApiCreatedResponse({ type: CreatePostResponseDto })
+  @ApiBadRequestResponse({ description: 'Validation or domain error creating the post.' })
   async create(@CurrentUser() user: any, @Body() dto: CreatePostDto) {
     const result = await this.createPostUseCase.execute({
       userId: user.id,
@@ -97,6 +99,7 @@ export class PostsController {
   @Get()
   @ApiOperation({ summary: "List the current user's posts (paginated)" })
   @ApiOkResponse({ type: PaginatedPostsResponseDto })
+  @ApiBadRequestResponse({ description: 'Invalid query or domain error listing posts.' })
   async findAll(@CurrentUser() user: any, @Query() query: GetPostsQueryDto) {
     const result = await this.findPostsUseCase.execute({
       userId: user.id,
@@ -128,6 +131,7 @@ export class PostsController {
   @ApiOperation({ summary: 'Update a post (content and/or schedule)' })
   @ApiOkResponse({ type: UpdatePostResponseDto })
   @ApiNotFoundResponse({ description: 'Post not found.' })
+  @ApiBadRequestResponse({ description: 'Validation or domain error updating the post.' })
   async update(@CurrentUser() user: any, @Param('id') id: string, @Body() dto: UpdatePostDto) {
     const result = await this.updatePostUseCase.execute({
       postId: id,
@@ -153,6 +157,7 @@ export class PostsController {
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a post' })
   @ApiOkResponse({ type: DeletePostResponseDto })
+  @ApiBadRequestResponse({ description: 'Domain error deleting the post.' })
   async remove(@CurrentUser() user: any, @Param('id') id: string) {
     const result = await this.deletePostUseCase.execute({
       postId: id,
