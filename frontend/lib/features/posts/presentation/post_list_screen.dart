@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/di/service_locator.dart';
+import '../domain/use_cases/list_posts_use_case.dart';
 import '../../auth/presentation/auth_cubit.dart';
-import '../../auth/presentation/login_screen.dart';
-import '../data/posts_repository.dart';
-import 'post_editor_screen.dart';
 import 'posts_cubit.dart';
 
 class PostListScreen extends StatelessWidget {
@@ -13,7 +13,7 @@ class PostListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => PostsCubit(context.read<PostsRepository>())..loadPosts(),
+      create: (_) => PostsCubit(getIt<ListPostsUseCase>())..loadPosts(),
       child: const _PostListView(),
     );
   }
@@ -21,15 +21,6 @@ class PostListScreen extends StatelessWidget {
 
 class _PostListView extends StatelessWidget {
   const _PostListView();
-
-  Future<void> _logout(BuildContext context) async {
-    await context.read<AuthCubit>().logout();
-    if (!context.mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (_) => false,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,55 +30,48 @@ class _PostListView extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => _logout(context),
+            onPressed: () => context.read<AuthCubit>().logout(),
           ),
         ],
       ),
       body: BlocBuilder<PostsCubit, PostsState>(
         builder: (context, state) {
           return switch (state) {
-            PostsInitial() || PostsLoading() => const Center(child: CircularProgressIndicator()),
+            PostsInitial() ||
+            PostsLoading() =>
+              const Center(child: CircularProgressIndicator()),
             PostsFailure(:final message) => Center(child: Text(message)),
             PostsLoaded(:final posts) => RefreshIndicator(
                 onRefresh: () => context.read<PostsCubit>().loadPosts(),
-                child: ListView(
-                  padding: const EdgeInsets.all(8),
-                  children: posts
-                      .map(
-                        (p) => ListTile(
-                          title: Text(
-                            p.content,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(p.status),
-                          onTap: () async {
-                            await Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => PostEditorScreen(post: p),
-                              ),
-                            );
-                            if (context.mounted) {
-                              await context.read<PostsCubit>().loadPosts();
-                            }
-                          },
-                        ),
+                child: posts.isEmpty
+                    ? ListView(
+                        children: const [
+                          SizedBox(height: 120),
+                          Center(child: Text('No posts yet')),
+                        ],
                       )
-                      .toList(),
-                ),
+                    : ListView(
+                        padding: const EdgeInsets.all(8),
+                        children: posts
+                            .map(
+                              (p) => ListTile(
+                                title: Text(
+                                  p.content,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                subtitle: Text(p.status),
+                                onTap: () => context.push('/posts/${p.id}'),
+                              ),
+                            )
+                            .toList(),
+                      ),
               ),
           };
         },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          await Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const PostEditorScreen()),
-          );
-          if (context.mounted) {
-            await context.read<PostsCubit>().loadPosts();
-          }
-        },
+        onPressed: () => context.push('/posts/new'),
         child: const Icon(Icons.add),
       ),
     );

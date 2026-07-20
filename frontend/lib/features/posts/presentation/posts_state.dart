@@ -15,7 +15,7 @@ final class PostsLoading extends PostsState {
 final class PostsLoaded extends PostsState {
   const PostsLoaded(this.posts);
 
-  final List<PostItem> posts;
+  final List<Post> posts;
 }
 
 final class PostsFailure extends PostsState {

@@ -69,8 +69,8 @@ This document is the **product track**: what we ship in each version so API and 
 - [x] Complete Phase 2 checklist ([`learning-roadmap.md`](../roadmaps/learning-roadmap.md)) _(2026-06-01)_
 - [x] **Result pattern** — `AppError`, typed domain errors ([`ADR-002`](../adr/ADR-002-result-pattern.md))
 - [x] **Hexagonal folder names** — `primary-adapters` / `secondary-adapters` ([`ADR-003`](../adr/ADR-003-hexagonal-folder-names.md))
-- [ ] OpenAPI/Swagger — **required** for Flutter contract (`backend/openapi/openapi.json`; see ADR-009)
-- [ ] Stack migration to ADR-009 (phased: auth pilot → posts; after SPS-8 merge)
+- [x] OpenAPI/Swagger — **required** for Flutter contract (`backend/openapi/openapi.json`; see ADR-009) _(2026-07-11, SPS-9)_
+- [x] Stack migration to ADR-009 (phased: auth pilot → posts; after SPS-8 merge) _(2026-07-11, SPS-9)_
 
 ### App (Android only)
 
@@ -81,7 +81,7 @@ This document is the **product track**: what we ship in each version so API and 
 
 ### Exit criteria
 
-- [ ] APK demo: register/login, list/create/edit/delete posts
+- [ ] APK demo: register/login, list/create/edit/delete posts _(APK `assembleRelease` builds; interactive §5 device demo still owner — [`SPS-9-v02-apk-demo-verification.md`](../ai/SPS-9-v02-apk-demo-verification.md))_
 - [x] Backend unit tests pass after refactors
 - [x] `CHANGELOG.md` and `AGENTS_LOG.md` updated
 

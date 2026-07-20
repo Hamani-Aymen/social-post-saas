@@ -90,6 +90,21 @@ describe('Auth & Posts Flow (e2e)', () => {
     accessToken = response.body.accessToken;
   });
 
+  it('/api/v1/auth/me (GET) - should return the authenticated user', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+
+    expect(response.body.email).toBe(testUser.email);
+    expect(response.body).toHaveProperty('id');
+    expect(response.body).not.toHaveProperty('passwordHash');
+  });
+
+  it('/api/v1/auth/me (GET) - should reject if unauthenticated', async () => {
+    await request(app.getHttpServer()).get('/api/v1/auth/me').expect(401);
+  });
+
   // ---------------------------------------------------------------------------
   // Create post
   // ---------------------------------------------------------------------------
@@ -104,6 +119,22 @@ describe('Auth & Posts Flow (e2e)', () => {
     expect(response.body).toHaveProperty('id');
     expect(response.body.status).toBe('DRAFT');
     postId = response.body.id;
+  });
+
+  it('/api/v1/posts/:id (GET) - should return a single post', async () => {
+    const response = await request(app.getHttpServer())
+      .get(`/api/v1/posts/${postId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+
+    expect(response.body.id).toBe(postId);
+    expect(response.body.content).toBe('Hello this is an E2E test post.');
+    expect(response.body.status).toBe('DRAFT');
+    expect(response.body).toHaveProperty('createdAt');
+  });
+
+  it('/api/v1/posts/:id (GET) - should reject if unauthenticated', async () => {
+    await request(app.getHttpServer()).get(`/api/v1/posts/${postId}`).expect(401);
   });
 
   it('/api/v1/posts (POST) - should reject if unauthenticated', async () => {
@@ -260,5 +291,29 @@ describe('Auth & Posts Flow (e2e)', () => {
       .get('/api/v1/posts?limit=101')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(400);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Delete post — must run last (removes the shared test post)
+  // ---------------------------------------------------------------------------
+
+  it('/api/v1/posts/:id (DELETE) - should delete the post', async () => {
+    const response = await request(app.getHttpServer())
+      .delete(`/api/v1/posts/${postId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+
+    expect(response.body.success).toBe(true);
+  });
+
+  it('/api/v1/posts/:id (GET) - should return 404 after delete', async () => {
+    await request(app.getHttpServer())
+      .get(`/api/v1/posts/${postId}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(404);
+  });
+
+  it('/api/v1/posts/:id (DELETE) - should reject if unauthenticated', async () => {
+    await request(app.getHttpServer()).delete(`/api/v1/posts/${postId}`).expect(401);
   });
 });

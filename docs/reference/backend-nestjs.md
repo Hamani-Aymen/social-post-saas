@@ -41,6 +41,7 @@ Expected backend layout (aligned with DDD + hexagonal principles):
     - `[module].module.ts` – NestJS wiring for this bounded context.
 
   **The Dependency Rule:** Inner layers (domain, application) must never import from outer layers (infrastructure, presentation). No NestJS decorators in `domain/`.
+
 - `backend/src/common/` (Migrated from `core/` to align with NestJS conventions)
   - `dto/` – shared DTOs.
   - `guards/` – authentication/authorization guards.
@@ -87,13 +88,13 @@ Access configuration in modules via:
 
 **Why Prisma?**
 
-| Criterion | Prisma | TypeORM |
-|-----------|--------|---------|
-| Type safety | ✅ Fully generated client — no `any`, no surprises | ⚠️ Decorators-based, still has gaps |
-| Schema definition | ✅ Single `schema.prisma` file — readable by anyone | ❌ Scattered across entity classes |
-| Migrations | ✅ `prisma migrate dev` — auto-generates SQL, easy to review | ⚠️ More manual, error-prone at scale |
-| Learning curve | ✅ Gentler — schema → client is very direct | ❌ More concepts upfront (decorators, `getRepository`, etc.) |
-| Ecosystem | ✅ Growing fast, excellent docs | ✅ Mature, more NestJS examples |
+| Criterion         | Prisma                                                       | TypeORM                                                      |
+| ----------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| Type safety       | ✅ Fully generated client — no `any`, no surprises           | ⚠️ Decorators-based, still has gaps                          |
+| Schema definition | ✅ Single `schema.prisma` file — readable by anyone          | ❌ Scattered across entity classes                           |
+| Migrations        | ✅ `prisma migrate dev` — auto-generates SQL, easy to review | ⚠️ More manual, error-prone at scale                         |
+| Learning curve    | ✅ Gentler — schema → client is very direct                  | ❌ More concepts upfront (decorators, `getRepository`, etc.) |
+| Ecosystem         | ✅ Growing fast, excellent docs                              | ✅ Mature, more NestJS examples                              |
 
 **Why not TypeORM?**  
 TypeORM is perfectly valid and has first-class NestJS support. It was not chosen here because the decorator-heavy approach adds cognitive overhead when you are learning Clean Architecture at the same time (the entity class blends DB concerns with domain concerns). Prisma keeps them cleanly separated.
@@ -102,10 +103,11 @@ TypeORM is perfectly valid and has first-class NestJS support. It was not chosen
 Too low level for this phase. Raw SQL is faster to execute but removes the type-safety layer. It belongs to Phase 3+ when you're intentionally optimizing bottlenecks.
 
 **Sources to read and understand this decision:**
+
 - [Prisma vs TypeORM – official comparison](https://www.prisma.io/docs/orm/more/comparisons/prisma-and-typeorm)
 - [Prisma quickstart guide](https://www.prisma.io/docs/getting-started/quickstart-prismaPostgres)
 - [NestJS official Prisma recipe](https://docs.nestjs.com/recipes/prisma)
-- ByteByteGo: [SQL vs NoSQL](https://www.youtube.com/watch?v=_Ss42Vb1SU4) — understand *why* PostgreSQL here
+- ByteByteGo: [SQL vs NoSQL](https://www.youtube.com/watch?v=_Ss42Vb1SU4) — understand _why_ PostgreSQL here
 
 ---
 
@@ -241,12 +243,29 @@ Conventions: Follow naming rules from [`reference/coding-standards.md`](./coding
 
 ## 9. Phase Status Summary
 
-| Concern | Phase 1 ✅ | Phase 2 ▶ (now) | Phase 3 ⏳ |
-|---|---|---|---|
-| Auth (JWT access tokens) | ✅ Done | Refresh tokens | — |
-| Pagination | — | ✅ Active — offset-based | Cursor-based for feeds |
-| DB Indexes | — | ✅ Active — add for frequent queries | Profile + optimize |
-| Rate Limiting | — | ✅ Active — per-IP on auth routes | Redis-backed per-user |
-| Request Logging | — | ✅ Active — Correlation IDs | — |
-| Redis Caching | — | — | ✅ Phase 3 |
-| Background Jobs | — | — | ✅ Phase 3 |
+| Concern                  | Phase 1 ✅ | Phase 2 ▶ (now)                      | Phase 3 ⏳             |
+| ------------------------ | ---------- | ------------------------------------ | ---------------------- |
+| Auth (JWT access tokens) | ✅ Done    | Refresh tokens                       | —                      |
+| Pagination               | —          | ✅ Active — offset-based             | Cursor-based for feeds |
+| DB Indexes               | —          | ✅ Active — add for frequent queries | Profile + optimize     |
+| Rate Limiting            | —          | ✅ Active — per-IP on auth routes    | Redis-backed per-user  |
+| Request Logging          | —          | ✅ Active — Correlation IDs          | —                      |
+| Redis Caching            | —          | —                                    | ✅ Phase 3             |
+| Background Jobs          | —          | —                                    | ✅ Phase 3             |
+
+---
+
+## 10. OpenAPI export (v0.2)
+
+Committed spec: [`backend/openapi/openapi.json`](../../backend/openapi/openapi.json).
+
+Regenerate after controller/DTO changes:
+
+```bash
+cd backend
+npm run openapi:export
+```
+
+- Swagger UI (dev): `http://localhost:<APP_PORT>/api/docs`
+- Shared config: `src/common/swagger/swagger.config.ts`
+- Export script uses Nest preview mode (no live DB required)
