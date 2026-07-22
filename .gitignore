@@ -49,6 +49,9 @@ node_modules/
 # Local media uploads (prototype)
 backend/uploads/
 
+# Local Flutter UI screenshots (not product assets)
+/flutter_0*.png
+
 # Android release signing (never commit)
 frontend/android/key.properties
 frontend/android/*.jks
