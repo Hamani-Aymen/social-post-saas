@@ -1,0 +1,10 @@
+# Android keystore for Dellali release builds (gitignored).
+# Create with:
+#   keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+# Then fill storePassword / keyPassword and copy the .jks next to this file.
+# OWNER ACTION: back up the .jks + passwords in your secrets store — loss breaks updates forever.
+
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=upload-keystore.jks
