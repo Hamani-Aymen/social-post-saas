@@ -26,7 +26,11 @@ frontend/lib/
     networking/             # Dio factory, interceptors
     config/                 # API_BASE_URL (dart-define)
     storage/                # TokenStorage, SessionNotifier
-    theme/                  # when ADR-006 lands
+    theme/                  # app_colors, app_theme (ADR-011)
+    design/                 # spacing, AppLayout breakpoints
+    settings/               # locale + theme preferences
+    widgets/                # AppLoading/Empty/Error, AppAlerts
+    utils/                  # logger
   packages/api_client/      # generated OpenAPI dart-dio (path dep)
   features/<feature>/
     domain/
@@ -71,14 +75,18 @@ See [`testing.md`](./testing.md) for test isolation rules.
 
 Router: `core/routing/app_router.dart`.
 
-| Route             | Screen                          |
-| ----------------- | ------------------------------- |
-| `/`               | redirect → `/posts` or `/login` |
-| `/login`          | `LoginScreen`                   |
-| `/posts`          | `PostListScreen`                |
-| `/posts/new`      | `PostEditorScreen`              |
-| `/posts/:id`      | `PostEditorScreen`              |
-| `/oauth/callback` | v1.0 placeholder                |
+| Route             | Screen                              |
+| ----------------- | ----------------------------------- |
+| `/`               | redirect → `/posts` or `/login`     |
+| `/login`          | `LoginScreen`                       |
+| `/posts`          | `PostListScreen` (shell: Posts tab) |
+| `/inbox`          | `InboxScreen` (shell: Inbox tab)    |
+| `/account`        | `AccountScreen` (connect + logout)  |
+| `/posts/new`      | `PostEditorScreen`                  |
+| `/posts/:id`      | `PostEditorScreen`                  |
+| `/inbox/:id`      | `ConversationThreadScreen`          |
+
+Bottom nav shell: Posts / Inbox / Account via `StatefulShellRoute.indexedStack`.
 
 **SessionNotifier:** `refreshListenable` on `GoRouter`; `redirect` reads in-memory auth flag only. Startup: `await setupServiceLocator()` before `runApp()`; token read in try/catch (failure → unauthenticated). See ADR-009.
 
@@ -114,8 +122,10 @@ Physical-device HTTP: `android:usesCleartextTraffic="true"` (dev only).
 
 ## 7. Theming and i18n
 
-- Theme tokens: `core/theme/` when **ADR-006** accepted (v0.2 uses Material 3 seed).
-- i18n (fr/ar/en): **ADR-007** — deferred until public beta.
+- **Brand / design system:** [`ADR-011`](../adr/ADR-011-dellali-branding-design-system-i18n.md). Color values live only in `lib/core/theme/app_colors.dart` (enforced by `tool/check_color_literals.dart`). Widgets use `Theme.of(context).colorScheme` and `AppSemanticColors`.
+- **Spacing / breakpoints:** `lib/core/design/app_spacing.dart`, `app_layout.dart`.
+- **i18n (fr/ar/en + RTL):** ARB files under `lib/l10n/`; key parity via `tool/check_arb_parity.dart`. Locale + theme persisted in Account. Arabic count strings use full ICU plural categories.
+- **Logging:** `lib/core/utils/logger.dart` + structural Dio interceptor — never log `/conversations` bodies (PII).
 
 ---
 
