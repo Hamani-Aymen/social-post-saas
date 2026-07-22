@@ -1,12 +1,20 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:social_post_saas/l10n/app_localizations.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/networking/api_client.dart';
+import '../../integrations/domain/entities/page.dart';
+import '../../integrations/presentation/active_page_cubit.dart';
+import '../domain/entities/post.dart';
 import '../domain/use_cases/create_post_use_case.dart';
 import '../domain/use_cases/delete_post_use_case.dart';
 import '../domain/use_cases/get_post_use_case.dart';
+import '../domain/use_cases/publish_post_use_case.dart';
 import '../domain/use_cases/update_post_use_case.dart';
+import '../domain/use_cases/upload_media_use_case.dart';
 
 class PostEditorScreen extends StatefulWidget {
   const PostEditorScreen({
@@ -16,6 +24,8 @@ class PostEditorScreen extends StatefulWidget {
     required this.updatePostUseCase,
     required this.deletePostUseCase,
     required this.getPostUseCase,
+    required this.publishPostUseCase,
+    required this.uploadMediaUseCase,
   });
 
   final String? postId;
@@ -23,6 +33,8 @@ class PostEditorScreen extends StatefulWidget {
   final UpdatePostUseCase updatePostUseCase;
   final DeletePostUseCase deletePostUseCase;
   final GetPostUseCase getPostUseCase;
+  final PublishPostUseCase publishPostUseCase;
+  final UploadMediaUseCase uploadMediaUseCase;
 
   bool get isEdit => postId != null;
 
@@ -32,6 +44,12 @@ class PostEditorScreen extends StatefulWidget {
 
 class _PostEditorScreenState extends State<PostEditorScreen> {
   late final TextEditingController _content;
+  final _picker = ImagePicker();
+  final List<XFile> _pickedPhotos = [];
+  List<PostMedia> _existingMedia = const [];
+  List<PostTarget> _targets = const [];
+  String? _status;
+  String? _editingPostId;
   bool _loading = false;
   String? _loadError;
 
@@ -39,6 +57,7 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
   void initState() {
     super.initState();
     _content = TextEditingController();
+    _editingPostId = widget.postId;
     if (widget.isEdit) {
       _loadPost();
     }
@@ -49,6 +68,9 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
     try {
       final post = await widget.getPostUseCase.execute(widget.postId!);
       _content.text = post.content;
+      _status = post.status;
+      _existingMedia = post.media;
+      _targets = post.targets;
     } catch (e) {
       _loadError = e is DioException ? messageFromDioError(e) : e.toString();
     } finally {
@@ -62,16 +84,93 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _pickPhotos() async {
+    final files = await _picker.pickMultiImage(imageQuality: 85);
+    if (files.isEmpty) return;
+    setState(() => _pickedPhotos.addAll(files));
+  }
+
+  Future<List<String>> _uploadPicked() async {
+    final paths = <String>[];
+    for (final file in _pickedPhotos) {
+      final path = await widget.uploadMediaUseCase.execute(
+        file.path,
+        filename: file.name,
+      );
+      paths.add(path);
+    }
+    return paths;
+  }
+
+  Future<void> _save({bool publishAfter = false}) async {
     setState(() => _loading = true);
     try {
       final text = _content.text.trim();
-      if (widget.isEdit) {
-        await widget.updatePostUseCase.execute(widget.postId!, text);
+      String postId;
+      if (_editingPostId != null) {
+        await widget.updatePostUseCase.execute(_editingPostId!, text);
+        postId = _editingPostId!;
       } else {
-        await widget.createPostUseCase.execute(text);
+        final mediaPaths = await _uploadPicked();
+        final created = await widget.createPostUseCase.execute(
+          text,
+          mediaPaths: mediaPaths.isEmpty ? null : mediaPaths,
+        );
+        postId = created.id;
+        _editingPostId = created.id;
+        _status = created.status;
+        _pickedPhotos.clear();
       }
+
+      if (publishAfter) {
+        if (!mounted) return;
+        final page = context.read<ActivePageCubit>().state;
+        if (page == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Connect a Page before publishing')),
+          );
+          return;
+        }
+        await widget.publishPostUseCase.execute(
+          postId: postId,
+          pageId: page.id,
+        );
+        _status = 'PUBLISHED';
+      }
+
       if (!mounted) return;
+      context.go('/posts');
+    } on DioException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(messageFromDioError(e))),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _publishOnly() async {
+    final postId = _editingPostId;
+    if (postId == null) {
+      await _save(publishAfter: true);
+      return;
+    }
+    final page = context.read<ActivePageCubit>().state;
+    if (page == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Connect a Page before publishing')),
+      );
+      return;
+    }
+    setState(() => _loading = true);
+    try {
+      await widget.publishPostUseCase.execute(postId: postId, pageId: page.id);
+      if (!mounted) return;
+      setState(() => _status = 'PUBLISHED');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Published')),
+      );
       context.go('/posts');
     } on DioException catch (e) {
       if (!mounted) return;
@@ -84,10 +183,10 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
   }
 
   Future<void> _delete() async {
-    if (!widget.isEdit) return;
+    if (_editingPostId == null) return;
     setState(() => _loading = true);
     try {
-      await widget.deletePostUseCase.execute(widget.postId!);
+      await widget.deletePostUseCase.execute(_editingPostId!);
       if (!mounted) return;
       context.go('/posts');
     } on DioException catch (e) {
@@ -100,49 +199,145 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
     }
   }
 
+  Widget _statusChip(String label) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Chip(label: Text(label)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (_loading &&
         _content.text.isEmpty &&
         widget.isEdit &&
         _loadError == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(body: Center(child: Text(l10n.loading)));
     }
 
     if (_loadError != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Edit post')),
+        appBar: AppBar(title: Text(l10n.editorTitleEdit)),
         body: Center(child: Text(_loadError!)),
       );
     }
 
+    final canPublish = _status != 'PUBLISHED';
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isEdit ? 'Edit post' : 'New post'),
+        title: Text(widget.isEdit ? l10n.editorTitleEdit : l10n.editorTitleNew),
         actions: [
-          if (widget.isEdit)
+          if (_editingPostId != null)
             IconButton(
               icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.deletePost,
               onPressed: _loading ? null : _delete,
             ),
         ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
+        child: ListView(
           children: [
+            if (_status != null || _targets.isNotEmpty)
+              Wrap(
+                children: [
+                  if (_status != null) _statusChip(_status!),
+                  ..._targets.map(
+                    (t) => _statusChip('${t.platform}: ${t.status}'),
+                  ),
+                ],
+              ),
+            if (_status != null || _targets.isNotEmpty)
+              const SizedBox(height: 12),
             TextField(
               controller: _content,
               maxLines: 8,
-              decoration: const InputDecoration(
-                labelText: 'Content',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.contentLabel,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _loading ? null : _save,
-              child: Text(widget.isEdit ? 'Save' : 'Create'),
+            if (_existingMedia.isNotEmpty) ...[
+              Text(
+                l10n.mediaCount(_existingMedia.length),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: _existingMedia
+                    .map(
+                      (m) => Chip(
+                        avatar: const Icon(Icons.image, size: 18),
+                        label: Text(m.path.split('/').last),
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (!widget.isEdit) ...[
+              OutlinedButton.icon(
+                onPressed: _loading ? null : _pickPhotos,
+                icon: const Icon(Icons.photo_library_outlined),
+                label: Text(
+                  _pickedPhotos.isEmpty
+                      ? l10n.addPhotos
+                      : l10n.mediaCount(_pickedPhotos.length),
+                ),
+              ),
+              if (_pickedPhotos.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: _pickedPhotos
+                      .map(
+                        (f) => Chip(
+                          label: Text(f.name),
+                          onDeleted: _loading
+                              ? null
+                              : () => setState(() => _pickedPhotos.remove(f)),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+              const SizedBox(height: 16),
+            ],
+            BlocBuilder<ActivePageCubit, ConnectedPage?>(
+              builder: (context, page) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton(
+                      onPressed: _loading ? null : () => _save(),
+                      child: Text(l10n.saveDraft),
+                    ),
+                    const SizedBox(height: 8),
+                    if (canPublish)
+                      FilledButton.tonal(
+                        onPressed: _loading
+                            ? null
+                            : () {
+                                if (widget.isEdit || _editingPostId != null) {
+                                  _publishOnly();
+                                } else {
+                                  _save(publishAfter: true);
+                                }
+                              },
+                        child: Text(
+                          page == null
+                              ? l10n.publish
+                              : '${l10n.publish} — ${page.name}',
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
           ],
         ),
