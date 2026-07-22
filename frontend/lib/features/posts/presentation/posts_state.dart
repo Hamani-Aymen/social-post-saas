@@ -19,7 +19,8 @@ final class PostsLoaded extends PostsState {
 }
 
 final class PostsFailure extends PostsState {
-  const PostsFailure(this.message);
+  const PostsFailure(this.message, {this.offline = false});
 
   final String message;
+  final bool offline;
 }

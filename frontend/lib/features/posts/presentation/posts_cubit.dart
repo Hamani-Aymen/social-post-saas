@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/networking/api_client.dart';
 import '../domain/entities/post.dart';
 import '../domain/use_cases/list_posts_use_case.dart';
 
@@ -15,6 +17,8 @@ class PostsCubit extends Cubit<PostsState> {
     try {
       final posts = await _listPostsUseCase.execute();
       emit(PostsLoaded(posts));
+    } on DioException catch (e) {
+      emit(PostsFailure(messageFromDioError(e), offline: isOfflineDioError(e)));
     } catch (e) {
       emit(PostsFailure(e.toString()));
     }
