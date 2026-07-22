@@ -1,127 +1,108 @@
 # Feature: Social Integrations (v1.0)
 
-> OAuth connect + **synchronous publish** for MVP wedge A.
-> Scope authority: [`SCOPE.md`](../product/SCOPE.md) — **v1.0: Facebook Page only**.
-> Readiness: [`DISCOVERY_CHECKLIST.md`](../product/DISCOVERY_CHECKLIST.md).
+> Facebook Page connect + **synchronous publish** + Messenger inbox (present + receive).
+> Scope: [`SCOPE.md`](../product/SCOPE.md) · ADR: [`ADR-010`](../adr/ADR-010-facebook-messenger-integration.md)
+> Solo Meta setup: [`messenger-oauth-runbook.md`](../operational/messenger-oauth-runbook.md)  
+> Meta quirks + always-on process: [`meta-api-operating-process.md`](../operational/meta-api-operating-process.md)
 
 ---
 
-## Scope v1.0 (MVP — Facebook only)
+## Scope v1.0
 
 | Capability | In scope |
 |------------|----------|
-| Facebook Page OAuth connect / disconnect | Yes |
-| Publish video to Page (`POST /posts/:id/publish`) | Yes, sync HTTP |
-| One Facebook Page per user (v1.0) | Yes — multi-Page TBD |
-| Instagram / TikTok | No → v1.0.1 / v1.0.2 |
+| Facebook Page connect / disconnect | Yes (`FACEBOOK_ADAPTER=fake` or `real`) |
+| Facebook Login OAuth (backend-driven browser) | Yes — stores long-lived user token on `FacebookAuth` |
+| Multi-photo publish (`POST /posts/:id/publish` + `pageId`) | Yes, sync HTTP |
+| Schema supports N Pages; UI/rule max 1 | Yes ([ADR-010](../adr/ADR-010-facebook-messenger-integration.md)) |
+| Messenger inbox (list / thread / reply / archive) | Yes |
+| Real Messenger webhook receive (signed) | Yes — text messages; dedupe by `metaMessageId` |
+| Dev simulate incoming message | Yes (`APP_ENV=development` only) |
+| Instagram / TikTok / WhatsApp | No → v1.0.1+ |
 | Scheduled publish (BullMQ) | No → v1.1 / Phase 3 |
-| Unified inbox (DMs, comments) | No → v1.2 |
+| Real Meta Graph adapter | Yes — `RealFacebookAdapter` via `FACEBOOK_ADAPTER=real` |
 | LinkedIn | No — ADR-001 superseded |
 
 ---
 
-## API (target — implementation on later branch)
+## API (implemented on SPS-17)
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| `GET` | `/api/v1/integrations/connected` | List connected platforms |
-| `POST` | `/api/v1/integrations/facebook/connect` | Start Meta OAuth (FB Page) |
-| `GET` | `/api/v1/integrations/facebook/callback` | OAuth callback |
-| `DELETE` | `/api/v1/integrations/facebook` | Disconnect |
-| `POST` | `/api/v1/integrations/instagram/connect` | Start Instagram OAuth |
-| `GET` | `/api/v1/integrations/instagram/callback` | OAuth callback |
-| `DELETE` | `/api/v1/integrations/instagram` | Disconnect |
-| `POST` | `/api/v1/integrations/tiktok/connect` | Start TikTok OAuth |
-| `GET` | `/api/v1/integrations/tiktok/callback` | OAuth callback |
-| `DELETE` | `/api/v1/integrations/tiktok` | Disconnect |
-| `POST` | `/api/v1/posts/:id/publish` | Publish to selected platform targets |
-
-Exact path naming may change during implementation; platform list is fixed by [`SCOPE.md`](../product/SCOPE.md).
+| `GET` | `/api/v1/integrations/facebook/oauth/url` | Facebook Login dialog URL (JWT) |
+| `GET` | `/api/v1/integrations/facebook/oauth/callback` | OAuth redirect (public; stores long-lived token) |
+| `POST` | `/api/v1/integrations/facebook/connect` | List available Pages (OAuth token or env fallback) |
+| `POST` | `/api/v1/integrations/facebook/pages` | Select/connect one Page |
+| `GET` | `/api/v1/integrations/pages` | Connected Pages (**array**) |
+| `DELETE` | `/api/v1/integrations/pages/:id` | Disconnect |
+| `POST` | `/api/v1/media` | Upload photo (multipart) |
+| `POST` | `/api/v1/posts` | Create post (`mediaPaths` optional) |
+| `POST` | `/api/v1/posts/:id/publish` | Publish to `pageId` |
+| `GET` | `/api/v1/conversations` | Inbox list |
+| `GET` | `/api/v1/conversations/:id/messages` | Thread |
+| `POST` | `/api/v1/conversations/:id/messages` | Reply (Send API via port) |
+| `PATCH` | `/api/v1/conversations/:id` | Archive / mark read |
+| `GET/POST` | `/api/v1/webhooks/messenger` | Verify + receive (HMAC when app secret set) |
+| `POST` | `/api/v1/dev/simulate-incoming-message` | Dev-only inbox seed |
 
 ---
 
-## Module layout (target)
+## Module layout
 
 ```
 backend/src/modules/integrations/
   domain/
-    repositories/social-account.repository.ts
-    ports/                          # PublisherPort, OAuthPort per platform
-    errors/
-  application/
-    use-cases/connect-platform.use-case.ts
-    use-cases/publish-post.use-case.ts
-  secondary-adapters/
-    prisma-social-account.repository.ts
-    meta/                           # facebook + instagram adapters
-    tiktok/
-  primary-adapters/
-    integrations.controller.ts
-    dto/
+    entities/page.entity.ts
+    repositories/page.repository.ts
+    repositories/facebook-auth.repository.ts
+    ports/facebook.port.ts
+  application/use-cases/
+  infrastructure/
+    prisma-page.repository.ts
+    prisma-facebook-auth.repository.ts
+    fake-facebook.adapter.ts
+    real-facebook.adapter.ts
+  presentation/
+
+backend/src/modules/conversations/
+  domain/entities Conversation + Message
+  application/use-cases/ (incl. ReceiveIncomingMessageUseCase)
+  infrastructure/prisma-*.ts + messenger-signature.ts
+  presentation/ (webhook + DevSimulatorController when APP_ENV=development)
+
+backend/src/modules/media/
+  media.controller.ts + MediaStorageService
 ```
 
-> Stashed code may still show `linkedin/` adapters — treat as **discardable spike**, not product layout.
+Posts module owns `PublishPostUseCase`, `PostTarget`, `PostMedia`.
 
 ---
 
-## Publish flow (sync, multi-target)
+## Adapter selection
 
-```mermaid
-sequenceDiagram
-  participant App as FlutterApp
-  participant API as NestAPI
-  participant DB as PostgreSQL
-  participant Meta as MetaGraphAPI
-  participant TT as TikTokAPI
-
-  App->>API: POST /posts/:id/publish
-  API->>DB: Load Post + PostTargets + tokens
-  par Facebook target
-    API->>Meta: Create Page video post
-    Meta-->>API: platformPostId or error
-  and Instagram target
-    API->>Meta: Container + media_publish
-    Meta-->>API: platformPostId or error
-  and TikTok target
-    API->>TT: Upload + publish video
-    TT-->>API: platformPostId or error
-  end
-  API->>DB: Update each PostTarget status
-  API-->>App: PostResponse with per-target status
+```
+FACEBOOK_ADAPTER=fake   # default prototype
+FACEBOOK_ADAPTER=real   # Meta Graph (Development mode / your Pages)
 ```
 
----
+Credential precedence for `listAvailablePages`:
 
-## Flutter v1.0
+1. Stored OAuth long-lived user token (`FacebookAuth`) when present
+2. Else `FACEBOOK_PAGE_ID` + `FACEBOOK_PAGE_ACCESS_TOKEN`
+3. Else `FACEBOOK_USER_ACCESS_TOKEN`
 
-- Connect Facebook / Instagram / TikTok (Custom Tabs / WebView per OAuth URL from API)
-- Post detail: attach video, select platforms, **Publish**, show per-`PostTarget` status and `errorMessage`
-
----
-
-## Configuration
-
-Environment variables (document in backend `.env.example` when implemented):
-
-- Meta: app ID, secret, redirect URIs (Facebook + Instagram scopes)
-- TikTok: client key, secret, redirect URI
-- Mock flags for local dev (per adapter)
+Same `FacebookPort` methods. No response-shape change required for clients.
 
 ---
 
-## Testing
+## Env
 
-- Unit: `PublishPostUseCase` with mocked platform adapters (one failure should not block others if designed that way — confirm in implementation ADR)
-- E2E: auth + publish with HTTP mock (nock or similar)
+See `backend/.env.example`: `FACEBOOK_ADAPTER`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `FACEBOOK_OAUTH_REDIRECT_URI`, `MESSENGER_VERIFY_TOKEN`, optional Page/user token fallbacks.
 
 ---
 
-## Platform notes (MVP)
+## Learning sources
 
-| Platform | API family | MVP asset |
-|----------|------------|-----------|
-| Facebook | Meta Graph API — Page feed/video | Video |
-| Instagram | Meta Graph API — container + publish | Video / Reels |
-| TikTok | TikTok Content Posting API | Video |
-
-App Review / production access required for each platform before public launch.
+- Meta Graph API / Messenger Platform docs (external)
+- NestJS raw body + webhook signature verification patterns
+- [`messenger-oauth-runbook.md`](../operational/messenger-oauth-runbook.md)
