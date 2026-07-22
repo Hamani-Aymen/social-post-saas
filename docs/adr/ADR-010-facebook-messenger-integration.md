@@ -1,0 +1,92 @@
+# ADR-010: Facebook + Messenger Integration (Port/Adapter, N-Page Schema)
+
+**Date**: 2026-07-20  
+**Status**: Accepted  
+**Deciders**: Product owner (chat decisions 2026-07-20) + engineering  
+**Ticket**: SPS-17
+
+---
+
+## Context
+
+v1.0 must deliver the seller **core loop**: present products (publish) **and** receive/reply to customer messages (Messenger inbox) in one Android app. Meta App Review for `pages_messaging` (Advanced Access) can take days to a month, so the build cannot block on real Graph API credentials.
+
+Separately, the product differentiator is centralized control for sellers who manage pages across apps. v1.0 UI constrains to **one** connected Page, but the data model and API must support **N** pages so v1.0.1 multi-page is not a rewrite.
+
+---
+
+## Decision
+
+### 1. Port / adapter pattern (`IFacebookPort` / `FacebookPort`)
+
+| Concern | Choice |
+|---------|--------|
+| Port | `FacebookPort` in `integrations/domain/ports` — `listAvailablePages`, `publishPost`, `sendMessage`, `resolveCustomerName` |
+| Prototype adapter | `FakeFacebookAdapter` (two fake pages; fake publish/send IDs) |
+| Selection | `FACEBOOK_ADAPTER=fake` (default) or `real` |
+| Real Graph adapter | `RealFacebookAdapter` — OAuth long-lived user token (preferred), else env Page token or user token → `/me/accounts` |
+| OAuth | Backend-driven Facebook Login: `GET /integrations/facebook/oauth/url` + public `.../oauth/callback`; stores `FacebookAuth.longLivedUserToken` |
+
+### 2. N-page schema, 1-page business rule
+
+| Layer | Behavior |
+|-------|----------|
+| Schema | `User` → `Page[]` (one-to-many); `PostTarget.pageId` optional FK |
+| API | `GET /integrations/pages` returns an **array**; `POST /posts/:id/publish` requires explicit `pageId` |
+| Use case | Max **1** connected Page in v1.0 (`ConnectPageUseCase`) |
+| Connect UX | Auto-select when only one available Page; picker when 2+ |
+
+**Negative scope (explicit):** Data model and API support N Pages per seller; v1.0 UI and business rules constrain to exactly 1.
+
+### 3. Permission tracks (for real adapter / Gate 11)
+
+| Permission | Access | Notes |
+|------------|--------|-------|
+| `pages_manage_posts` | Standard | Publish |
+| `pages_messaging` (+ related profile access) | **Advanced Access** | App Review screencast + Business Verification — **schedule risk** |
+
+Develop/test against own Pages is allowed before Advanced Access is granted. Kick off Business Verification early.
+
+### 4. Inbox + webhook contract
+
+| Piece | Choice |
+|-------|--------|
+| Entities | `Conversation` (NEW/OPEN/ARCHIVED), `Message` (IN/OUT); `metaMessageId` unique for webhook dedupe |
+| Archive | Seller-triggered button (no auto-archive in v1.0) |
+| Webhook | `GET/POST /webhooks/messenger` — handshake + HMAC `X-Hub-Signature-256` (when `FACEBOOK_APP_SECRET` set) + `ReceiveIncomingMessageUseCase` |
+| Dev demo | `POST /dev/simulate-incoming-message` registered **only** when `APP_ENV=development` |
+| Flutter simulate | `kDebugMode` only — compiled out of release APKs |
+| Sync constraint | No Redis/BullMQ; receive → store → 200; reply = one Send API call |
+| Reply errors | Real adapter maps 24h RESPONSE-window Graph errors to readable copy |
+
+### 5. Media (prototype)
+
+Multi-photo only (`PostMedia` type PHOTO). Video deferred. Uploads via `POST /media`; attach with `mediaPaths` on create post.
+
+---
+
+## Consequences
+
+### Positive
+
+- Full core loop demoable on-device today without Meta credentials.
+- Real adapter is a port implementation, not a schema/API rewrite.
+- N-page foundation ready for v1.0.1 switcher UI.
+
+### Negative / follow-ups
+
+- Fake tokens must never be treated as production secrets.
+- App Review / Live still required before production Meta traffic to other users’ Pages.
+- Token auto-refresh beyond the ~60-day long-lived exchange is deferred.
+- Video publish deferred.
+
+---
+
+## References
+
+- [`SCOPE.md`](../product/SCOPE.md) — owner-approved v1.0 scope  
+- [`PRODUCT_ROADMAP.md`](../product/PRODUCT_ROADMAP.md) — version checklists  
+- [`integrations.md`](../features/integrations.md) — feature blueprint  
+- [`messenger-oauth-runbook.md`](../operational/messenger-oauth-runbook.md) — ngrok + Meta webhook + OAuth solo steps  
+- [`meta-api-operating-process.md`](../operational/meta-api-operating-process.md) — signatures, 24h window, tokens, Development vs App Review  
+- Meta App Review / Advanced Access docs (external)
