@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
 import '../config/api_config.dart';
 import '../storage/token_storage.dart';
+import 'structural_log_interceptor.dart';
 
 Dio createDio(TokenStorage tokenStorage) {
   final dio = Dio(
@@ -21,25 +21,22 @@ Dio createDio(TokenStorage tokenStorage) {
         if (token != null && token.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $token';
         }
+        // Never put the raw token into logs elsewhere.
         handler.next(options);
       },
     ),
   );
 
-  // Dev-only HTTP trace — look for lines starting with `***` / `uri:` in
-  // `flutter run` output. There is no separate "dart logger" package yet.
-  if (kDebugMode) {
-    dio.interceptors.add(
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        error: true,
-        logPrint: (object) => debugPrint(object.toString()),
-      ),
-    );
-  }
+  dio.interceptors.add(StructuralLogInterceptor());
 
   return dio;
+}
+
+bool isOfflineDioError(DioException e) {
+  return e.type == DioExceptionType.connectionError ||
+      e.type == DioExceptionType.connectionTimeout ||
+      e.type == DioExceptionType.receiveTimeout ||
+      e.type == DioExceptionType.sendTimeout;
 }
 
 String messageFromDioError(DioException e) {
