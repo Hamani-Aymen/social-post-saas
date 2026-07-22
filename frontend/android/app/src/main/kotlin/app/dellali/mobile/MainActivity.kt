@@ -1,4 +1,4 @@
-package com.example.social_post_saas
+package app.dellali.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 
