@@ -22,8 +22,17 @@ class PostsRepositoryImpl implements IPostsRepository {
   }
 
   @override
-  Future<void> createPost(String content) async {
-    await _client.posts.createPost(content: content);
+  Future<CreatedPost> createPost(
+    String content, {
+    List<String>? mediaPaths,
+    String? scheduledFor,
+  }) async {
+    final dto = await _client.posts.createPost(
+      content: content,
+      mediaPaths: mediaPaths,
+      scheduledFor: scheduledFor,
+    );
+    return PostMapper.fromCreateDto(dto);
   }
 
   @override
@@ -37,5 +46,10 @@ class PostsRepositoryImpl implements IPostsRepository {
   @override
   Future<void> deletePost(String id) async {
     await _client.posts.deletePost(id);
+  }
+
+  @override
+  Future<void> publishPost({required String id, required String pageId}) async {
+    await _client.posts.publishPost(id: id, pageId: pageId);
   }
 }
