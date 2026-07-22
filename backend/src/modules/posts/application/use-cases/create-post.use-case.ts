@@ -2,13 +2,16 @@ import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { UseCase } from 'common/interfaces/use-case.interface';
 import { Result, err, ok } from 'common/types/result';
+import { MediaStorageService } from '../../../media/media-storage.service';
 import { Post, PostStatus } from '../../domain/entities/post.entity';
+import { PostMedia } from '../../domain/entities/post-media.entity';
 import { PostRepository, POST_REPOSITORY } from '../../domain/repositories/post.repository';
 
 export interface CreatePostInput {
   userId: string;
   content: string;
   scheduledFor?: Date;
+  mediaPaths?: string[];
 }
 
 export interface CreatePostOutput {
@@ -22,6 +25,7 @@ export class CreatePostUseCase implements UseCase<CreatePostInput, Result<Create
   constructor(
     @Inject(POST_REPOSITORY)
     private readonly postRepository: PostRepository,
+    private readonly mediaStorage: MediaStorageService,
   ) {}
 
   async execute(input: CreatePostInput): Promise<Result<CreatePostOutput>> {
@@ -42,7 +46,28 @@ export class CreatePostUseCase implements UseCase<CreatePostInput, Result<Create
       now,
     );
 
-    await this.postRepository.save(post);
+    const rawPaths = input.mediaPaths ?? [];
+    let validatedPaths: string[] = [];
+    if (rawPaths.length > 0) {
+      try {
+        validatedPaths = rawPaths.map((p) => this.mediaStorage.assertSafeExistingUploadPath(p));
+      } catch (e) {
+        return err(e instanceof Error ? e : new Error('Invalid media path'));
+      }
+    }
+
+    try {
+      if (validatedPaths.length === 0) {
+        await this.postRepository.save(post);
+      } else {
+        const media = validatedPaths.map(
+          (path, index) => new PostMedia(randomUUID(), post.id, 'PHOTO', path, index, now),
+        );
+        await this.postRepository.saveWithMedia(post, media);
+      }
+    } catch (e) {
+      return err(e instanceof Error ? e : new Error('Failed to save post'));
+    }
 
     return ok({
       id: post.id,
