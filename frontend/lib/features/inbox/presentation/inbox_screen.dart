@@ -1,0 +1,174 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:social_post_saas/l10n/app_localizations.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/config/app_flags.dart';
+import '../../../core/design/app_spacing.dart';
+import '../../../core/di/service_locator.dart';
+import '../../../core/networking/api_client.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_feedback.dart';
+import '../../integrations/domain/entities/page.dart';
+import '../../integrations/presentation/active_page_cubit.dart';
+import '../domain/use_cases/list_conversations_use_case.dart';
+import '../domain/use_cases/simulate_incoming_message_use_case.dart';
+import 'inbox_cubit.dart';
+
+class InboxScreen extends StatelessWidget {
+  const InboxScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) {
+        final cubit = InboxCubit(getIt<ListConversationsUseCase>());
+        final page = context.read<ActivePageCubit>().state;
+        cubit.load(pageId: page?.id);
+        return cubit;
+      },
+      child: BlocListener<ActivePageCubit, ConnectedPage?>(
+        listener: (context, page) {
+          context.read<InboxCubit>().load(pageId: page?.id);
+        },
+        child: const _InboxView(),
+      ),
+    );
+  }
+}
+
+class _InboxView extends StatelessWidget {
+  const _InboxView();
+
+  Future<void> _simulate(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final page = context.read<ActivePageCubit>().state;
+    if (page == null) {
+      AppAlerts.showInfo(context, l10n.simulateNeedPage);
+      return;
+    }
+    try {
+      await getIt<SimulateIncomingMessageUseCase>().execute(
+        text: l10n.simulateMessageBody,
+        pageId: page.id,
+        customerName: l10n.simulateCustomerName,
+      );
+      if (!context.mounted) return;
+      await context.read<InboxCubit>().load(pageId: page.id);
+      if (!context.mounted) return;
+      AppAlerts.showSuccess(context, l10n.simulateSuccess);
+    } on DioException catch (e) {
+      if (!context.mounted) return;
+      AppAlerts.showError(context, messageFromDioError(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final semantic = AppSemanticColors.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.inboxTitle),
+        actions: [
+          if (AppFlags.simulatorEnabled)
+            IconButton(
+              icon: const Icon(Icons.bug_report_outlined),
+              tooltip: l10n.simulateMessage,
+              onPressed: () => _simulate(context),
+            ),
+        ],
+      ),
+      body: BlocBuilder<ActivePageCubit, ConnectedPage?>(
+        builder: (context, page) {
+          if (page == null) {
+            return AppEmptyState(
+              title: l10n.inboxTitle,
+              hint: l10n.inboxNeedPage,
+              icon: Icons.link_off,
+            );
+          }
+          return BlocBuilder<InboxCubit, InboxState>(
+            builder: (context, state) {
+              return switch (state) {
+                InboxInitial() || InboxLoading() => const AppSkeletonList(),
+                InboxFailure(:final message, :final offline) => AppErrorView(
+                    message: offline ? l10n.offlineTitle : message,
+                    offline: offline,
+                    offlineTitle: l10n.offlineTitle,
+                    offlineHint: l10n.offlineHint,
+                    retryLabel: l10n.retry,
+                    onRetry: () =>
+                        context.read<InboxCubit>().load(pageId: page.id),
+                  ),
+                InboxLoaded(:final conversations) => RefreshIndicator(
+                    onRefresh: () =>
+                        context.read<InboxCubit>().load(pageId: page.id),
+                    child: conversations.isEmpty
+                        ? ListView(
+                            children: [
+                              SizedBox(
+                                height:
+                                    MediaQuery.sizeOf(context).height * 0.6,
+                                child: AppEmptyState(
+                                  title: l10n.inboxEmptyTitle,
+                                  hint: l10n.inboxEmptyHint,
+                                ),
+                              ),
+                            ],
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.all(AppSpacing.sm),
+                            itemCount: conversations.length,
+                            separatorBuilder: (_, __) =>
+                                const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final c = conversations[index];
+                              final initial = c.customerName.isNotEmpty
+                                  ? c.customerName.characters.first
+                                      .toUpperCase()
+                                  : '?';
+                              return ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.md,
+                                  vertical: AppSpacing.sm,
+                                ),
+                                leading: CircleAvatar(
+                                  backgroundColor: semantic.unread
+                                      .withValues(alpha: 0.15),
+                                  foregroundColor: semantic.unread,
+                                  child: Text(initial),
+                                ),
+                                title: Text(
+                                  c.customerName,
+                                  style: c.unreadCount > 0
+                                      ? const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        )
+                                      : null,
+                                ),
+                                subtitle: Text(c.status),
+                                trailing: c.unreadCount > 0
+                                    ? Badge(
+                                        label: Text('${c.unreadCount}'),
+                                        backgroundColor: semantic.unread,
+                                      )
+                                    : null,
+                                onTap: () => context.push(
+                                  '/inbox/${c.id}',
+                                  extra: c.customerName,
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+              };
+            },
+          );
+        },
+      ),
+    );
+  }
+}
