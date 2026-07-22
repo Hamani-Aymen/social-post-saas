@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Post } from '../domain/entities/post.entity';
+import { PostMedia } from '../domain/entities/post-media.entity';
 import { PostRepository } from '../domain/repositories/post.repository';
 
 /**
@@ -19,9 +20,15 @@ import { PostRepository } from '../domain/repositories/post.repository';
 @Injectable()
 export class InMemoryPostRepository implements PostRepository {
   private readonly items = new Map<string, Post>();
+  private readonly mediaByPost = new Map<string, PostMedia[]>();
 
   async save(post: Post): Promise<void> {
     this.items.set(post.id, post);
+  }
+
+  async saveWithMedia(post: Post, media: PostMedia[]): Promise<void> {
+    this.items.set(post.id, post);
+    this.mediaByPost.set(post.id, media);
   }
 
   async findById(id: string): Promise<Post | null> {
