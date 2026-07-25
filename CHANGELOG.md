@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **SPS-17**: `npm run start:dev:tunnel` — starts Nest watch + static ngrok from `NGROK_DOMAIN` / `FACEBOOK_OAUTH_REDIRECT_URI` ([`backend/scripts/start-dev-with-tunnel.js`](backend/scripts/start-dev-with-tunnel.js)); expanded [`backend/.env.example`](backend/.env.example); runbook + Meta process docs updated.
+
 - **SPS-17**: Meta API operating process — [`docs/operational/meta-api-operating-process.md`](docs/operational/meta-api-operating-process.md) (community myths vs official docs; always-on local stack).
 - **SPS-17**: Real Messenger webhook receive — `rawBody` + `X-Hub-Signature-256`, `ReceiveIncomingMessageUseCase` (dedupe by `metaMessageId`), customer name via Graph profile.
 - **SPS-17**: Facebook Login OAuth (backend-driven) — `FacebookAuth` model, `GET .../oauth/url` + `.../oauth/callback`, long-lived token wired into list/connect Pages; Dellali “Connect with Facebook” (`url_launcher`).

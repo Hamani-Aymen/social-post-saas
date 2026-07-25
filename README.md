@@ -140,8 +140,10 @@ When you propose a plan or submit a change, you should be able to explicitly sta
 cd backend
 npm install
 # Copy and configure .env (APP_PORT, DATABASE_URL, JWT_SECRET, etc.)
-npx prisma migrate dev
+npx prisma migrate deploy
 npm run start:dev
+# Meta OAuth / Messenger webhooks (Nest + static ngrok):
+# npm run start:dev:tunnel
 ```
 
 API base: `http://localhost:<APP_PORT>/api/v1`
