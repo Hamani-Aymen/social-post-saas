@@ -38,7 +38,7 @@ export class MessengerWebhookController {
     if (mode === 'subscribe' && verifyToken === expected) {
       return challenge ?? '';
     }
-    return 'forbidden';
+    throw new ForbiddenException('Invalid verification token');
   }
 
   @HttpPost()
