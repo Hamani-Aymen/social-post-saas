@@ -98,6 +98,23 @@ describe('ReceiveIncomingMessageUseCase', () => {
     expect(messages.save).not.toHaveBeenCalled();
   });
 
+  it('always runs dedupe lookup for empty metaMessageId (non-empty text)', async () => {
+    const result = await useCase.execute({
+      platformPageId: 'platform-page-1',
+      customerPsid: 'psid_9',
+      text: 'Bonjour',
+      metaMessageId: '',
+      timestamp: new Date('2026-07-20T12:00:00Z'),
+    });
+
+    expect(messages.findByMetaMessageId).toHaveBeenCalledWith('');
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.stored).toBe(true);
+    }
+    expect(messages.save).toHaveBeenCalledTimes(1);
+  });
+
   it('ignores unknown pages', async () => {
     pages.findByPlatformPageId.mockResolvedValue(null);
 

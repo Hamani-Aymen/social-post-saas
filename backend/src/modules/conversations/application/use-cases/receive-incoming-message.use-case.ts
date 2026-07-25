@@ -60,16 +60,14 @@ export class ReceiveIncomingMessageUseCase implements UseCase<
       return ok({ stored: false, reason: 'empty_text' });
     }
 
-    if (input.metaMessageId) {
-      const existing = await this.messageRepository.findByMetaMessageId(input.metaMessageId);
-      if (existing) {
-        return ok({
-          stored: false,
-          reason: 'duplicate',
-          conversationId: existing.conversationId,
-          messageId: existing.id,
-        });
-      }
+    const existing = await this.messageRepository.findByMetaMessageId(input.metaMessageId);
+    if (existing) {
+      return ok({
+        stored: false,
+        reason: 'duplicate',
+        conversationId: existing.conversationId,
+        messageId: existing.id,
+      });
     }
 
     const page = await this.pageRepository.findByPlatformPageId(input.platformPageId);
