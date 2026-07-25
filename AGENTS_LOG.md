@@ -6,6 +6,32 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-07-25 — SPS-17 prototype merge cleanup
+
+### Goal
+
+Make `feature/SPS-17-v1-prototype` honest and mergeable as a friend-demo prototype: two webhook correctness fixes, track `.env.example`, align stale discovery/catalog docs, verification evidence.
+
+### Done
+
+- Webhook GET verify: throw `ForbiddenException` (HTTP 403) on bad token; unit tests for challenge + 403
+- Receive path: always run `metaMessageId` dedupe (removed redundant truthy `if`); empty-string + non-empty-text unit test
+- `backend/.gitignore`: `!.env.example` so example is trackable; `.env` remains ignored
+- Doc drift: `DISCOVERY_CHECKLIST` Gate 3.3/11 + Implementation row; `FEATURE_CATALOG` present+receive
+- CHANGELOG/AGENTS_LOG reconcile for `.env.example` trackability overclaim; verification doc with raw pastes
+
+### Note
+
+- HMAC on POST still only when `FACEBOOK_APP_SECRET` is set (ADR-010 L56) — tracking `.env.example` with commented secret does **not** enable HMAC
+- Owner: stage/commit (no agent git mutate); open PR to `develop` as prototype
+
+### Verify
+
+- `npm run verify:backend` — **passed** (17 suites / 64 tests; format, lint, typecheck, arch, circular)
+- See [`docs/ai/SPS-17-v1-prototype-verification.md`](docs/ai/SPS-17-v1-prototype-verification.md)
+
+---
+
 ## Session: 2026-07-25 — Dev tunnel script (Nest + ngrok)
 
 ### Goal
@@ -16,7 +42,7 @@ Stop running ngrok in a separate terminal every time the API starts for Meta OAu
 
 - Added `backend/scripts/start-dev-with-tunnel.js` and `npm run start:dev:tunnel`
 - Domain from `NGROK_DOMAIN` or hostname of `FACEBOOK_OAUTH_REDIRECT_URI`
-- Expanded `backend/.env.example`; updated messenger OAuth runbook + Meta operating process
+- Expanded `backend/.env.example` on disk (was gitignored by `backend/.gitignore` `.env.*` until prototype merge cleanup un-ignored it); updated messenger OAuth runbook + Meta operating process
 - Cleartext LAN allowlist: `172.16.2.61` for current Wi‑Fi friend-test IP
 
 ### Note

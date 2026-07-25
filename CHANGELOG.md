@@ -9,10 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **SPS-17**: `npm run start:dev:tunnel` — starts Nest watch + static ngrok from `NGROK_DOMAIN` / `FACEBOOK_OAUTH_REDIRECT_URI` ([`backend/scripts/start-dev-with-tunnel.js`](backend/scripts/start-dev-with-tunnel.js)); expanded [`backend/.env.example`](backend/.env.example); runbook + Meta process docs updated.
+- **SPS-17**: Tracked [`backend/.env.example`](backend/.env.example) (was on disk but gitignored by `backend/.gitignore` `.env.*`; now un-ignored via `!.env.example`). HMAC still **off until** `FACEBOOK_APP_SECRET` is set (ADR-010).
+- **SPS-17**: Messenger webhook verify handshake returns **403** on bad verify token (`ForbiddenException`); controller unit tests.
+- **SPS-17**: Verification doc [`docs/ai/SPS-17-v1-prototype-verification.md`](docs/ai/SPS-17-v1-prototype-verification.md).
+- **SPS-17**: `npm run start:dev:tunnel` — starts Nest watch + static ngrok from `NGROK_DOMAIN` / `FACEBOOK_OAUTH_REDIRECT_URI` ([`backend/scripts/start-dev-with-tunnel.js`](backend/scripts/start-dev-with-tunnel.js); runbook + Meta process docs updated).
 
 - **SPS-17**: Meta API operating process — [`docs/operational/meta-api-operating-process.md`](docs/operational/meta-api-operating-process.md) (community myths vs official docs; always-on local stack).
-- **SPS-17**: Real Messenger webhook receive — `rawBody` + `X-Hub-Signature-256`, `ReceiveIncomingMessageUseCase` (dedupe by `metaMessageId`), customer name via Graph profile.
+- **SPS-17**: Real Messenger webhook receive — `rawBody` + `X-Hub-Signature-256` (when `FACEBOOK_APP_SECRET` set), `ReceiveIncomingMessageUseCase` (always dedupe by `metaMessageId`), customer name via Graph profile.
 - **SPS-17**: Facebook Login OAuth (backend-driven) — `FacebookAuth` model, `GET .../oauth/url` + `.../oauth/callback`, long-lived token wired into list/connect Pages; Dellali “Connect with Facebook” (`url_launcher`).
 - **SPS-17**: Real reply polish — map Messenger 24h RESPONSE-window Graph errors to readable copy.
 - **SPS-17**: Runbook [`docs/operational/messenger-oauth-runbook.md`](docs/operational/messenger-oauth-runbook.md) (ngrok static domain, webhook, page subscription, tester account).
@@ -39,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **SPS-17**: Prototype merge cleanup — webhook verify fails with HTTP 403 (was string body + 200); receive path always runs `metaMessageId` dedupe (removed redundant truthy guard); `DISCOVERY_CHECKLIST` / `FEATURE_CATALOG` aligned to present+receive.
 - **SPS-17**: Pre-commit quality — create-post media path validation (`assertSafeExistingUploadPath`); post+media `$transaction` via `saveWithMedia`; publish claim (`publishing`|`published` only, failed allows retry); Meta-success local-save failures no longer mark target `failed`; reject ARCHIVED+markRead; `PublishPostResponseDto`; WebP magic RIFF+WEBP; inbox thread receives `customerName` via go_router `extra`.
 - **SPS-17**: [`SCOPE.md`](docs/product/SCOPE.md) + [`PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md) — real adapter / OAuth / webhook / i18n marked; simulator gated by env/debug.
 - **Dellali:** Android `applicationId`/`namespace` → `app.dellali.mobile` (**hard break** — uninstall prior `com.example.social_post_saas` installs); app label `Dellali`; cleartext via scoped `network_security_config.xml`; release R8 + optional `key.properties` signing.
