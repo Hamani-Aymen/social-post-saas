@@ -189,3 +189,21 @@ Following this guide strictly is part of that responsibility.
 - Active automation work: `feature/SPS-19-dev-automation-stack` (dev tooling, Cursor config, architecture gates).
 - Scope authority chain: `DISCOVERY_CHECKLIST.md` (readiness) → `SCOPE.md` (in/out) → `PRODUCT_DEFINITION.md` (vision).
 - Commit messages use `SPS-XX <type>(<scope>): <description>`; allowed types match [`commitlint.config.js`](../commitlint.config.js) at repo root (includes `build`, `ci`, `revert`).
+
+## Cursor Cloud specific instructions
+
+Scope: the runnable/testable product in Cloud is the **backend NestJS API** (`backend/`). The Flutter app (`frontend/`) needs the Android SDK + an emulator, which are not installed in the Cloud VM, so full UI E2E is out of scope here; the API is fully exercisable via HTTP and Swagger.
+
+- **PostgreSQL is native, not Docker.** Docker is not installed in the Cloud VM, so `npm run db:up`/`db:down`/`db:logs` (which wrap `docker compose`) do **not** work. A native PostgreSQL 16 cluster is used instead, configured on port **5433** with the same credentials as `docker-compose.yml` (`admin` / `admin_password` / `social_post`) so the documented `DATABASE_URL` is unchanged. Start it with `sudo pg_ctlcluster 16 main start` (check with `pg_lsclusters`); the cluster data + the 5433 port setting persist in the VM snapshot but the service may need starting after a fresh boot.
+- **`backend/.env` is required and gitignored** — the app throws on boot if these are missing. It is not committed, so recreate it if absent:
+  ```
+  APP_PORT=3000
+  DATABASE_URL=postgresql://admin:admin_password@localhost:5433/social_post
+  JWT_SECRET=dev-secret-change-me
+  JWT_ACCESS_EXPIRATION=60m
+  ```
+  Note `JWT_ACCESS_EXPIRATION` is required by `auth.module.ts` (JWT `signOptions.expiresIn`) in addition to the three vars named in the README quickstart.
+- **Apply migrations after the DB is up:** from `backend/`, `npx prisma migrate deploy` (use `prisma migrate dev` only when authoring new migrations).
+- **Run the API (dev):** `cd backend && npm run start:dev`. Base URL `http://localhost:3000/api/v1`; Swagger UI at `http://localhost:3000/api/docs`; health at `GET /api/v1/health`. All routes are versioned under `/api/v1`.
+- **Verify gate before pushing:** `npm run verify:backend` (aliases `backend` `validate:all`) — see `.cursor/rules/project-commands.mdc`. It runs on non-`main`/`develop` branches via the Husky pre-push hook; it needs only `prisma generate` (no live DB), since the Jest suite is pure unit tests.
+- **Watch-mode gotcha:** reinstalling `backend/node_modules` (e.g. `npm ci`) while `npm run start:dev` is running can surface a transient `tsc` "type library 'jest'" error; restart `start:dev` and it compiles clean.
