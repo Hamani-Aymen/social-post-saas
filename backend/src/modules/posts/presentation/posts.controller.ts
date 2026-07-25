@@ -28,29 +28,18 @@ import { FindPostsByUserUseCase } from '../application/use-cases/find-posts-by-u
 import { FindPostByIdUseCase } from '../application/use-cases/find-post-by-id.use-case';
 import { DeletePostUseCase } from '../application/use-cases/delete-post.use-case';
 import { UpdatePostUseCase } from '../application/use-cases/update-post.use-case';
+import { PublishPostUseCase } from '../application/use-cases/publish-post.use-case';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { GetPostsQueryDto } from './dto/get-posts-query.dto';
+import { PublishPostDto } from './dto/publish-post.dto';
+import { PublishPostResponseDto } from './dto/publish-post-response.dto';
 import { CreatePostResponseDto } from './dto/create-post-response.dto';
 import { PostResponseDto } from './dto/post-response.dto';
 import { UpdatePostResponseDto } from './dto/update-post-response.dto';
 import { PaginatedPostsResponseDto } from './dto/paginated-posts-response.dto';
 import { DeletePostResponseDto } from './dto/delete-post-response.dto';
 
-/**
- * PostsController — presentation layer for the posts bounded context.
- *
- * RESPONSIBILITIES (thin controller rule):
- *   - Parse and validate HTTP inputs (via NestJS pipes and DTOs).
- *   - Delegate all business logic to use cases.
- *   - Translate use-case Results into HTTP responses or exceptions.
- *
- * The controller must NOT contain business rules.
- *
- * SOURCES:
- *   - NestJS Controllers: https://docs.nestjs.com/controllers
- *   - NestJS Guards:      https://docs.nestjs.com/guards
- */
 @ApiTags('posts')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Missing, invalid, or expired token.' })
@@ -63,17 +52,19 @@ export class PostsController {
     private readonly findPostByIdUseCase: FindPostByIdUseCase,
     private readonly updatePostUseCase: UpdatePostUseCase,
     private readonly deletePostUseCase: DeletePostUseCase,
+    private readonly publishPostUseCase: PublishPostUseCase,
   ) {}
 
   @HttpPost()
   @ApiOperation({ summary: 'Create a post (DRAFT, or SCHEDULED if scheduledFor is set)' })
   @ApiCreatedResponse({ type: CreatePostResponseDto })
   @ApiBadRequestResponse({ description: 'Validation or domain error creating the post.' })
-  async create(@CurrentUser() user: any, @Body() dto: CreatePostDto) {
+  async create(@CurrentUser() user: { id: string }, @Body() dto: CreatePostDto) {
     const result = await this.createPostUseCase.execute({
       userId: user.id,
       content: dto.content,
       scheduledFor: dto.scheduledFor ? new Date(dto.scheduledFor) : undefined,
+      mediaPaths: dto.mediaPaths,
     });
 
     if (!result.ok) {
@@ -82,25 +73,11 @@ export class PostsController {
     return result.value;
   }
 
-  /**
-   * Returns a paginated list of the current user's posts.
-   *
-   * Query parameters (all optional, validated by GetPostsQueryDto):
-   *   ?page=1    – 1-indexed page number (default: 1, min: 1)
-   *   ?limit=20  – items per page       (default: 20, min: 1, max: 100)
-   *
-   * Response shape:
-   *   { posts: PostResponse[], meta: PaginationMeta }
-   *
-   * HTTP 200 is returned even when `page` exceeds available data — the posts
-   * array will simply be empty. This is intentional: "no results on this page"
-   * is not an error, it is a valid empty page.
-   */
   @Get()
   @ApiOperation({ summary: "List the current user's posts (paginated)" })
   @ApiOkResponse({ type: PaginatedPostsResponseDto })
   @ApiBadRequestResponse({ description: 'Invalid query or domain error listing posts.' })
-  async findAll(@CurrentUser() user: any, @Query() query: GetPostsQueryDto) {
+  async findAll(@CurrentUser() user: { id: string }, @Query() query: GetPostsQueryDto) {
     const result = await this.findPostsUseCase.execute({
       userId: user.id,
       page: query.page,
@@ -112,10 +89,10 @@ export class PostsController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Get a single post by id' })
+  @ApiOperation({ summary: 'Get a single post by id (includes media and targets)' })
   @ApiOkResponse({ type: PostResponseDto })
   @ApiNotFoundResponse({ description: 'Post not found or not owned by the user.' })
-  async findOne(@CurrentUser() user: any, @Param('id') id: string) {
+  async findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     const result = await this.findPostByIdUseCase.execute({
       postId: id,
       userId: user.id,
@@ -127,12 +104,41 @@ export class PostsController {
     return result.value;
   }
 
+  @HttpPost(':id/publish')
+  @ApiOperation({ summary: 'Publish a post to a connected Facebook Page (sync)' })
+  @ApiOkResponse({ type: PublishPostResponseDto })
+  @ApiBadRequestResponse({ description: 'Publish failed or invalid pageId.' })
+  @ApiNotFoundResponse({ description: 'Post or Page not found.' })
+  async publish(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body() dto: PublishPostDto,
+  ) {
+    const result = await this.publishPostUseCase.execute({
+      userId: user.id,
+      postId: id,
+      pageId: dto.pageId,
+    });
+
+    if (!result.ok) {
+      if (result.error.message.includes('not found')) {
+        throw new NotFoundException(result.error.message);
+      }
+      throw new BadRequestException(result.error.message);
+    }
+    return result.value;
+  }
+
   @Patch(':id')
   @ApiOperation({ summary: 'Update a post (content and/or schedule)' })
   @ApiOkResponse({ type: UpdatePostResponseDto })
   @ApiNotFoundResponse({ description: 'Post not found.' })
   @ApiBadRequestResponse({ description: 'Validation or domain error updating the post.' })
-  async update(@CurrentUser() user: any, @Param('id') id: string, @Body() dto: UpdatePostDto) {
+  async update(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body() dto: UpdatePostDto,
+  ) {
     const result = await this.updatePostUseCase.execute({
       postId: id,
       userId: user.id,
@@ -158,7 +164,7 @@ export class PostsController {
   @ApiOperation({ summary: 'Delete a post' })
   @ApiOkResponse({ type: DeletePostResponseDto })
   @ApiBadRequestResponse({ description: 'Domain error deleting the post.' })
-  async remove(@CurrentUser() user: any, @Param('id') id: string) {
+  async remove(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     const result = await this.deletePostUseCase.execute({
       postId: id,
       userId: user.id,

@@ -1,30 +1,39 @@
 import { CreatePostUseCase } from './create-post.use-case';
 import { PostRepository } from '../../domain/repositories/post.repository';
+import { MediaStorageService } from '../../../media/media-storage.service';
 import { Post } from '../../domain/entities/post.entity';
 
 describe('CreatePostUseCase', () => {
   let useCase: CreatePostUseCase;
   let mockRepository: jest.Mocked<PostRepository>;
+  let mockMediaStorage: {
+    assertSafeExistingUploadPath: jest.Mock;
+  };
 
   beforeEach(() => {
     mockRepository = {
       save: jest.fn(),
+      saveWithMedia: jest.fn(),
       findById: jest.fn(),
       findByUserId: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
     };
-    useCase = new CreatePostUseCase(mockRepository);
+    mockMediaStorage = {
+      assertSafeExistingUploadPath: jest.fn((p: string) => p),
+    };
+    useCase = new CreatePostUseCase(
+      mockRepository,
+      mockMediaStorage as unknown as MediaStorageService,
+    );
   });
 
   it('should create a draft post', async () => {
-    // Act
     const result = await useCase.execute({
       userId: 'user-123',
       content: 'Hello World',
     });
 
-    // Assert
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.status).toBe('DRAFT');
@@ -34,16 +43,51 @@ describe('CreatePostUseCase', () => {
       expect(savedPost.userId).toBe('user-123');
       expect(savedPost.content).toBe('Hello World');
     }
+    expect(mockRepository.saveWithMedia).not.toHaveBeenCalled();
+  });
+
+  it('should attach media paths when provided', async () => {
+    const pathA = 'uploads/11111111-1111-1111-1111-111111111111.jpg';
+    const pathB = 'uploads/22222222-2222-2222-2222-222222222222.jpg';
+    mockMediaStorage.assertSafeExistingUploadPath
+      .mockReturnValueOnce(pathA)
+      .mockReturnValueOnce(pathB);
+
+    const result = await useCase.execute({
+      userId: 'user-123',
+      content: 'With photos',
+      mediaPaths: [pathA, pathB],
+    });
+
+    expect(result.ok).toBe(true);
+    expect(mockRepository.saveWithMedia).toHaveBeenCalledTimes(1);
+    const [, savedMedia] = mockRepository.saveWithMedia.mock.calls[0];
+    expect(savedMedia).toHaveLength(2);
+    expect(savedMedia[0].path).toBe(pathA);
+    expect(mockMediaStorage.assertSafeExistingUploadPath).toHaveBeenCalledTimes(2);
   });
 
   it('should return error for empty content', async () => {
-    // Act
     const result = await useCase.execute({
       userId: 'user-123',
       content: '   ',
     });
 
-    // Assert
     expect(result.ok).toBe(false);
+  });
+
+  it('should return error for invalid media path', async () => {
+    mockMediaStorage.assertSafeExistingUploadPath.mockImplementation(() => {
+      throw new Error('Invalid media path');
+    });
+
+    const result = await useCase.execute({
+      userId: 'user-123',
+      content: 'Bad media',
+      mediaPaths: ['uploads/evil.jpg'],
+    });
+
+    expect(result.ok).toBe(false);
+    expect(mockRepository.saveWithMedia).not.toHaveBeenCalled();
   });
 });

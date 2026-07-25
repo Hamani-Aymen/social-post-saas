@@ -45,3 +45,15 @@ Thumbs.db
 # npm — root lockfile is tracked for Husky/commitlint pinning
 # backend/package-lock.json is tracked separately under backend/
 node_modules/
+
+# Local media uploads (prototype)
+backend/uploads/
+
+# Local Flutter UI screenshots (not product assets)
+/flutter_0*.png
+
+# Android release signing (never commit)
+frontend/android/key.properties
+frontend/android/*.jks
+frontend/android/*.keystore
+

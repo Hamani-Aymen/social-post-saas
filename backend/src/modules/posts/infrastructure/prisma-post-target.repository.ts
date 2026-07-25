@@ -11,7 +11,6 @@ import { PostTargetRepository } from '../domain/repositories/post-target.reposit
 export class PrismaPostTargetRepository implements PostTargetRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // Triggering re-index for Prisma types
   async save(target: PostTarget): Promise<void> {
     await this.prisma.postTarget.upsert({
       where: { id: target.id },
@@ -20,42 +19,43 @@ export class PrismaPostTargetRepository implements PostTargetRepository {
         postId: target.postId,
         platform: target.platform,
         status: target.status.toUpperCase() as PrismaPostTargetStatus,
+        pageId: target.pageId,
+        platformPostId: target.platformPostId,
+        errorMessage: target.errorMessage,
       },
       update: {
         status: target.status.toUpperCase() as PrismaPostTargetStatus,
+        pageId: target.pageId,
+        platformPostId: target.platformPostId,
+        errorMessage: target.errorMessage,
       },
     });
   }
 
   async findById(id: string): Promise<PostTarget | null> {
-    const record = (await this.prisma.postTarget.findUnique({
-      where: { id },
-    })) as PrismaPostTarget | null;
+    const record = await this.prisma.postTarget.findUnique({ where: { id } });
     if (!record) return null;
-    return new PostTarget(
-      record.id,
-      record.postId,
-      record.platform,
-      '', // userId is not in DB yet for PostTarget, as it's linked via Post
-      record.status.toLowerCase() as PostTargetStatus,
-    );
+    return this.toEntity(record);
   }
 
   async findByPostId(postId: string): Promise<PostTarget[]> {
     const records = await this.prisma.postTarget.findMany({ where: { postId } });
-    return records.map(
-      (record: PrismaPostTarget) =>
-        new PostTarget(
-          record.id,
-          record.postId,
-          record.platform,
-          '',
-          record.status.toLowerCase() as PostTargetStatus,
-        ),
-    );
+    return records.map((record) => this.toEntity(record));
   }
 
   async delete(id: string): Promise<void> {
     await this.prisma.postTarget.delete({ where: { id } });
+  }
+
+  private toEntity(record: PrismaPostTarget): PostTarget {
+    return new PostTarget(
+      record.id,
+      record.postId,
+      record.platform,
+      record.status.toLowerCase() as PostTargetStatus,
+      record.pageId,
+      record.platformPostId,
+      record.errorMessage,
+    );
   }
 }

@@ -6,6 +6,244 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-07-25 — SPS-17 prototype merge cleanup
+
+### Goal
+
+Make `feature/SPS-17-v1-prototype` honest and mergeable as a friend-demo prototype: two webhook correctness fixes, track `.env.example`, align stale discovery/catalog docs, verification evidence.
+
+### Done
+
+- Webhook GET verify: throw `ForbiddenException` (HTTP 403) on bad token; unit tests for challenge + 403
+- Receive path: always run `metaMessageId` dedupe (removed redundant truthy `if`); empty-string + non-empty-text unit test
+- `backend/.gitignore`: `!.env.example` so example is trackable; `.env` remains ignored
+- Doc drift: `DISCOVERY_CHECKLIST` Gate 3.3/11 + Implementation row; `FEATURE_CATALOG` present+receive
+- CHANGELOG/AGENTS_LOG reconcile for `.env.example` trackability overclaim; verification doc with raw pastes
+
+### Note
+
+- HMAC on POST still only when `FACEBOOK_APP_SECRET` is set (ADR-010 L56) — tracking `.env.example` with commented secret does **not** enable HMAC
+- Owner: stage/commit (no agent git mutate); open PR to `develop` as prototype
+
+### Verify
+
+- `npm run verify:backend` — **passed** (17 suites / 64 tests; format, lint, typecheck, arch, circular)
+- See [`docs/ai/SPS-17-v1-prototype-verification.md`](docs/ai/SPS-17-v1-prototype-verification.md)
+
+---
+
+## Session: 2026-07-25 — Dev tunnel script (Nest + ngrok)
+
+### Goal
+
+Stop running ngrok in a separate terminal every time the API starts for Meta OAuth / Messenger.
+
+### Done
+
+- Added `backend/scripts/start-dev-with-tunnel.js` and `npm run start:dev:tunnel`
+- Domain from `NGROK_DOMAIN` or hostname of `FACEBOOK_OAUTH_REDIRECT_URI`
+- Expanded `backend/.env.example` on disk (was gitignored by `backend/.gitignore` `.env.*` until prototype merge cleanup un-ignored it); updated messenger OAuth runbook + Meta operating process
+- Cleartext LAN allowlist: `172.16.2.61` for current Wi‑Fi friend-test IP
+
+### Note
+
+- This machine did not have `ngrok` on PATH when scripting; install CLI + authtoken before `start:dev:tunnel` works
+- Keep `npm run start:dev` for LAN-only (no Meta tunnel)
+
+### Verify
+
+- With ngrok installed: `cd backend && npm run start:dev:tunnel` → Nest on :3000 + https://$NGROK_DOMAIN
+- Flutter: `flutter run -d BIBAAYXW5DAY7XGY --dart-define=API_BASE_URL=http://172.16.2.61:3000/api/v1`
+
+---
+
+## Session: 2026-07-22 — Pre-commit quality align (Batch B)
+
+### Goal
+
+Align docs + CodeRabbit fixes before human commit/push of SPS-17 prototype.
+
+### Done
+
+- Media: WebP RIFF+WEBP detection; `assertSafeExistingUploadPath` (resolve + uploads prefix + uuid filename + exists)
+- Create post: validate paths via MediaStorage; `PostRepository.saveWithMedia` + Prisma `$transaction` (post+media only)
+- Publish: app-level claim (`publishing`|`published`); failed allows retry; catch only around Meta call; post-Meta DB failure logs, does not mark `failed`
+- Conversations: reject ARCHIVED + markRead together
+- Swagger: `PublishPostResponseDto` on publish endpoint
+- Flutter: pass `customerName` via go_router `extra` into thread screen
+- Docs: PRODUCT_ROADMAP/SCOPE (prior), CHANGELOG, gitignore `/flutter_0*.png`
+
+### Deferred (owner-locked)
+
+- Reply queue/worker (Phase 3 BullMQ)
+- Media `userId` ownership table
+- DB unique publish index / P2002
+
+### Verify
+
+- Run `npm run verify:backend`; Flutter analyze + arb/color gates
+
+---
+
+## Session: 2026-07-20 — Meta API operating process (docs)
+
+### Goal
+
+Turn common Meta API “war stories” into a Dellali-specific process aligned with official docs.
+
+### Done
+
+- Added [`docs/operational/meta-api-operating-process.md`](docs/operational/meta-api-operating-process.md): myth vs reality table, credential map, Processes A–D (first-time / daily / messaging rules / App Review later)
+- Linked from runbook, ADR-010, integrations.md, CHANGELOG
+
+### Key corrections vs viral tips
+
+- Verify token ≠ Page access token
+- `pages_messaging` works in Development for **role users**; Advanced Access is for non-role customers
+- Page tokens from long-lived user tokens normally do not time-expire; user long-lived ≈ 60 days
+- Queues/rate-limit backoff deferred to Phase 3
+
+---
+
+## Session: 2026-07-20 — Real Messenger receive + reply + OAuth
+
+### Goal
+
+Close the Meta loop: signed webhook → inbox, real reply path polish, Facebook OAuth so Page connect works without hand-pasted tokens.
+
+### Done
+
+- Webhook: Nest `rawBody: true`, HMAC verify, `ReceiveIncomingMessageUseCase`, payload parse (ignore echoes), dedupe, `PageRepository.findByPlatformPageId`
+- Reply: map 24h RESPONSE-window Graph errors in `RealFacebookAdapter`
+- OAuth: `FacebookAuth` Prisma model/migration; oauth/url + oauth/callback; long-lived exchange; list/connect use stored token
+- Flutter: `url_launcher`, Connect with Facebook button, FR/AR/EN l10n
+- Env placeholders + [`docs/operational/messenger-oauth-runbook.md`](docs/operational/messenger-oauth-runbook.md)
+- Docs: ADR-010, integrations.md, CHANGELOG, frontend README
+
+### Owner next (manual)
+
+Follow the runbook: static ngrok → Meta webhook + Login redirect → tester account → message Page → reply from Dellali.
+
+### Out of scope
+
+App Review / Live, friend’s Page, attachments, token refresh beyond ~60-day long-lived exchange.
+
+---
+
+## Session: 2026-07-20 — RealFacebookAdapter (solo env credentials)
+
+### Goal
+
+Wire Meta Graph behind existing `FacebookPort` after owner verified Graph publish in Explorer.
+
+### Done
+
+- `RealFacebookAdapter`: list pages (env Page or `/me/accounts`), text + multi-photo publish (`/me/feed` + unpublished photos), `sendMessage`
+- `FACEBOOK_ADAPTER=real` factory in `IntegrationsModule`
+- Unit tests with mocked `fetch`
+- `.env.example` placeholders; ADR-010 + integrations.md updated
+
+### Owner next
+
+1. Put Page id + token from `me/accounts` into `backend/.env`
+2. Set `FACEBOOK_ADAPTER=real`
+3. Restart Nest → Connect Page in Dellali → Publish
+
+### Deferred
+
+- OAuth Facebook Login in the app
+- Messenger webhook + ngrok
+- App Review / Live for other users
+
+---
+
+## Session: 2026-07-20 — Dellali production polish sweep
+
+### Goal
+
+Rebrand and polish the Flutter client for friend testing: design system, i18n, logging, release gates.
+
+### Done
+
+- Brand: Dellali logo, launcher icons, splash; `applicationId` → `app.dellali.mobile` (hard break)
+- Design system: `app_colors.dart` (only color literals), `AppTheme` light/dark, spacing, `AppLayout` breakpoints
+- Enforcement: `tool/check_color_literals.dart`, `tool/check_arb_parity.dart`, Flutter job in `pr-checks.yml`
+- i18n FR/AR/EN + RTL; Account language/theme pickers; Arabic ICU plurals for counts
+- Logger + structural Dio interceptor (no conversation body logging)
+- Shared AppLoading/Empty/Error + AppAlerts; Posts/Inbox Dio error mapping + offline state
+- Screen polish: login, posts, inbox, thread, account/connect, adaptive shell (rail on tablet)
+- `build_release.ps1` default-off simulator; `-IncludeSimulator` for friend-demo receive loop
+- Env-gated CORS (`shouldEnableCors`); ADR-011; network_security_config scoped to LAN IPs
+- `flutter analyze` clean; `flutter test` green
+
+### Owner follow-ups
+
+- Device smoke on tablet (uninstall old `com.example` app first)
+- Create + back up upload keystore (`android/key.properties.example`)
+- Friend APK: `cd frontend; .\tool\build_release.ps1 -IncludeSimulator`
+- Commit/push on `feature/SPS-17-v1-prototype`
+
+### Deferred (ADR-011)
+
+- Cert pinning, golden tests, flavors, Crashlytics/App Distribution, fvm pin
+
+---
+
+## Session: 2026-07-20 — SPS-17 backend + docs (v1 prototype one-sweep)
+
+### Goal
+
+Ship backend half of the present+receive prototype and codify owner scope decisions.
+
+### Done
+
+- Prisma migration `20260720120000_v1_prototype_pages_inbox_media`
+- Modules: `integrations` (FakeFacebookAdapter), `media`, `conversations` (+ webhook stub, APP_ENV-gated DevSimulatorController)
+- `PublishPostUseCase` + PostTarget/PostMedia wiring
+- Docs: ADR-010, SCOPE.md, PRODUCT_ROADMAP.md, integrations.md, .env.example
+- Backend gates: format, lint, typecheck, arch, circular, unit tests green
+
+### Key decisions
+
+- Fake adapter first; real Graph behind same port
+- Max-1 Page enforced in ConnectPageUseCase, not schema
+- Dev simulate endpoint absent from module graph unless APP_ENV=development
+
+### Follow-ups
+
+- Owner device smoke + commit/push
+- Meta Business Verification + pages_messaging Advanced Access (human)
+- Real Facebook adapter + OAuth; video; i18n
+
+---
+
+## Session: 2026-07-20 — SPS-17 Flutter v1 prototype (integrations, posts media, inbox)
+
+### Summary
+
+Implemented Flutter client for SPS-17 prototype against existing backend endpoints: extended hand-maintained `packages/api_client` (integrations, media multipart, conversations, publish); added `integrations` + `inbox` features; upgraded posts for multi-photo upload + publish; shell bottom nav Posts / Inbox / Account; DI wiring; `image_picker` dependency.
+
+### Changes Made
+
+- **api_client**: New DTOs + `IntegrationsApi`, `MediaApi`, `ConversationsApi`; `PostsApi.createPost` mediaPaths; `publishPost`
+- **integrations**: domain/data/presentation (`ConnectScreen`, `ActivePageCubit`, `AccountScreen`)
+- **inbox**: list, thread reply, archive, kDebugMode simulate incoming
+- **posts**: media/targets on entity; editor upload + publish; status chips
+- **routing**: `AppShell` + `StatefulShellRoute` tabs
+- **docs**: `frontend-flutter.md` routes; `CHANGELOG` / this log
+
+### Decisions
+
+- Domain Page entity named `ConnectedPage` to avoid clash with Flutter `Page`
+- Simulate-incoming lives on `ConversationsApi` (dev path) and is UI-gated with `kDebugMode`
+
+### Next Steps
+
+- Manual device smoke: connect fake page → upload photos → publish → inbox simulate
+- Owner: commit / PR when ready
+
+---
+
 ## Session: 2026-07-16 — SPS-9 review findings (OpenAPI, validation, session)
 
 ### Summary

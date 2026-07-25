@@ -5,9 +5,15 @@ abstract class IPostsRepository {
 
   Future<Post> getPost(String id);
 
-  Future<void> createPost(String content);
+  Future<CreatedPost> createPost(
+    String content, {
+    List<String>? mediaPaths,
+    String? scheduledFor,
+  });
 
   Future<void> updatePost(String id, String content);
 
   Future<void> deletePost(String id);
+
+  Future<void> publishPost({required String id, required String pageId});
 }

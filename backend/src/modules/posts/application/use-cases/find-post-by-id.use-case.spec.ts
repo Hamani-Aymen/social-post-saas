@@ -1,24 +1,27 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { FindPostByIdUseCase } from './find-post-by-id.use-case';
 import { POST_REPOSITORY } from '../../domain/repositories/post.repository';
+import { POST_MEDIA_REPOSITORY } from '../../domain/repositories/post-media.repository';
+import { POST_TARGET_REPOSITORY } from '../../domain/repositories/post-target.repository';
 import { Post } from '../../domain/entities/post.entity';
 
 describe('FindPostByIdUseCase', () => {
   let useCase: FindPostByIdUseCase;
-  let mockRepository: any;
+  let mockRepository: { findById: jest.Mock };
+  let mockMediaRepository: { findByPostId: jest.Mock };
+  let mockTargetRepository: { findByPostId: jest.Mock };
 
   beforeEach(async () => {
-    mockRepository = {
-      findById: jest.fn(),
-    };
+    mockRepository = { findById: jest.fn() };
+    mockMediaRepository = { findByPostId: jest.fn().mockResolvedValue([]) };
+    mockTargetRepository = { findByPostId: jest.fn().mockResolvedValue([]) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         FindPostByIdUseCase,
-        {
-          provide: POST_REPOSITORY,
-          useValue: mockRepository,
-        },
+        { provide: POST_REPOSITORY, useValue: mockRepository },
+        { provide: POST_MEDIA_REPOSITORY, useValue: mockMediaRepository },
+        { provide: POST_TARGET_REPOSITORY, useValue: mockTargetRepository },
       ],
     }).compile();
 
@@ -57,6 +60,8 @@ describe('FindPostByIdUseCase', () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.id).toBe('1');
+      expect(result.value.media).toEqual([]);
+      expect(result.value.targets).toEqual([]);
     }
   });
 });

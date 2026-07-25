@@ -35,24 +35,28 @@ Legend: **Must** (required for version) · **Should** · **Could** · **Won't** 
 
 ---
 
-## v1.0 — MVP wedge A (Facebook post only)
+## v1.0 — MVP wedge A (Facebook present + receive)
 
-| Feature                        | Priority      | Status        | Notes                                    |
-| ------------------------------ | ------------- | ------------- | ---------------------------------------- |
-| OAuth: Facebook Page           | Must          | Planned       | Meta Graph API — v1.0 only platform      |
-| Publish video now (sync API)   | Must          | Planned       | Not BullMQ                               |
-| `PostTarget` status in UI      | Must          | Planned       | PUBLISHED / FAILED                       |
-| Disconnect Facebook            | Should        | Planned       |                                          |
-| Publish image / carousel       | Could         | TBD           | Owner decision — see discovery checklist |
-| OAuth: Instagram Business      | Won't in v1.0 | —             | v1.0.1                                   |
-| OAuth: TikTok                  | Won't in v1.0 | —             | v1.0.2                                   |
-| Unified inbox                  | Won't         | —             | v1.2 wedge B                             |
-| WhatsApp / Viber               | Won't         | —             | v1.2+                                    |
-| Ad boosting proxy              | Won't         | —             | v2+ wedge C                              |
-| AI features                    | Won't         | —             | Long-term                                |
-| LinkedIn                       | Won't         | —             | Wrong prior assumption                   |
-| Idempotency on publish (Redis) | Could         | Won't in v1.0 | Phase 3 / v1.1                           |
-| Schedule for later             | Won't         | —             | v1.1 + Phase 3                           |
+> Aligns with [`SCOPE.md`](./SCOPE.md) (owner 2026-07-20): Facebook Page publish + Messenger inbox. Status reflects SPS-17 prototype (friend-demo), not production Meta App Review.
+
+| Feature                        | Priority      | Status        | Notes                                       |
+| ------------------------------ | ------------- | ------------- | ------------------------------------------- |
+| OAuth: Facebook Page           | Must          | In progress   | Backend-driven OAuth + Connect UI (ADR-010) |
+| Publish multi-photo (sync API) | Must          | In progress   | Video deferred in prototype                 |
+| Messenger inbox receive/reply  | Must          | In progress   | Webhook + Flutter inbox                     |
+| `PostTarget` status in UI      | Must          | In progress   | PUBLISHED / FAILED chips                    |
+| Disconnect Facebook            | Should        | In progress   | Connect screen                              |
+| Publish video now (sync API)   | Must          | Deferred      | Prototype ships multi-photo first           |
+| OAuth: Instagram Business      | Won't in v1.0 | —             | v1.0.1                                      |
+| OAuth: TikTok                  | Won't in v1.0 | —             | v1.0.2                                      |
+| Multi-page UI switcher         | Won't in v1.0 | —             | Schema supports N; UI max 1                 |
+| Unified inbox (IG/WA)          | Won't         | —             | v1.2 wedge B                                |
+| WhatsApp / Viber               | Won't         | —             | v1.2+                                       |
+| Ad boosting proxy              | Won't         | —             | v2+ wedge C                                 |
+| AI features                    | Won't         | —             | Long-term                                   |
+| LinkedIn                       | Won't         | —             | Wrong prior assumption                      |
+| Idempotency on publish (Redis) | Could         | Won't in v1.0 | Phase 3 / v1.1                              |
+| Schedule for later             | Won't         | —             | v1.1 + Phase 3                              |
 
 ---
 

@@ -1,0 +1,260 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { readFile } from 'fs/promises';
+import { basename, join, isAbsolute } from 'path';
+import {
+  AvailablePage,
+  FacebookPort,
+  PublishPostInput,
+  PublishPostResult,
+  SendMessageInput,
+  SendMessageResult,
+} from '../domain/ports/facebook.port';
+
+const GRAPH_VERSION = 'v25.0';
+const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_VERSION}`;
+
+interface GraphErrorBody {
+  error?: { message?: string; type?: string; code?: number; error_subcode?: number };
+}
+
+interface MeAccountsResponse {
+  data?: Array<{
+    id: string;
+    name: string;
+    access_token: string;
+  }>;
+}
+
+interface GraphIdResponse {
+  id?: string;
+}
+
+/**
+ * Real Meta Graph adapter for solo/dev testing.
+ *
+ * Credential modes (env):
+ * 1. FACEBOOK_PAGE_ID + FACEBOOK_PAGE_ACCESS_TOKEN → single Page (fastest solo path)
+ * 2. FACEBOOK_USER_ACCESS_TOKEN → GET /me/accounts
+ *
+ * Publish uses Page token with `/me/...` endpoints (Page token scopes to that Page).
+ */
+@Injectable()
+export class RealFacebookAdapter implements FacebookPort {
+  private readonly logger = new Logger(RealFacebookAdapter.name);
+
+  async listAvailablePages(userAccessToken?: string): Promise<AvailablePage[]> {
+    // OAuth long-lived user token takes precedence over env Page credentials.
+    const oauthToken = userAccessToken?.trim();
+    if (oauthToken) {
+      return this.listViaUserToken(oauthToken);
+    }
+
+    const pageId = process.env.FACEBOOK_PAGE_ID?.trim();
+    const pageToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
+    if (pageId && pageToken) {
+      const name = process.env.FACEBOOK_PAGE_NAME?.trim() || 'Connected Page';
+      return [{ platformPageId: pageId, name, accessToken: pageToken }];
+    }
+
+    const envUserToken = process.env.FACEBOOK_USER_ACCESS_TOKEN?.trim();
+    if (!envUserToken) {
+      throw new Error(
+        'Real Facebook adapter: complete Facebook OAuth, or set FACEBOOK_PAGE_ID + ' +
+          'FACEBOOK_PAGE_ACCESS_TOKEN, or FACEBOOK_USER_ACCESS_TOKEN',
+      );
+    }
+
+    return this.listViaUserToken(envUserToken);
+  }
+
+  async resolveCustomerName(pageAccessToken: string, customerPsid: string): Promise<string> {
+    const fallback = `Client ${customerPsid.slice(-4) || '0000'}`;
+    try {
+      const url =
+        `${GRAPH_BASE}/${encodeURIComponent(customerPsid)}` +
+        `?fields=first_name,last_name&access_token=${encodeURIComponent(pageAccessToken)}`;
+      const data = await this.graphGet<{ first_name?: string; last_name?: string }>(url);
+      const name = [data.first_name, data.last_name].filter(Boolean).join(' ').trim();
+      return name || fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  private async listViaUserToken(token: string): Promise<AvailablePage[]> {
+    const url = `${GRAPH_BASE}/me/accounts?fields=id,name,access_token&access_token=${encodeURIComponent(token)}`;
+    const data = await this.graphGet<MeAccountsResponse>(url);
+    const pages = data.data ?? [];
+    if (pages.length === 0) {
+      throw new Error('No Facebook Pages returned for this user token');
+    }
+    return pages.map((p) => ({
+      platformPageId: p.id,
+      name: p.name,
+      accessToken: p.access_token,
+    }));
+  }
+
+  async publishPost(input: PublishPostInput): Promise<PublishPostResult> {
+    const token = input.pageAccessToken;
+    if (!token) {
+      throw new Error('Missing page access token');
+    }
+
+    if (input.photoPaths.length === 0) {
+      const result = await this.graphPostForm<GraphIdResponse>(`${GRAPH_BASE}/me/feed`, {
+        message: input.content,
+        access_token: token,
+      });
+      if (!result.id) {
+        throw new Error('Graph feed publish returned no id');
+      }
+      return { platformPostId: result.id };
+    }
+
+    const photoIds: string[] = [];
+    for (const relativePath of input.photoPaths) {
+      const absolute = this.resolvePath(relativePath);
+      const buffer = await readFile(absolute);
+      const photoId = await this.uploadUnpublishedPhoto(token, buffer, basename(absolute));
+      photoIds.push(photoId);
+    }
+
+    const fields: Record<string, string> = {
+      message: input.content,
+      access_token: token,
+    };
+    photoIds.forEach((id, index) => {
+      fields[`attached_media[${index}]`] = JSON.stringify({ media_fbid: id });
+    });
+
+    const result = await this.graphPostForm<GraphIdResponse>(`${GRAPH_BASE}/me/feed`, fields);
+    if (!result.id) {
+      throw new Error('Graph multi-photo publish returned no id');
+    }
+    return { platformPostId: result.id };
+  }
+
+  async sendMessage(input: SendMessageInput): Promise<SendMessageResult> {
+    // Token as query param — JSON-body access_token often triggers Meta (#-1).
+    const url =
+      `${GRAPH_BASE}/me/messages?access_token=` + encodeURIComponent(input.pageAccessToken);
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recipient: { id: input.customerPsid },
+          message: { text: input.text },
+          messaging_type: 'RESPONSE',
+        }),
+      });
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : String(err);
+      throw new Error(`Graph sendMessage network failure: ${reason}`);
+    }
+    const json = (await res.json()) as GraphErrorBody & { message_id?: string };
+    if (!res.ok || json.error) {
+      this.logger.warn(
+        `sendMessage failed status=${res.status} code=${json.error?.code} ` +
+          `subcode=${json.error?.error_subcode} msg=${json.error?.message ?? '(none)'}`,
+      );
+      throw new Error(this.mapSendMessageError(json.error, res.status));
+    }
+    if (!json.message_id) {
+      throw new Error('Graph sendMessage returned no message_id');
+    }
+    return { metaMessageId: json.message_id };
+  }
+
+  /**
+   * Map common Messenger Send API failures (esp. 24h RESPONSE window) to readable copy.
+   * Meta codes: 10 (permission), 551 / (#551) outside allowed window — message text varies.
+   */
+  private mapSendMessageError(error: GraphErrorBody['error'] | undefined, status: number): string {
+    const raw = error?.message ?? `Graph sendMessage failed (${status})`;
+    const code = error?.code;
+    const subcode = error?.error_subcode;
+    const lower = raw.toLowerCase();
+    const outsideWindow =
+      code === 10 ||
+      code === 551 ||
+      code === 1545041 ||
+      lower.includes('outside the allowed window') ||
+      lower.includes('message has been sent outside') ||
+      lower.includes('24 hour') ||
+      lower.includes('24-hour');
+    if (outsideWindow) {
+      return 'Customer must message first / reply window expired';
+    }
+    if (code === -1 || code === 1 || code === 2) {
+      return (
+        `${raw}` +
+        (subcode != null ? ` (subcode ${subcode})` : '') +
+        '. Reconnect the Page in Dellali to refresh the Page token, then retry. ' +
+        'Ensure the sender is an App Tester and the Page is subscribed to messages.'
+      );
+    }
+    return subcode != null ? `${raw} (code ${code}, subcode ${subcode})` : raw;
+  }
+
+  private async uploadUnpublishedPhoto(
+    pageAccessToken: string,
+    buffer: Buffer,
+    filename: string,
+  ): Promise<string> {
+    const form = new FormData();
+    // Uint8Array view satisfies BlobPart without relying on Buffer typings in DOM lib.
+    form.append('source', new Blob([new Uint8Array(buffer)]), filename);
+    form.append('published', 'false');
+    form.append('access_token', pageAccessToken);
+
+    const res = await fetch(`${GRAPH_BASE}/me/photos`, {
+      method: 'POST',
+      body: form,
+    });
+    const json = (await res.json()) as GraphErrorBody & GraphIdResponse;
+    if (!res.ok || json.error) {
+      throw new Error(json.error?.message ?? `Graph photo upload failed (${res.status})`);
+    }
+    if (!json.id) {
+      throw new Error('Graph photo upload returned no id');
+    }
+    return json.id;
+  }
+
+  private resolvePath(relativeOrAbsolute: string): string {
+    if (isAbsolute(relativeOrAbsolute)) {
+      return relativeOrAbsolute;
+    }
+    return join(process.cwd(), relativeOrAbsolute);
+  }
+
+  private async graphGet<T>(url: string): Promise<T> {
+    const res = await fetch(url);
+    const json = (await res.json()) as T & GraphErrorBody;
+    if (!res.ok || json.error) {
+      const message = json.error?.message ?? `Graph GET failed (${res.status})`;
+      this.logger.warn(message);
+      throw new Error(message);
+    }
+    return json;
+  }
+
+  private async graphPostForm<T>(url: string, fields: Record<string, string>): Promise<T> {
+    const body = new URLSearchParams(fields);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    });
+    const json = (await res.json()) as T & GraphErrorBody;
+    if (!res.ok || json.error) {
+      const message = json.error?.message ?? `Graph POST failed (${res.status})`;
+      this.logger.warn(message);
+      throw new Error(message);
+    }
+    return json;
+  }
+}

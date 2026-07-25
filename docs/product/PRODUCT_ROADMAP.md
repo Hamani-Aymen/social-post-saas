@@ -27,10 +27,10 @@ This document is the **product track**: what we ship in each version so API and 
 | --------------- | --------------------- | ------------------------------------------------------------- |
 | v0.1            | Phase 1 complete      | API-only baseline                                             |
 | v0.2            | Phase 2 (in progress) | API polish + Android shell                                    |
-| v1.0            | Phase 2 (allowed)     | **MVP wedge A:** sync publish video to **Facebook Page only** |
-| v1.0.1          | Phase 2               | + Instagram                                                   |
+| v1.0            | Phase 2 (allowed)     | **Present + receive:** Facebook Page publish + Messenger inbox |
+| v1.0.1          | Phase 2               | + Instagram; multi-page switcher UI                           |
 | v1.0.2          | Phase 2               | + TikTok                                                      |
-| v1.1+           | Phase 3+              | Scheduled publish, Redis; inbox wedge B                       |
+| v1.1+           | Phase 3+              | Scheduled publish, Redis                                      |
 | v2.0+           | Product decision      | Ads proxy, store integration, AI                              |
 
 ---
@@ -81,50 +81,55 @@ This document is the **product track**: what we ship in each version so API and 
 
 ### Exit criteria
 
-- [ ] APK demo: register/login, list/create/edit/delete posts _(APK `assembleRelease` builds; interactive §5 device demo still owner — [`SPS-9-v02-apk-demo-verification.md`](../ai/SPS-9-v02-apk-demo-verification.md))_
+- [x] APK demo: register/login, list/create/edit/delete posts _(SPS-9 merged; device demo 2026-07-19)_
 - [x] Backend unit tests pass after refactors
 - [x] `CHANGELOG.md` and `AGENTS_LOG.md` updated
 
 ---
 
-## v1.0 — MVP: Facebook video post (wedge A)
+## v1.0 — MVP: Facebook present + receive (SPS-17 prototype)
 
-**Goal**: End-to-end **publish now** — one **video** to **Facebook Page** from Android.
+**Goal**: End-to-end **publish now** (multi-photo) **and** Messenger inbox (receive + reply) from Android.
 
-**Scope authority:** [`SCOPE.md`](./SCOPE.md) · **Readiness:** [`DISCOVERY_CHECKLIST.md`](./DISCOVERY_CHECKLIST.md) Gate 11  
-**Platform:** Facebook Page only (owner 2026-06-10)
+**Scope authority:** [`SCOPE.md`](./SCOPE.md) · **ADR:** [`ADR-010`](../adr/ADR-010-facebook-messenger-integration.md)  
+**Platform:** Facebook Page + Messenger (owner 2026-07-20) · `FACEBOOK_ADAPTER=fake|real`; App Review still required for non-role users
 
-> **Note:** Stashed LinkedIn spike superseded ([`ADR-001`](../adr/ADR-001-v1-social-platform.md)). Rewrite `integrations/` for Facebook on implementation branch. Instagram/TikTok → v1.0.1 / v1.0.2.
+> Stashed LinkedIn spike discarded. Real Graph adapter swaps behind `FacebookPort`. Instagram/WhatsApp/TikTok → v1.0.1+.
 
 ### API
 
-- [ ] `integrations/` module — Facebook Page OAuth, token storage, disconnect
-- [ ] `PublishPostUseCase` — **synchronous** publish to Facebook target
-- [ ] Endpoints: `GET /integrations/connected`, `POST /integrations/facebook/connect`, callback, `POST /posts/:id/publish`
-- [ ] Update `Post` + `PostTarget` status (`PUBLISHING` → `PUBLISHED` / `FAILED`)
-- [ ] Unit tests for `PublishPostUseCase` (mocked Facebook adapter)
-- [ ] E2e publish path (Facebook)
+- [x] `integrations/` — Page connect/select/list/disconnect + Facebook OAuth (`FACEBOOK_ADAPTER=fake|real`)
+- [x] `PublishPostUseCase` — sync publish with explicit `pageId` + `PostTarget`
+- [x] `media/` — multipart photo upload + static `/uploads`
+- [x] `conversations/` — list, messages, reply, archive; signed webhook receive; dedupe; dev simulate endpoint
+- [x] Schema: `Page`, `PostMedia`, `Conversation`, `Message`, `PostTarget.pageId`, `FacebookAuth`
+- [x] Real Facebook Graph adapter + OAuth callback (backend-driven browser Login)
+- [ ] Meta App Review / Business Verification (human, long pole)
+- [ ] Video publish path
 
 ### App (Android)
 
-- [ ] Connect Facebook Page (OAuth URL from API)
-- [ ] Post editor: attach video + **Publish to Facebook**
-- [ ] Publish status / error UX (SnackBars or status chip)
+- [x] Connect Page (OAuth + list; auto-select if 1; picker if 2+; v1 max 1 connected)
+- [x] Post editor: multi-photo + publish + status chips
+- [x] Inbox: list, thread, reply, archive; simulate when debug or `SIMULATOR_ENABLED`
+- [x] Bottom nav: Posts / Inbox / Account
+- [x] FR / AR / EN i18n scaffolding ([ADR-011](../adr/ADR-011-dellali-branding-design-system-i18n.md))
+- [x] Real Meta OAuth (browser handoff; not native deep-link SDK)
 
 ### Explicitly out of v1.0
 
-- Unified inbox (WhatsApp, Viber, DMs) — wedge B
-- Ad boosting / publicisation proxy — wedge C
-- AI features
+- Multi-page switcher UI (schema ready; UI in v1.0.1)
+- Ad boosting / publicisation proxy
+- AI features / order-state machine
 - `ecommerce-store-api` integration
 - BullMQ / scheduled publish (Phase 3 → v1.1)
 - Billing, teams, analytics dashboard
-- LinkedIn (wrong prior assumption)
+- LinkedIn
 
 ### Exit criteria
 
-- [ ] Demo: login → create post with video → connect Facebook → publish → status in API
-- [ ] [`SCOPE.md`](./SCOPE.md) success criteria met (engineering + optional seller validation)
+- [x] Demo: login → connect Page → multi-photo post → publish → real Messenger receive → reply _(owner-verified 2026-07-22; simulate remains for offline)_
+- [ ] [`SCOPE.md`](./SCOPE.md) success criteria met (friend/App Review path still open)
 
 ---
 
@@ -133,7 +138,7 @@ This document is the **product track**: what we ship in each version so API and 
 | Version | Theme                                                   | Depends on                                                                      |
 | ------- | ------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | v1.1    | Schedule post for later (background worker)             | Phase 3, [`background-jobs-roadmap.md`](../roadmaps/background-jobs-roadmap.md) |
-| v1.2    | Unified inbox (comments/DMs); WhatsApp/Viber            | Wedge B, platform APIs                                                          |
+| v1.2    | Expanded messaging channels; richer conversation tags   | WhatsApp / IG DM patterns from ADR-010                                          |
 | v1.3    | Media format adaptation (resize/transcode per platform) | Storage + processing decision                                                   |
 | v2.0    | Ad boosting proxy; `ecommerce-store-api` link; billing  | Product + legal review                                                          |
 

@@ -1,6 +1,43 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 const POST_STATUSES = ['DRAFT', 'SCHEDULED', 'PUBLISHED'] as const;
+
+export class PostMediaResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'PHOTO' })
+  type!: string;
+
+  @ApiProperty({ example: 'uploads/abc.jpg' })
+  path!: string;
+
+  @ApiProperty({ example: '/uploads/abc.jpg' })
+  url!: string;
+
+  @ApiProperty()
+  sortOrder!: number;
+}
+
+export class PostTargetResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ example: 'facebook' })
+  platform!: string;
+
+  @ApiProperty({ enum: ['PENDING', 'PUBLISHING', 'PUBLISHED', 'FAILED'] })
+  status!: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  pageId!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  platformPostId!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  errorMessage!: string | null;
+}
 
 /**
  * PostResponseDto — canonical read shape of a post.
@@ -28,4 +65,10 @@ export class PostResponseDto {
 
   @ApiProperty({ type: String, format: 'date-time' })
   createdAt!: string;
+
+  @ApiProperty({ type: [PostMediaResponseDto], required: false })
+  media?: PostMediaResponseDto[];
+
+  @ApiProperty({ type: [PostTargetResponseDto], required: false })
+  targets?: PostTargetResponseDto[];
 }

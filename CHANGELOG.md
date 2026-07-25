@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **SPS-17**: Tracked [`backend/.env.example`](backend/.env.example) (was on disk but gitignored by `backend/.gitignore` `.env.*`; now un-ignored via `!.env.example`). HMAC still **off until** `FACEBOOK_APP_SECRET` is set (ADR-010).
+- **SPS-17**: Messenger webhook verify handshake returns **403** on bad verify token (`ForbiddenException`); controller unit tests.
+- **SPS-17**: Verification doc [`docs/ai/SPS-17-v1-prototype-verification.md`](docs/ai/SPS-17-v1-prototype-verification.md).
+- **SPS-17**: `npm run start:dev:tunnel` — starts Nest watch + static ngrok from `NGROK_DOMAIN` / `FACEBOOK_OAUTH_REDIRECT_URI` ([`backend/scripts/start-dev-with-tunnel.js`](backend/scripts/start-dev-with-tunnel.js); runbook + Meta process docs updated).
+
+- **SPS-17**: Meta API operating process — [`docs/operational/meta-api-operating-process.md`](docs/operational/meta-api-operating-process.md) (community myths vs official docs; always-on local stack).
+- **SPS-17**: Real Messenger webhook receive — `rawBody` + `X-Hub-Signature-256` (when `FACEBOOK_APP_SECRET` set), `ReceiveIncomingMessageUseCase` (always dedupe by `metaMessageId`), customer name via Graph profile.
+- **SPS-17**: Facebook Login OAuth (backend-driven) — `FacebookAuth` model, `GET .../oauth/url` + `.../oauth/callback`, long-lived token wired into list/connect Pages; Dellali “Connect with Facebook” (`url_launcher`).
+- **SPS-17**: Real reply polish — map Messenger 24h RESPONSE-window Graph errors to readable copy.
+- **SPS-17**: Runbook [`docs/operational/messenger-oauth-runbook.md`](docs/operational/messenger-oauth-runbook.md) (ngrok static domain, webhook, page subscription, tester account).
+- **SPS-17**: `RealFacebookAdapter` — Meta Graph `listAvailablePages` / `publishPost` / `sendMessage`; select via `FACEBOOK_ADAPTER=real` + Page env credentials (solo/dev).
+- **Dellali polish:** Brand identity (logo, launcher icons, splash), design system (`app_colors` / `AppTheme` light+dark / spacing / `AppLayout` breakpoints), FR/AR/EN + RTL l10n, PII-safe structural HTTP logger, shared loading/error/empty widgets, Flutter CI job + color-literal / arb-parity gates, `tool/build_release.ps1` (`-IncludeSimulator` override), ADR-011.
+- **SPS-17**: Backend v1 prototype — Prisma models `Page`, `PostMedia`, `Conversation`, `Message`, `PostTarget.pageId`; modules `integrations`, `media`, `conversations`; `PublishPostUseCase`; fake `FacebookPort` adapter; dev-only simulate-incoming endpoint.
+- **SPS-17**: ADR-010 Facebook + Messenger integration (port/adapter, N-page negative scope, permission tracks, webhook contract).
+- **SPS-17**: Flutter v1 prototype — Facebook Page connect (`integrations`), multi-photo post create/publish, Messenger inbox (list/thread/reply/archive), bottom nav shell (Posts / Inbox / Account).
+- **SPS-17**: `packages/api_client` — `IntegrationsApi`, `MediaApi`, `ConversationsApi`; post media/targets DTOs; `publishPost`; multipart media upload.
+- **SPS-17**: `image_picker` dependency for multi-photo selection in post editor.
 - **SPS-9**: Backend OpenAPI export (`backend/openapi/openapi.json`, `npm run openapi:export`, Swagger UI at `/api/docs`).
 - **SPS-9**: Hand-maintained `frontend/packages/api_client` typed Dio client (mirrors OpenAPI spec).
 - **SPS-9**: ADR-009 Flutter migration — get_it DI, go_router, domain/use-cases, SessionNotifier cold-launch bootstrap.
@@ -25,6 +42,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **SPS-17**: Prototype merge cleanup — webhook verify fails with HTTP 403 (was string body + 200); receive path always runs `metaMessageId` dedupe (removed redundant truthy guard); `DISCOVERY_CHECKLIST` / `FEATURE_CATALOG` aligned to present+receive.
+- **SPS-17**: Pre-commit quality — create-post media path validation (`assertSafeExistingUploadPath`); post+media `$transaction` via `saveWithMedia`; publish claim (`publishing`|`published` only, failed allows retry); Meta-success local-save failures no longer mark target `failed`; reject ARCHIVED+markRead; `PublishPostResponseDto`; WebP magic RIFF+WEBP; inbox thread receives `customerName` via go_router `extra`.
+- **SPS-17**: [`SCOPE.md`](docs/product/SCOPE.md) + [`PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md) — real adapter / OAuth / webhook / i18n marked; simulator gated by env/debug.
+- **Dellali:** Android `applicationId`/`namespace` → `app.dellali.mobile` (**hard break** — uninstall prior `com.example.social_post_saas` installs); app label `Dellali`; cleartext via scoped `network_security_config.xml`; release R8 + optional `key.properties` signing.
+
+- **SPS-17**: [`docs/features/integrations.md`](docs/features/integrations.md) rewritten for fake-adapter prototype + inbox endpoints.
 - **SPS-9**: Flutter app migrated from ADR-005 (RepositoryProvider, Navigator 1.0) to ADR-009 stack.
 - **SPS-9**: `docs/features/auth.md` — register returns user DTO only; session via chained login.
 - [`frontend/README.md`](frontend/README.md) — APK build runbook and demo script link.

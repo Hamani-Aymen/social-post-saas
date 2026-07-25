@@ -10,8 +10,10 @@ import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('Social Post SaaS API')
-    .setDescription('v0.2 — auth + posts CRUD. v1.0 adds Facebook Page publish.')
-    .setVersion('0.2.0')
+    .setDescription(
+      'v1 prototype — auth, posts CRUD, Facebook Page connect (fake adapter), multi-photo publish, Messenger inbox.',
+    )
+    .setVersion('1.0.0-prototype')
     .addBearerAuth()
     .build();
 

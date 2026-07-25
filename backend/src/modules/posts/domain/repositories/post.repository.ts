@@ -1,4 +1,5 @@
 import { Post } from '../entities/post.entity';
+import { PostMedia } from '../entities/post-media.entity';
 
 /**
  * Domain repository interface for Post persistence.
@@ -15,6 +16,10 @@ import { Post } from '../entities/post.entity';
  */
 export interface PostRepository {
   save(post: Post): Promise<void>;
+
+  /** Persist post and media in one atomic unit (or fail entirely). */
+  saveWithMedia(post: Post, media: PostMedia[]): Promise<void>;
+
   findById(id: string): Promise<Post | null>;
 
   /**

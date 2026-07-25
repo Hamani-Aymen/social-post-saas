@@ -63,6 +63,61 @@ class CreatePostResponseDto {
   final String? scheduledFor;
 }
 
+class PostMediaDto {
+  PostMediaDto({
+    required this.id,
+    required this.type,
+    required this.path,
+    required this.url,
+    required this.sortOrder,
+  });
+
+  factory PostMediaDto.fromJson(Map<String, dynamic> json) {
+    return PostMediaDto(
+      id: json['id'] as String,
+      type: json['type'] as String,
+      path: json['path'] as String,
+      url: json['url'] as String,
+      sortOrder: (json['sortOrder'] as num).toInt(),
+    );
+  }
+
+  final String id;
+  final String type;
+  final String path;
+  final String url;
+  final int sortOrder;
+}
+
+class PostTargetDto {
+  PostTargetDto({
+    required this.id,
+    required this.platform,
+    required this.status,
+    required this.pageId,
+    required this.platformPostId,
+    required this.errorMessage,
+  });
+
+  factory PostTargetDto.fromJson(Map<String, dynamic> json) {
+    return PostTargetDto(
+      id: json['id'] as String,
+      platform: json['platform'] as String,
+      status: json['status'] as String,
+      pageId: json['pageId'] as String?,
+      platformPostId: json['platformPostId'] as String?,
+      errorMessage: json['errorMessage'] as String?,
+    );
+  }
+
+  final String id;
+  final String platform;
+  final String status;
+  final String? pageId;
+  final String? platformPostId;
+  final String? errorMessage;
+}
+
 class PostResponseDto {
   PostResponseDto({
     required this.id,
@@ -70,15 +125,25 @@ class PostResponseDto {
     required this.status,
     required this.scheduledFor,
     required this.createdAt,
+    this.media,
+    this.targets,
   });
 
   factory PostResponseDto.fromJson(Map<String, dynamic> json) {
+    final mediaJson = json['media'] as List<dynamic>?;
+    final targetsJson = json['targets'] as List<dynamic>?;
     return PostResponseDto(
       id: json['id'] as String,
       content: json['content'] as String,
       status: json['status'] as String,
       scheduledFor: json['scheduledFor'] as String?,
       createdAt: json['createdAt'] as String,
+      media: mediaJson
+          ?.map((e) => PostMediaDto.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      targets: targetsJson
+          ?.map((e) => PostTargetDto.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
   }
 
@@ -87,6 +152,59 @@ class PostResponseDto {
   final String status;
   final String? scheduledFor;
   final String createdAt;
+  final List<PostMediaDto>? media;
+  final List<PostTargetDto>? targets;
+}
+
+class PublishPostTargetDto {
+  PublishPostTargetDto({
+    required this.id,
+    required this.platform,
+    required this.status,
+    required this.pageId,
+    required this.platformPostId,
+    required this.errorMessage,
+  });
+
+  factory PublishPostTargetDto.fromJson(Map<String, dynamic> json) {
+    return PublishPostTargetDto(
+      id: json['id'] as String,
+      platform: json['platform'] as String,
+      status: json['status'] as String,
+      pageId: json['pageId'] as String?,
+      platformPostId: json['platformPostId'] as String?,
+      errorMessage: json['errorMessage'] as String?,
+    );
+  }
+
+  final String id;
+  final String platform;
+  final String status;
+  final String? pageId;
+  final String? platformPostId;
+  final String? errorMessage;
+}
+
+class PublishPostResponseDto {
+  PublishPostResponseDto({
+    required this.postId,
+    required this.status,
+    required this.target,
+  });
+
+  factory PublishPostResponseDto.fromJson(Map<String, dynamic> json) {
+    return PublishPostResponseDto(
+      postId: json['postId'] as String,
+      status: json['status'] as String,
+      target: PublishPostTargetDto.fromJson(
+        json['target'] as Map<String, dynamic>,
+      ),
+    );
+  }
+
+  final String postId;
+  final String status;
+  final PublishPostTargetDto target;
 }
 
 class UpdatePostResponseDto {
@@ -194,4 +312,162 @@ class UpdatePostDto {
     }
     return map;
   }
+}
+
+class AvailablePageDto {
+  AvailablePageDto({required this.platformPageId, required this.name});
+
+  factory AvailablePageDto.fromJson(Map<String, dynamic> json) {
+    return AvailablePageDto(
+      platformPageId: json['platformPageId'] as String,
+      name: json['name'] as String,
+    );
+  }
+
+  final String platformPageId;
+  final String name;
+}
+
+class ConnectedPageDto {
+  ConnectedPageDto({
+    required this.id,
+    required this.platformPageId,
+    required this.name,
+    required this.status,
+    required this.connectedAt,
+  });
+
+  factory ConnectedPageDto.fromJson(Map<String, dynamic> json) {
+    return ConnectedPageDto(
+      id: json['id'] as String,
+      platformPageId: json['platformPageId'] as String,
+      name: json['name'] as String,
+      status: json['status'] as String,
+      connectedAt: json['connectedAt'] as String,
+    );
+  }
+
+  final String id;
+  final String platformPageId;
+  final String name;
+  final String status;
+  final String connectedAt;
+}
+
+class DisconnectPageResponseDto {
+  DisconnectPageResponseDto({required this.success});
+
+  factory DisconnectPageResponseDto.fromJson(Map<String, dynamic> json) {
+    return DisconnectPageResponseDto(success: json['success'] as bool);
+  }
+
+  final bool success;
+}
+
+class MediaUploadDto {
+  MediaUploadDto({
+    required this.id,
+    required this.path,
+    required this.url,
+  });
+
+  factory MediaUploadDto.fromJson(Map<String, dynamic> json) {
+    return MediaUploadDto(
+      id: json['id'] as String,
+      path: json['path'] as String,
+      url: json['url'] as String,
+    );
+  }
+
+  final String id;
+  final String path;
+  final String url;
+}
+
+class ConversationDto {
+  ConversationDto({
+    required this.id,
+    required this.pageId,
+    required this.customerPsid,
+    required this.customerName,
+    required this.lastMessageAt,
+    required this.status,
+    required this.unreadCount,
+  });
+
+  factory ConversationDto.fromJson(Map<String, dynamic> json) {
+    return ConversationDto(
+      id: json['id'] as String,
+      pageId: json['pageId'] as String,
+      customerPsid: json['customerPsid'] as String,
+      customerName: json['customerName'] as String,
+      lastMessageAt: json['lastMessageAt'] as String,
+      status: json['status'] as String,
+      unreadCount: (json['unreadCount'] as num).toInt(),
+    );
+  }
+
+  final String id;
+  final String pageId;
+  final String customerPsid;
+  final String customerName;
+  final String lastMessageAt;
+  final String status;
+  final int unreadCount;
+}
+
+class MessageDto {
+  MessageDto({
+    required this.id,
+    required this.conversationId,
+    required this.direction,
+    required this.text,
+    required this.metaMessageId,
+    required this.sentAt,
+  });
+
+  factory MessageDto.fromJson(Map<String, dynamic> json) {
+    return MessageDto(
+      id: json['id'] as String,
+      conversationId: json['conversationId'] as String,
+      direction: json['direction'] as String,
+      text: json['text'] as String,
+      metaMessageId: json['metaMessageId'] as String?,
+      sentAt: json['sentAt'] as String,
+    );
+  }
+
+  final String id;
+  final String conversationId;
+  final String direction;
+  final String text;
+  final String? metaMessageId;
+  final String sentAt;
+}
+
+class SimulateIncomingResponseDto {
+  SimulateIncomingResponseDto({
+    required this.conversationId,
+    required this.messageId,
+  });
+
+  factory SimulateIncomingResponseDto.fromJson(Map<String, dynamic> json) {
+    return SimulateIncomingResponseDto(
+      conversationId: json['conversationId'] as String,
+      messageId: json['messageId'] as String,
+    );
+  }
+
+  final String conversationId;
+  final String messageId;
+}
+
+class UpdateConversationResponseDto {
+  UpdateConversationResponseDto({required this.success});
+
+  factory UpdateConversationResponseDto.fromJson(Map<String, dynamic> json) {
+    return UpdateConversationResponseDto(success: json['success'] as bool);
+  }
+
+  final bool success;
 }

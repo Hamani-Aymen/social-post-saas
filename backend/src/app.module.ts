@@ -5,6 +5,9 @@ import { HealthModule } from './modules/health/health.module';
 import { PostsModule } from './modules/posts/posts.module';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { IntegrationsModule } from './modules/integrations/integrations.module';
+import { MediaModule } from './modules/media/media.module';
+import { ConversationsModule } from './modules/conversations/conversations.module';
 
 @Module({
   imports: [
@@ -16,6 +19,9 @@ import { AuthModule } from './modules/auth/auth.module';
     PostsModule,
     UsersModule,
     AuthModule,
+    IntegrationsModule,
+    MediaModule,
+    ConversationsModule,
   ],
 })
 export class AppModule {}

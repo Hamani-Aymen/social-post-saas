@@ -1,3 +1,4 @@
+import '../entities/post.dart';
 import '../repositories/i_posts_repository.dart';
 
 class CreatePostUseCase {
@@ -5,5 +6,14 @@ class CreatePostUseCase {
 
   final IPostsRepository _repository;
 
-  Future<void> execute(String content) => _repository.createPost(content);
+  Future<CreatedPost> execute(
+    String content, {
+    List<String>? mediaPaths,
+    String? scheduledFor,
+  }) =>
+      _repository.createPost(
+        content,
+        mediaPaths: mediaPaths,
+        scheduledFor: scheduledFor,
+      );
 }
