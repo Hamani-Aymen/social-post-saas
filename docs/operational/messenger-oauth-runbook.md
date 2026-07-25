@@ -6,20 +6,39 @@ Manual steps to close the Meta loop on your machine. Code is already wired; this
 
 ## Prerequisites
 
-- Nest backend running on port `3000` (`cd backend && npm run start:dev`)
+- Nest backend on port `3000`:
+  - LAN / no Meta: `cd backend && npm run start:dev`
+  - Meta OAuth + Messenger webhooks: `cd backend && npm run start:dev:tunnel` (Nest + static ngrok together)
 - `FACEBOOK_ADAPTER=real` in `backend/.env`
 - Meta App in **Development** mode with you as admin/developer
 - A **second Facebook account** added under Meta App → App Roles → Roles → Testers (admin self-messages can be swallowed as echoes)
+- [ngrok](https://ngrok.com/download) CLI on PATH + `ngrok config add-authtoken <token>` (required for `start:dev:tunnel`)
 
 ## 1. Static ngrok domain
 
-1. Install [ngrok](https://ngrok.com/download) and sign in.
+1. Install [ngrok](https://ngrok.com/download) and sign in (`ngrok config add-authtoken …`).
 2. Claim a **free static domain** in the ngrok dashboard (survives restarts).
-3. Tunnel Nest:
+3. Put the hostname in `backend/.env` (no `https://`):
+
+```env
+NGROK_DOMAIN=<your-static-domain>.ngrok-free.dev
+FACEBOOK_OAUTH_REDIRECT_URI=https://<your-static-domain>.ngrok-free.dev/api/v1/integrations/facebook/oauth/callback
+```
+
+4. Start Nest **and** the tunnel with one command:
 
 ```bash
-ngrok http 3000 --domain=<your-static-domain>.ngrok-free.app
-# or (newer free hosts): --domain=<your-static-domain>.ngrok-free.dev
+cd backend
+npm run start:dev:tunnel
+```
+
+(`start:dev:tunnel` reads `NGROK_DOMAIN`, or the hostname from `FACEBOOK_OAUTH_REDIRECT_URI` if `NGROK_DOMAIN` is unset.)
+
+Manual equivalent (two terminals):
+
+```bash
+npm run start:dev
+ngrok http 3000 --domain=<your-static-domain>.ngrok-free.dev
 ```
 
 Public base: `https://<your-static-domain>.ngrok-free.app` (or `.ngrok-free.dev` — use exactly what ngrok prints).
@@ -30,13 +49,14 @@ Public base: `https://<your-static-domain>.ngrok-free.app` (or `.ngrok-free.dev`
 FACEBOOK_ADAPTER=real
 FACEBOOK_APP_ID=<from Meta App → Settings → Basic>
 FACEBOOK_APP_SECRET=<from Meta App → Settings → Basic>
-FACEBOOK_OAUTH_REDIRECT_URI=https://<your-static-domain>.ngrok-free.app/api/v1/integrations/facebook/oauth/callback
+NGROK_DOMAIN=<your-static-domain>.ngrok-free.dev
+FACEBOOK_OAUTH_REDIRECT_URI=https://<your-static-domain>.ngrok-free.dev/api/v1/integrations/facebook/oauth/callback
 MESSENGER_VERIFY_TOKEN=<pick-a-long-random-string>
 ```
 
 Optional fallback (until OAuth succeeds): `FACEBOOK_PAGE_ID` + `FACEBOOK_PAGE_ACCESS_TOKEN` (+ `FACEBOOK_PAGE_NAME`).
 
-Restart Nest after editing `.env`. Apply DB migration if not already:
+Restart with `npm run start:dev:tunnel` after editing `.env`. Apply DB migration if not already:
 
 ```bash
 cd backend
@@ -79,13 +99,13 @@ Expect `"success": true`.
 
 ## Troubleshooting
 
-| Symptom | Likely cause |
-|---------|----------------|
-| Webhook verify fails | `MESSENGER_VERIFY_TOKEN` mismatch or ngrok not pointing at Nest |
-| POST webhook 403 | Missing/wrong `FACEBOOK_APP_SECRET` (signature) |
-| Events never arrive | Page not subscribed via `subscribed_apps`, or wrong callback URL |
-| Inbox empty after messaging | Messaging from Page admin (echo) — use tester account |
-| OAuth “Invalid redirect” | Redirect URI not listed exactly in Facebook Login settings |
+| Symptom                     | Likely cause                                                          |
+| --------------------------- | --------------------------------------------------------------------- |
+| Webhook verify fails        | `MESSENGER_VERIFY_TOKEN` mismatch or ngrok not pointing at Nest       |
+| POST webhook 403            | Missing/wrong `FACEBOOK_APP_SECRET` (signature)                       |
+| Events never arrive         | Page not subscribed via `subscribed_apps`, or wrong callback URL      |
+| Inbox empty after messaging | Messaging from Page admin (echo) — use tester account                 |
+| OAuth “Invalid redirect”    | Redirect URI not listed exactly in Facebook Login settings            |
 | Connect lists env page only | No `FacebookAuth` row — complete OAuth first, or rely on env fallback |
 
 ## Out of scope (this runbook)

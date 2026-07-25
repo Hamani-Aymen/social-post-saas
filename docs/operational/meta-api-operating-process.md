@@ -10,16 +10,16 @@ Last reviewed against Meta docs: **2026-07-20**.
 
 ## Reality check on common “3 months of Meta” advice
 
-| Claim | Official / current reality | Dellali today |
-|-------|----------------------------|---------------|
-| Must verify `X-Hub-Signature-256` | Meta **strongly recommends** HMAC-SHA256 of the **raw** body with App Secret. App Review / security reviews expect it. | Implemented when `FACEBOOK_APP_SECRET` is set; reject 403 on mismatch |
-| Verify token = Page access token | **False.** Verify token is a **shared secret you invent** for the GET handshake only | Use a random `MESSENGER_VERIFY_TOKEN`, never `EAA…` tokens |
-| 24h messaging window is strict | **True.** Standard window = 24h after the person’s last message. Outside → tagged messages only (policy-bound) | Replies use `messaging_type: RESPONSE`; Graph window errors mapped to readable copy |
-| `HUMAN_AGENT` → 7 days | **True**, but: human agent only (not bots), App Review + Business Verification for the feature, non-promotional | **Deferred** — v1 stays inside 24h RESPONSE |
-| Encrypt tokens at rest | Expected for production / App Review; not a Graph runtime requirement for solo | **Deferred** — tokens in Postgres plaintext for prototype; never commit `.env` |
-| Long-lived user token ≈ 60 days | **True.** Page token obtained via `/me/accounts` from a **long-lived user** token normally **does not time-expire** (invalidated on revoke/password/role loss) | OAuth stores long-lived **user** token; connect stores **Page** token on `Page.accessToken` |
-| “`pages_messaging` doesn’t work in test” | **Misleading.** In **Development** + **Standard Access**, messaging works for people with an **app role** (admin/dev/tester) on your Page. **Advanced Access** is for customers with no role | Solo path: Development mode + Tester account |
-| Rate limits need queues | Real (e.g. Graph `613`); production should backoff / queue | **Phase 3** (no Redis/BullMQ yet). Sync HTTP only; surface clear errors |
+| Claim                                    | Official / current reality                                                                                                                                                                   | Dellali today                                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Must verify `X-Hub-Signature-256`        | Meta **strongly recommends** HMAC-SHA256 of the **raw** body with App Secret. App Review / security reviews expect it.                                                                       | Implemented when `FACEBOOK_APP_SECRET` is set; reject 403 on mismatch                       |
+| Verify token = Page access token         | **False.** Verify token is a **shared secret you invent** for the GET handshake only                                                                                                         | Use a random `MESSENGER_VERIFY_TOKEN`, never `EAA…` tokens                                  |
+| 24h messaging window is strict           | **True.** Standard window = 24h after the person’s last message. Outside → tagged messages only (policy-bound)                                                                               | Replies use `messaging_type: RESPONSE`; Graph window errors mapped to readable copy         |
+| `HUMAN_AGENT` → 7 days                   | **True**, but: human agent only (not bots), App Review + Business Verification for the feature, non-promotional                                                                              | **Deferred** — v1 stays inside 24h RESPONSE                                                 |
+| Encrypt tokens at rest                   | Expected for production / App Review; not a Graph runtime requirement for solo                                                                                                               | **Deferred** — tokens in Postgres plaintext for prototype; never commit `.env`              |
+| Long-lived user token ≈ 60 days          | **True.** Page token obtained via `/me/accounts` from a **long-lived user** token normally **does not time-expire** (invalidated on revoke/password/role loss)                               | OAuth stores long-lived **user** token; connect stores **Page** token on `Page.accessToken` |
+| “`pages_messaging` doesn’t work in test” | **Misleading.** In **Development** + **Standard Access**, messaging works for people with an **app role** (admin/dev/tester) on your Page. **Advanced Access** is for customers with no role | Solo path: Development mode + Tester account                                                |
+| Rate limits need queues                  | Real (e.g. Graph `613`); production should backoff / queue                                                                                                                                   | **Phase 3** (no Redis/BullMQ yet). Sync HTTP only; surface clear errors                     |
 
 Tag sunset note (Meta Send API docs): effective **2026-04-27**, `CONFIRMED_EVENT_UPDATE`, `ACCOUNT_UPDATE`, and `POST_PURCHASE_UPDATE` return error `100`. Prefer staying inside the 24h window for v1.
 
@@ -34,11 +34,11 @@ Customer (Tester FB) → Messenger → Meta → ngrok HTTPS → Nest webhook
   → seller reply → Graph Send API (Page token) → Messenger
 ```
 
-**Always-on local stack (you keep these three running):**
+**Always-on local stack (you keep these running):**
 
 1. Postgres (`npm run db:up`)
-2. Nest (`cd backend && npm run start:dev`) with `FACEBOOK_ADAPTER=real`
-3. Static ngrok: `ngrok http 3000 --domain=<your-static-domain>`
+2. Nest **+** static ngrok: `cd backend && npm run start:dev:tunnel` with `FACEBOOK_ADAPTER=real`  
+   (or `npm run start:dev` plus a separate `ngrok http 3000 --domain=<your-static-domain>` if you prefer two terminals)
 
 One-time Meta config (dashboard) does **not** auto-heal if you change domain/secret — re-run the runbook sections below when those change.
 
@@ -46,15 +46,15 @@ One-time Meta config (dashboard) does **not** auto-heal if you change domain/sec
 
 ## Credential map (do not mix these)
 
-| Env / field | What it is | Where from |
-|-------------|------------|------------|
-| `FACEBOOK_APP_ID` | App identity | Meta App → Settings → Basic |
-| `FACEBOOK_APP_SECRET` | Signs webhooks + OAuth code exchange | same (Show) |
-| `MESSENGER_VERIFY_TOKEN` | **Invented** string for GET webhook handshake | you choose; paste into Meta Webhooks UI |
-| `FACEBOOK_OAUTH_REDIRECT_URI` | Exact OAuth callback URL | `https://<ngrok>/api/v1/integrations/facebook/oauth/callback` |
-| `FACEBOOK_PAGE_ACCESS_TOKEN` | Optional fallback Page token | Graph `me/accounts` or Explorer (temporary) |
-| `Page.accessToken` (DB) | Long-lived Page token after connect | `/me/accounts` after OAuth |
-| `FacebookAuth.longLivedUserToken` | ~60-day user token | OAuth `fb_exchange_token` |
+| Env / field                       | What it is                                    | Where from                                                    |
+| --------------------------------- | --------------------------------------------- | ------------------------------------------------------------- |
+| `FACEBOOK_APP_ID`                 | App identity                                  | Meta App → Settings → Basic                                   |
+| `FACEBOOK_APP_SECRET`             | Signs webhooks + OAuth code exchange          | same (Show)                                                   |
+| `MESSENGER_VERIFY_TOKEN`          | **Invented** string for GET webhook handshake | you choose; paste into Meta Webhooks UI                       |
+| `FACEBOOK_OAUTH_REDIRECT_URI`     | Exact OAuth callback URL                      | `https://<ngrok>/api/v1/integrations/facebook/oauth/callback` |
+| `FACEBOOK_PAGE_ACCESS_TOKEN`      | Optional fallback Page token                  | Graph `me/accounts` or Explorer (temporary)                   |
+| `Page.accessToken` (DB)           | Long-lived Page token after connect           | `/me/accounts` after OAuth                                    |
+| `FacebookAuth.longLivedUserToken` | ~60-day user token                            | OAuth `fb_exchange_token`                                     |
 
 ---
 
@@ -73,16 +73,16 @@ Follow [`messenger-oauth-runbook.md`](messenger-oauth-runbook.md) in order:
 
 ## Process B — Daily “keep it alive” (semi-auto)
 
-| Step | Auto? | Action |
-|------|-------|--------|
-| DB + Nest | script/habit | Start stack; Nest loads `.env` |
-| ngrok | habit | Same `--domain=` as in `.env` / Meta |
-| Webhook GET verify | auto | Meta pings on save; Nest returns `hub.challenge` |
-| Webhook POST | auto | Signature → parse → store → **200** (even on ignore/dup) |
-| OAuth | user tap | Dellali “Connect with Facebook” → browser → callback stores user token |
-| Connect Page | user tap | Lists pages via stored user token (or env fallback) → stores Page token |
-| Inbox receive | auto | Tester messages Page → appears in Dellali |
-| Reply | auto (API) | Within 24h of last customer message |
+| Step               | Auto?        | Action                                                                  |
+| ------------------ | ------------ | ----------------------------------------------------------------------- |
+| DB + Nest + ngrok  | script/habit | `npm run start:dev:tunnel` (same `NGROK_DOMAIN` / redirect URI as Meta) |
+| ngrok alone        | optional     | Only if you run Nest via `start:dev` in a second terminal               |
+| Webhook GET verify | auto         | Meta pings on save; Nest returns `hub.challenge`                        |
+| Webhook POST       | auto         | Signature → parse → store → **200** (even on ignore/dup)                |
+| OAuth              | user tap     | Dellali “Connect with Facebook” → browser → callback stores user token  |
+| Connect Page       | user tap     | Lists pages via stored user token (or env fallback) → stores Page token |
+| Inbox receive      | auto         | Tester messages Page → appears in Dellali                               |
+| Reply              | auto (API)   | Within 24h of last customer message                                     |
 
 **Smoke test (2 minutes):**
 
@@ -95,7 +95,7 @@ Follow [`messenger-oauth-runbook.md`](messenger-oauth-runbook.md) in order:
 ## Process C — Hard rules while messaging
 
 1. **Always reply inside 24h** of the customer’s last inbound message (each inbound resets the window).
-2. If Graph returns window-closed / permission-style messaging errors → UI shows *Customer must message first / reply window expired*; ask customer to message again. Do **not** fake `HUMAN_AGENT` for automation.
+2. If Graph returns window-closed / permission-style messaging errors → UI shows _Customer must message first / reply window expired_; ask customer to message again. Do **not** fake `HUMAN_AGENT` for automation.
 3. Ignore **echoes** (`is_echo`) — already filtered in payload parse.
 4. Dedupe on `metaMessageId` — Meta retries; we must not double-insert.
 5. Never paste live tokens into chat, git, or screenshots.
@@ -119,15 +119,15 @@ When you want strangers’ Pages or production:
 
 ## Troubleshooting quick matrix
 
-| Symptom | Check |
-|---------|--------|
-| Webhook verify fails | `MESSENGER_VERIFY_TOKEN` ≠ Meta UI value; ngrok not on Nest |
-| POST 403 | Wrong/missing `FACEBOOK_APP_SECRET`; body not raw (Nest `rawBody: true`) |
-| No inbox events | Page not `subscribed_apps`; wrong callback; messaging as admin (echo) |
-| OAuth redirect error | URI must match **character-for-character** including `/api/v1/...` |
-| Reply fails after idle | 24h window; customer must message first |
-| Token / `#190` | Re-run OAuth; reconnect Page; check password/role revoke |
-| Rate limit `#613` | Slow down; production needs backoff/queue (Phase 3) |
+| Symptom                | Check                                                                    |
+| ---------------------- | ------------------------------------------------------------------------ |
+| Webhook verify fails   | `MESSENGER_VERIFY_TOKEN` ≠ Meta UI value; ngrok not on Nest              |
+| POST 403               | Wrong/missing `FACEBOOK_APP_SECRET`; body not raw (Nest `rawBody: true`) |
+| No inbox events        | Page not `subscribed_apps`; wrong callback; messaging as admin (echo)    |
+| OAuth redirect error   | URI must match **character-for-character** including `/api/v1/...`       |
+| Reply fails after idle | 24h window; customer must message first                                  |
+| Token / `#190`         | Re-run OAuth; reconnect Page; check password/role revoke                 |
+| Rate limit `#613`      | Slow down; production needs backoff/queue (Phase 3)                      |
 
 Official refs:
 
