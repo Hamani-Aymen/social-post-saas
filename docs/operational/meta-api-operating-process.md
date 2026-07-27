@@ -58,16 +58,32 @@ One-time Meta config (dashboard) does **not** auto-heal if you change domain/sec
 
 ---
 
+## Privacy Policy + Terms of Service (SPS-23 / W0-1)
+
+Hosted on GitHub Pages (separate repo `Hamani-Aymen/dellali-legal`, Algeria-scoped, EN+FR):
+
+| Field (Meta → App settings → Basic) | URL |
+| ----------------------------------- | --- |
+| Privacy Policy URL | https://hamani-aymen.github.io/dellali-legal/privacy.html |
+| Terms of Service URL | https://hamani-aymen.github.io/dellali-legal/terms.html |
+
+Same links appear on Dellali **Account** → Legal (opens in external browser).
+
+**Before App Review:** replace the placeholder User data deletion URL (do not leave `https://www.facebook.com/`) with a real Dellali deletion-instructions page when you add one.
+
+---
+
 ## Process A — First-time Meta wiring (manual, once per domain)
 
 Follow [`messenger-oauth-runbook.md`](messenger-oauth-runbook.md) in order:
 
 1. Claim **static** ngrok domain (URL must survive restarts).
 2. Fill `.env` (App ID/Secret, invent verify token, OAuth redirect = ngrok callback).
-3. Meta → Messenger → Webhooks: callback + verify token; subscribe **`messages`**.
-4. `POST /{page-id}/subscribed_apps?subscribed_fields=messages` with Page token.
-5. Facebook Login → Valid OAuth Redirect URIs = same callback URL.
-6. Add a **Tester** Facebook account (App Roles). Do not rely on Page-admin self-DMs (often echoes).
+3. Meta → App settings → Basic: paste Privacy + Terms URLs (table above).
+4. Meta → Messenger → Webhooks: callback + verify token; subscribe **`messages`**.
+5. `POST /{page-id}/subscribed_apps?subscribed_fields=messages` with Page token.
+6. Facebook Login → Valid OAuth Redirect URIs = same callback URL.
+7. Add a **Tester** Facebook account (App Roles). Do not rely on Page-admin self-DMs (often echoes).
 
 ---
 
