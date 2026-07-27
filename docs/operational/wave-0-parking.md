@@ -17,12 +17,12 @@
 
 ## Current path (until near prod)
 
-| Use                | Path                                                                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| API + Meta webhook | Local Nest + **static ngrok** ([`messenger-oauth-runbook.md`](./messenger-oauth-runbook.md))                                      |
-| Meta permissions   | **Standard Access** + **App Testers** ([`meta-api-operating-process.md`](./meta-api-operating-process.md) § Standard vs Advanced) |
-| Legal URLs         | GitHub Pages `dellali-legal` — Privacy + Terms live                                                                               |
-| Owned VPS / Oracle | **Parked** — see [SPS-67](https://hamaniaymen123.atlassian.net/browse/SPS-67)                                                     |
+| Use                | Path                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API + Meta webhook | Local Nest + **static ngrok** ([`messenger-oauth-runbook.md`](./messenger-oauth-runbook.md))                                                      |
+| Meta permissions   | **Standard Access** + **App Testers** ([`meta-api-operating-process.md`](./meta-api-operating-process.md) § Standard vs Advanced)                 |
+| Legal URLs         | GitHub Pages `dellali-legal` — Privacy + Terms live                                                                                               |
+| Owned VPS / Oracle | **Parked** — see [SPS-67](https://hamaniaymen123.atlassian.net/browse/SPS-67) · fit matrix [`prod-hosting-options.md`](./prod-hosting-options.md) |
 
 ---
 
@@ -58,7 +58,8 @@ Start work on SPS-67 when **any** of:
 2. **Hetzner Cloud**, then **Contabo** if payment blocked.
 3. **Friend VPS** — document owner, SSH, whether 80/443 can open for SPS-31.
 
-Deliverable when done: `docs/operational/prod-compute.md` inventory (no secrets) + Algeria payment or friend-access note.
+Deliverable when done: `docs/operational/prod-compute.md` inventory (no secrets) + Algeria payment or friend-access note.  
+Fit criteria (what can / cannot host Nest + Meta): [`prod-hosting-options.md`](./prod-hosting-options.md).
 
 **Out of scope on SPS-67:** Nest/TLS/webhook (SPS-31), managed Postgres (SPS-30).
 
