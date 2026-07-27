@@ -69,7 +69,26 @@ Hosted on GitHub Pages (separate repo `Hamani-Aymen/dellali-legal`, Algeria-scop
 
 Same links appear on Dellali **Account** → Legal (opens in external browser).
 
-**Before App Review:** replace the placeholder User data deletion URL (do not leave `https://www.facebook.com/`) with a real Dellali deletion-instructions page when you add one.
+**Data deletion instructions URL (Wave 0 — required before Live / App Review):** Meta App settings → Basic → **User data deletion** must **not** stay as `https://www.facebook.com/`. Tracked as a dedicated META ticket: static page in `dellali-legal` (same host as Privacy/ToS), e.g. `…/data-deletion.html`, then paste into that field. No Nest callback required for the cheap path.
+
+---
+
+## Standard vs Advanced Access (SPS-24 / W0-2)
+
+Official: [Access Levels](https://developers.facebook.com/docs/graph-api/overview/access-levels#advanced-access). Advanced Access requires [Business Verification](https://developers.facebook.com/docs/development/release/business-verification/).
+
+| Access | Who can grant / use permissions | Business Verification? |
+| ------ | ------------------------------- | ---------------------- |
+| **Standard** | Only people with an **app role** (admin / developer / tester) | **Not required** |
+| **Advanced** | Any app user (no role on the app) | **Required** (+ App Review per permission/feature) |
+
+### Dellali choice (owner 2026-07-27)
+
+- **Now:** stay on **Standard Access**. Friend demos = add people as Meta **App Testers** (and Page access as needed). Development mode + role users is enough for the SPS-17 prototype loop.
+- **SPS-24 Done as documented deferral:** no Algerian RC / NIF / tax / bank docs for now (owner is employee; formal registration deferred). App Dashboard → Settings → Basic often has **no Verification card** when the app is already linked to a Business (`business_id`); BV UI usually lives in Business Manager → Security Center — not pursued until Advanced Access is needed.
+- **Later:** first seller who must connect a Page **without** an app role → pursue Business Verification + Advanced Access (SPS-27) + screencast + live hardened webhook.
+
+Soft watch: if Meta’s BV flow later rejects `@gmail.com` for a **business-email** verification step, use a domain email then. Privacy Policy public contact may remain Gmail.
 
 ---
 
@@ -118,18 +137,20 @@ Follow [`messenger-oauth-runbook.md`](messenger-oauth-runbook.md) in order:
 
 ---
 
-## Process D — Before friends / Live / App Review (later)
+## Process D — Before Live / non-role users / App Review (later)
 
-Not required for solo Development testing of **your** Page with role users.
+**Not required** for Development + **Standard Access** + app-role / Tester users (current Dellali path).
 
-When you want strangers’ Pages or production:
+When you want strangers’ Pages or production (users **without** an app role):
 
-1. **Business Verification** early (slow).
-2. App Review screencast for `pages_messaging` (+ deps Meta lists, e.g. `business_management` where required).
-3. Encrypt tokens at rest; rotate App Secret procedure documented.
-4. Re-auth UX when long-lived **user** token nears expiry (~60 days) even if Page token is still valid for API calls.
-5. Rate-limit handling: backoff on `613`; queue outbound when Phase 3 unlocks Redis/BullMQ.
-6. Consider `HUMAN_AGENT` only for true human escalation after feature approval.
+1. **Data deletion instructions URL** live on GitHub Pages + pasted in Meta Basic (Wave 0 deletion ticket) — do this before Live even if BV is still deferred.
+2. **Business Verification** (slow; needs formal business docs Meta accepts) — only when requesting **Advanced Access**.
+3. App Review screencast for `pages_manage_posts` + `pages_messaging` (+ deps Meta lists) — SPS-27.
+4. Live hardened webhook (prod HTTPS, not only ngrok).
+5. Encrypt tokens at rest; rotate App Secret procedure documented.
+6. Re-auth UX when long-lived **user** token nears expiry (~60 days) even if Page token is still valid for API calls.
+7. Rate-limit handling: backoff on `613`; queue outbound when Phase 3 unlocks Redis/BullMQ.
+8. Consider `HUMAN_AGENT` only for true human escalation after feature approval.
 
 ---
 
@@ -151,4 +172,5 @@ Official refs:
 - [Send API / messaging window](https://developers.facebook.com/docs/messenger-platform/send-messages/)
 - [Long-lived tokens](https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived/)
 - [Access levels](https://developers.facebook.com/docs/graph-api/overview/access-levels/)
+- [Business Verification](https://developers.facebook.com/docs/development/release/business-verification/)
 - [HUMAN_AGENT feature](https://developers.facebook.com/docs/features-reference/human-agent/)
