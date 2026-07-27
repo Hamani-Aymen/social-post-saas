@@ -92,6 +92,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accountTitle => 'Compte';
 
   @override
+  String get legalSection => 'Mentions légales';
+
+  @override
+  String get privacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String get termsOfService => 'Conditions d’utilisation';
+
+  @override
   String get logout => 'Déconnexion';
 
   @override

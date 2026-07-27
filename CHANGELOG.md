@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **SPS-28 / SPS-67**: Hosting options **full catalog** — [`docs/operational/prod-hosting-options.md`](docs/operational/prod-hosting-options.md) (DZ VPS, DigitalOcean, Oracle, PaaS, Firebase/serverless as Compromise/No, tunnels, home lab). Fit vs Compromise vs Poor; owner may trade code for free tier case-by-case.
+- **SPS-28 / SPS-67**: Cross-station Wave 0 parking authority — [`docs/operational/wave-0-parking.md`](docs/operational/wave-0-parking.md). Prod compute deferred to [SPS-67](https://hamaniaymen123.atlassian.net/browse/SPS-67) (Oracle→Hetzner/Contabo→friend VPS when near prod); SPS-26/27/29 remain parked; SPS-28 branch merge closes META/docs work only.
+- **SPS-25**: App Review screencast script (photo path) — [`docs/operational/app-review-screencast-script.md`](docs/operational/app-review-screencast-script.md) (login → connect → publish photo → DM → reply; Tester self-sufficient; permission timestamp map for SPS-29/27).
+- **SPS-24**: Meta Standard vs Advanced Access documented; Business Verification **deferred** (Standard Access + App Testers) until first non-role seller; SPS-24 closed as documented deferral (no RC/NIF for now). See [`docs/operational/meta-api-operating-process.md`](docs/operational/meta-api-operating-process.md). Follow-up: [SPS-66](https://hamaniaymen123.atlassian.net/browse/SPS-66) data-deletion URL.
+- **SPS-23**: Dellali Account → Legal links (Privacy Policy + Terms of Service) open GitHub Pages URLs; Meta Basic settings documented in [`docs/operational/meta-api-operating-process.md`](docs/operational/meta-api-operating-process.md).
 - **SPS-17**: Tracked [`backend/.env.example`](backend/.env.example) (was on disk but gitignored by `backend/.gitignore` `.env.*`; now un-ignored via `!.env.example`). HMAC still **off until** `FACEBOOK_APP_SECRET` is set (ADR-010).
 - **SPS-17**: Messenger webhook verify handshake returns **403** on bad verify token (`ForbiddenException`); controller unit tests.
 - **SPS-17**: Verification doc [`docs/ai/SPS-17-v1-prototype-verification.md`](docs/ai/SPS-17-v1-prototype-verification.md).

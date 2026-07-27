@@ -104,7 +104,7 @@ This document is the **product track**: what we ship in each version so API and 
 - [x] `conversations/` — list, messages, reply, archive; signed webhook receive; dedupe; dev simulate endpoint
 - [x] Schema: `Page`, `PostMedia`, `Conversation`, `Message`, `PostTarget.pageId`, `FacebookAuth`
 - [x] Real Facebook Graph adapter + OAuth callback (backend-driven browser Login)
-- [ ] Meta App Review / Business Verification (human, long pole)
+- [ ] Meta App Review / Business Verification (human, long pole) — **BV deferred** while on Standard Access + Testers ([SPS-24](https://hamaniaymen123.atlassian.net/browse/SPS-24)); required before Advanced Access for non-role users
 - [ ] Video publish path
 
 ### App (Android)

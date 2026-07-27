@@ -90,6 +90,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountTitle => 'الحساب';
 
   @override
+  String get legalSection => 'القانونية';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get termsOfService => 'شروط الاستخدام';
+
+  @override
   String get logout => 'خروج';
 
   @override

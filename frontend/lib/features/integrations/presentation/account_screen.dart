@@ -1,15 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_post_saas/l10n/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/design/app_spacing.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/settings/app_preferences_controller.dart';
+import '../../../core/widgets/app_feedback.dart';
 import '../../auth/presentation/auth_cubit.dart';
 import 'connect_screen.dart';
 
+/// Hosted legal pages (SPS-23 / W0-1) — GitHub Pages, Algeria-scoped.
+const _privacyPolicyUrl =
+    'https://hamani-aymen.github.io/dellali-legal/privacy.html';
+const _termsOfServiceUrl =
+    'https://hamani-aymen.github.io/dellali-legal/terms.html';
+
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
+
+  Future<void> _openExternalUrl(BuildContext context, String url) async {
+    final l10n = AppLocalizations.of(context);
+    final uri = Uri.parse(url);
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!context.mounted) return;
+    if (!launched) {
+      AppAlerts.showError(context, l10n.couldNotOpenBrowser);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +110,24 @@ class AccountScreen extends StatelessWidget {
                 ),
               );
             },
+          ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Text(
+              l10n.legalSection,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          ListTile(
+            title: Text(l10n.privacyPolicy),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => _openExternalUrl(context, _privacyPolicyUrl),
+          ),
+          ListTile(
+            title: Text(l10n.termsOfService),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => _openExternalUrl(context, _termsOfServiceUrl),
           ),
           const SizedBox(height: AppSpacing.xl),
         ],

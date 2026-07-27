@@ -262,6 +262,24 @@ abstract class AppLocalizations {
   /// **'Compte'**
   String get accountTitle;
 
+  /// Account legal links section
+  ///
+  /// In fr, this message translates to:
+  /// **'Mentions légales'**
+  String get legalSection;
+
+  /// Open Privacy Policy URL
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique de confidentialité'**
+  String get privacyPolicy;
+
+  /// Open Terms of Service URL
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d’utilisation'**
+  String get termsOfService;
+
   /// Logout action
   ///
   /// In fr, this message translates to:

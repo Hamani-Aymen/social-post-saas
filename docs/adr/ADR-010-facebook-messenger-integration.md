@@ -42,10 +42,10 @@ Separately, the product differentiator is centralized control for sellers who ma
 
 | Permission | Access | Notes |
 |------------|--------|-------|
-| `pages_manage_posts` | Standard | Publish |
-| `pages_messaging` (+ related profile access) | **Advanced Access** | App Review screencast + Business Verification — **schedule risk** |
+| `pages_manage_posts` | Standard (role users) | Publish; Advanced later for non-role sellers |
+| `pages_messaging` (+ related profile access) | Standard for Testers; **Advanced** for non-role users | Advanced needs App Review screencast + Business Verification — **schedule risk** |
 
-Develop/test against own Pages is allowed before Advanced Access is granted. Kick off Business Verification early.
+Develop/test against own Pages (and App Testers) is allowed under **Standard Access** without Business Verification ([Access Levels](https://developers.facebook.com/docs/graph-api/overview/access-levels#advanced-access)). **SPS-24 (2026-07-27):** BV deferred until the first non-role seller; no formal RC/NIF docs for now.
 
 ### 4. Inbox + webhook contract
 

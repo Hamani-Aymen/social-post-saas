@@ -6,6 +6,132 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-07-27 — Hosting catalog expanded (owner feedback)
+
+### Goal
+
+Stop limiting the matrix: include DigitalOcean, Algerian VPS (ICOSNET, Octenium, Hostarts, IWAA, …), tunnels, PaaS, serverless **Compromise** paths, home lab.
+
+### Done
+
+- Rewrote [`docs/operational/prod-hosting-options.md`](docs/operational/prod-hosting-options.md) as full catalog (Fit / Compromise / Poor) — not a short preferred-only list
+
+### Note
+
+- Owner may compromise code/ops for a free path if worth it; document case-by-case
+- SPS-67 still parked
+
+---
+
+## Session: 2026-07-27 — Hosting fit criteria (cross-station)
+
+### Goal
+
+Name and document what Dellali can / cannot host on (Firebase vs VPS vs PaaS) so both PCs share the same decision matrix.
+
+### Done
+
+- Added [`docs/operational/prod-hosting-options.md`](docs/operational/prod-hosting-options.md) — hard conditions (Nest, Postgres, HTTPS, raw body, DZ payment) + platform matrix
+- Linked from `wave-0-parking.md`; CHANGELOG entry
+
+### Note
+
+- Firebase Hosting ≠ Nest host; Firestore ≠ our Prisma Postgres
+- Preferred when un-parked: Oracle Always Free → Hetzner/Contabo → friend VPS
+
+---
+
+## Session: 2026-07-27 — Wave 0 parking sync (home PC)
+
+### Goal
+
+Keep work PC + home PC aligned: write parked-ticket decisions into git; create a surviving Jira key for deferred VPS so merging `feature/SPS-28-…` does not lose compute AC.
+
+### Done
+
+- Added [`docs/operational/wave-0-parking.md`](docs/operational/wave-0-parking.md) — two-station rule, board table, un-park criteria, Oracle avenues summary
+- Pointer from `meta-api-operating-process.md` Process D / compute deferral
+- Jira **[SPS-67](https://hamaniaymen123.atlassian.net/browse/SPS-67)** `[W0-5] Prod compute / deploy host — deferred` under epic SPS-19 (To Do, parked)
+- Links: SPS-28 **Relates** SPS-67; SPS-67 **Blocks** SPS-31; comments on SPS-28 + SPS-67
+- CHANGELOG `[Unreleased]` + this log entry
+
+### Decisions (owner)
+
+- No Oracle/Hetzner/friend VPS until near prod or real need for owned HTTPS
+- Until then: Nest + ngrok + Standard Access + Testers
+- SPS-26 / SPS-27 stay parked; next cheap META optional = SPS-66
+
+### Verify
+
+- Owner: stage/commit on `feature/SPS-28-…`, push, pull on other PC; open PR when ready
+- Suggested commit message body: `docs(ops): wave-0 parking + SPS-67 compute carry-forward`
+
+---
+
+## Session: 2026-07-27 — SPS-25 App Review screencast script
+
+### Goal
+
+Write W0-4script beat sheet for Meta App Review (photo path only); no recording.
+
+### Done
+
+- Added [`docs/operational/app-review-screencast-script.md`](docs/operational/app-review-screencast-script.md): five beats, Tester self-sufficiency, timestamp→permission map, what not to show
+- Linked from `meta-api-operating-process.md` Process D
+- CHANGELOG / AGENTS_LOG; Jira SPS-25 → Done
+- Docs on `feature/SPS-28-…` (owner active branch)
+
+### Verify
+
+- Owner: Start work / commit with SPS-25 key if preferred; SPS-29 records later
+
+---
+
+## Session: 2026-07-27 — SPS-24 Standard Access / BV deferred
+
+### Goal
+
+Close SPS-24 (W0-2 Meta Business Verification) without formal Algerian business docs; record Standard Access strategy; seed data-deletion Wave 0 ticket.
+
+### Done
+
+- `meta-api-operating-process.md`: Standard vs Advanced table; Dellali = Standard + Testers now; BV deferred; data deletion URL called out as separate Live prerequisite
+- ADR-010 permission track + PRODUCT_ROADMAP BV line updated for deferral
+- Jira SPS-24 → Done (HANDOFF); new [SPS-66](https://hamaniaymen123.atlassian.net/browse/SPS-66) `[W0-deletion]` under SPS-18
+- Docs landed on `feature/SPS-28-…` (owner active branch; no SPS-24 branch switch)
+
+### Verify
+
+- Owner: keep friend demos on App Testers; revisit BV when first non-role seller is required
+- Next cheap META: SPS-66 data-deletion.html in `dellali-legal` + paste into Meta Basic
+
+---
+
+## Session: 2026-07-27 — SPS-23 Account legal links
+
+### Goal
+
+Close remaining SPS-23 AC after Meta Privacy/Terms paste: link hosted legal pages on Dellali Account screen; document URLs for two-PC / Meta handoff.
+
+### Done
+
+- Account screen Legal section — Privacy + Terms `ListTile`s → `url_launcher` external browser
+- URLs: `https://hamani-aymen.github.io/dellali-legal/privacy.html` + `terms.html` (repo `Hamani-Aymen/dellali-legal`)
+- l10n EN/FR/AR: `legalSection`, `privacyPolicy`, `termsOfService`; `flutter gen-l10n` + arb parity OK
+- Docs: Privacy/ToS table + Account note in `docs/operational/meta-api-operating-process.md`
+- Work landed on branch `feature/SPS-28-w0-5-prod-compute-oracle-or-hetzner-contabo` (owner choice — no SPS-23 branch switch)
+
+### Verify
+
+- `dart run tool/check_arb_parity.dart` — OK
+- Owner: hot-restart app → Account → Legal → both links open Pages
+
+### Handoff (two-PC)
+
+- Push this branch before leaving the PC; Jira SPS-23 comment with Meta pasted + Account links done
+
+---
+
 ## Session: 2026-07-25 — SPS-17 prototype merge cleanup
 
 ### Goal
