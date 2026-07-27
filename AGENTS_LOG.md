@@ -6,6 +6,26 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-07-27 — SPS-24 Standard Access / BV deferred
+
+### Goal
+
+Close SPS-24 (W0-2 Meta Business Verification) without formal Algerian business docs; record Standard Access strategy; seed data-deletion Wave 0 ticket.
+
+### Done
+
+- `meta-api-operating-process.md`: Standard vs Advanced table; Dellali = Standard + Testers now; BV deferred; data deletion URL called out as separate Live prerequisite
+- ADR-010 permission track + PRODUCT_ROADMAP BV line updated for deferral
+- Jira SPS-24 → Done (HANDOFF); new [SPS-66](https://hamaniaymen123.atlassian.net/browse/SPS-66) `[W0-deletion]` under SPS-18
+- Docs landed on `feature/SPS-28-…` (owner active branch; no SPS-24 branch switch)
+
+### Verify
+
+- Owner: keep friend demos on App Testers; revisit BV when first non-role seller is required
+- Next cheap META: SPS-66 data-deletion.html in `dellali-legal` + paste into Meta Basic
+
+---
+
 ## Session: 2026-07-27 — SPS-23 Account legal links
 
 ### Goal
