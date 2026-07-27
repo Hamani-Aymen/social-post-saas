@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **SPS-23**: Dellali Account → Legal links (Privacy Policy + Terms of Service) open GitHub Pages URLs; Meta Basic settings documented in [`docs/operational/meta-api-operating-process.md`](docs/operational/meta-api-operating-process.md).
 - **SPS-17**: Tracked [`backend/.env.example`](backend/.env.example) (was on disk but gitignored by `backend/.gitignore` `.env.*`; now un-ignored via `!.env.example`). HMAC still **off until** `FACEBOOK_APP_SECRET` is set (ADR-010).
 - **SPS-17**: Messenger webhook verify handshake returns **403** on bad verify token (`ForbiddenException`); controller unit tests.
 - **SPS-17**: Verification doc [`docs/ai/SPS-17-v1-prototype-verification.md`](docs/ai/SPS-17-v1-prototype-verification.md).

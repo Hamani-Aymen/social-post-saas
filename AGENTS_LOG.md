@@ -6,6 +6,31 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-07-27 — SPS-23 Account legal links
+
+### Goal
+
+Close remaining SPS-23 AC after Meta Privacy/Terms paste: link hosted legal pages on Dellali Account screen; document URLs for two-PC / Meta handoff.
+
+### Done
+
+- Account screen Legal section — Privacy + Terms `ListTile`s → `url_launcher` external browser
+- URLs: `https://hamani-aymen.github.io/dellali-legal/privacy.html` + `terms.html` (repo `Hamani-Aymen/dellali-legal`)
+- l10n EN/FR/AR: `legalSection`, `privacyPolicy`, `termsOfService`; `flutter gen-l10n` + arb parity OK
+- Docs: Privacy/ToS table + Account note in `docs/operational/meta-api-operating-process.md`
+- Work landed on branch `feature/SPS-28-w0-5-prod-compute-oracle-or-hetzner-contabo` (owner choice — no SPS-23 branch switch)
+
+### Verify
+
+- `dart run tool/check_arb_parity.dart` — OK
+- Owner: hot-restart app → Account → Legal → both links open Pages
+
+### Handoff (two-PC)
+
+- Push this branch before leaving the PC; Jira SPS-23 comment with Meta pasted + Account links done
+
+---
+
 ## Session: 2026-07-25 — SPS-17 prototype merge cleanup
 
 ### Goal
