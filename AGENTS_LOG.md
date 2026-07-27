@@ -6,6 +6,25 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-07-27 — SPS-25 App Review screencast script
+
+### Goal
+
+Write W0-4script beat sheet for Meta App Review (photo path only); no recording.
+
+### Done
+
+- Added [`docs/operational/app-review-screencast-script.md`](docs/operational/app-review-screencast-script.md): five beats, Tester self-sufficiency, timestamp→permission map, what not to show
+- Linked from `meta-api-operating-process.md` Process D
+- CHANGELOG / AGENTS_LOG; Jira SPS-25 → Done
+- Docs on `feature/SPS-28-…` (owner active branch)
+
+### Verify
+
+- Owner: Start work / commit with SPS-25 key if preferred; SPS-29 records later
+
+---
+
 ## Session: 2026-07-27 — SPS-24 Standard Access / BV deferred
 
 ### Goal

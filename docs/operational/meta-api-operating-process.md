@@ -145,7 +145,7 @@ When you want strangers’ Pages or production (users **without** an app role):
 
 1. **Data deletion instructions URL** live on GitHub Pages + pasted in Meta Basic (Wave 0 deletion ticket) — do this before Live even if BV is still deferred.
 2. **Business Verification** (slow; needs formal business docs Meta accepts) — only when requesting **Advanced Access**.
-3. App Review screencast for `pages_manage_posts` + `pages_messaging` (+ deps Meta lists) — SPS-27.
+3. App Review screencast for `pages_manage_posts` + `pages_messaging` (+ deps Meta lists) — SPS-27. **Script (photo path):** [`app-review-screencast-script.md`](./app-review-screencast-script.md) (SPS-25). **Record:** SPS-29.
 4. Live hardened webhook (prod HTTPS, not only ngrok).
 5. Encrypt tokens at rest; rotate App Secret procedure documented.
 6. Re-auth UX when long-lived **user** token nears expiry (~60 days) even if Page token is still valid for API calls.

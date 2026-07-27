@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **SPS-25**: App Review screencast script (photo path) — [`docs/operational/app-review-screencast-script.md`](docs/operational/app-review-screencast-script.md) (login → connect → publish photo → DM → reply; Tester self-sufficient; permission timestamp map for SPS-29/27).
 - **SPS-24**: Meta Standard vs Advanced Access documented; Business Verification **deferred** (Standard Access + App Testers) until first non-role seller; SPS-24 closed as documented deferral (no RC/NIF for now). See [`docs/operational/meta-api-operating-process.md`](docs/operational/meta-api-operating-process.md). Follow-up: [SPS-66](https://hamaniaymen123.atlassian.net/browse/SPS-66) data-deletion URL.
 - **SPS-23**: Dellali Account → Legal links (Privacy Policy + Terms of Service) open GitHub Pages URLs; Meta Basic settings documented in [`docs/operational/meta-api-operating-process.md`](docs/operational/meta-api-operating-process.md).
 - **SPS-17**: Tracked [`backend/.env.example`](backend/.env.example) (was on disk but gitignored by `backend/.gitignore` `.env.*`; now un-ignored via `!.env.example`). HMAC still **off until** `FACEBOOK_APP_SECRET` is set (ADR-010).
