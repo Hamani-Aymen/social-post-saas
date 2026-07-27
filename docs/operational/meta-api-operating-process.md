@@ -62,10 +62,10 @@ One-time Meta config (dashboard) does **not** auto-heal if you change domain/sec
 
 Hosted on GitHub Pages (separate repo `Hamani-Aymen/dellali-legal`, Algeria-scoped, EN+FR):
 
-| Field (Meta → App settings → Basic) | URL |
-| ----------------------------------- | --- |
-| Privacy Policy URL | https://hamani-aymen.github.io/dellali-legal/privacy.html |
-| Terms of Service URL | https://hamani-aymen.github.io/dellali-legal/terms.html |
+| Field (Meta → App settings → Basic) | URL                                                       |
+| ----------------------------------- | --------------------------------------------------------- |
+| Privacy Policy URL                  | https://hamani-aymen.github.io/dellali-legal/privacy.html |
+| Terms of Service URL                | https://hamani-aymen.github.io/dellali-legal/terms.html   |
 
 Same links appear on Dellali **Account** → Legal (opens in external browser).
 
@@ -77,16 +77,17 @@ Same links appear on Dellali **Account** → Legal (opens in external browser).
 
 Official: [Access Levels](https://developers.facebook.com/docs/graph-api/overview/access-levels#advanced-access). Advanced Access requires [Business Verification](https://developers.facebook.com/docs/development/release/business-verification/).
 
-| Access | Who can grant / use permissions | Business Verification? |
-| ------ | ------------------------------- | ---------------------- |
-| **Standard** | Only people with an **app role** (admin / developer / tester) | **Not required** |
-| **Advanced** | Any app user (no role on the app) | **Required** (+ App Review per permission/feature) |
+| Access       | Who can grant / use permissions                               | Business Verification?                             |
+| ------------ | ------------------------------------------------------------- | -------------------------------------------------- |
+| **Standard** | Only people with an **app role** (admin / developer / tester) | **Not required**                                   |
+| **Advanced** | Any app user (no role on the app)                             | **Required** (+ App Review per permission/feature) |
 
 ### Dellali choice (owner 2026-07-27)
 
 - **Now:** stay on **Standard Access**. Friend demos = add people as Meta **App Testers** (and Page access as needed). Development mode + role users is enough for the SPS-17 prototype loop.
 - **SPS-24 Done as documented deferral:** no Algerian RC / NIF / tax / bank docs for now (owner is employee; formal registration deferred). App Dashboard → Settings → Basic often has **no Verification card** when the app is already linked to a Business (`business_id`); BV UI usually lives in Business Manager → Security Center — not pursued until Advanced Access is needed.
 - **Later:** first seller who must connect a Page **without** an app role → pursue Business Verification + Advanced Access (SPS-27) + screencast + live hardened webhook.
+- **Owned VPS / Oracle:** **parked** until near prod — carry-forward [SPS-67](https://hamaniaymen123.atlassian.net/browse/SPS-67); see [`wave-0-parking.md`](./wave-0-parking.md).
 
 Soft watch: if Meta’s BV flow later rejects `@gmail.com` for a **business-email** verification step, use a domain email then. Privacy Policy public contact may remain Gmail.
 
@@ -146,7 +147,7 @@ When you want strangers’ Pages or production (users **without** an app role):
 1. **Data deletion instructions URL** live on GitHub Pages + pasted in Meta Basic (Wave 0 deletion ticket) — do this before Live even if BV is still deferred.
 2. **Business Verification** (slow; needs formal business docs Meta accepts) — only when requesting **Advanced Access**.
 3. App Review screencast for `pages_manage_posts` + `pages_messaging` (+ deps Meta lists) — SPS-27. **Script (photo path):** [`app-review-screencast-script.md`](./app-review-screencast-script.md) (SPS-25). **Record:** SPS-29.
-4. Live hardened webhook (prod HTTPS, not only ngrok).
+4. Live hardened webhook (prod HTTPS, not only ngrok) — needs owned compute first ([SPS-67](https://hamaniaymen123.atlassian.net/browse/SPS-67); park board: [`wave-0-parking.md`](./wave-0-parking.md)).
 5. Encrypt tokens at rest; rotate App Secret procedure documented.
 6. Re-auth UX when long-lived **user** token nears expiry (~60 days) even if Page token is still valid for API calls.
 7. Rate-limit handling: backoff on `613`; queue outbound when Phase 3 unlocks Redis/BullMQ.
