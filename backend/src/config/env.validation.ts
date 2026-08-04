@@ -1,14 +1,27 @@
-import { plainToInstance } from 'class-transformer';
-import { IsIn, IsNotEmpty, IsOptional, IsString, validateSync } from 'class-validator';
+import { plainToInstance, Transform } from 'class-transformer';
+import {
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+  ValidateIf,
+  validateSync,
+} from 'class-validator';
 
 /**
  * Boot-time environment schema (ConfigModule.validate).
  * Required vars fail fast; Meta/OAuth optional so fake adapter still boots.
+ * When FACEBOOK_ADAPTER=real, FACEBOOK_APP_SECRET is required.
  */
 export class EnvironmentVariables {
-  @IsString()
-  @IsNotEmpty()
-  APP_PORT!: string;
+  @Transform(({ value }) => Number.parseInt(String(value), 10))
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  APP_PORT!: number;
 
   @IsIn(['development', 'production', 'test'])
   APP_ENV!: 'development' | 'production' | 'test';
@@ -54,8 +67,10 @@ export class EnvironmentVariables {
   @IsString()
   FACEBOOK_APP_ID?: string;
 
-  @IsOptional()
+  /** Required when FACEBOOK_ADAPTER=real (fail closed for webhook HMAC). */
+  @ValidateIf((o: EnvironmentVariables) => o.FACEBOOK_ADAPTER === 'real')
   @IsString()
+  @IsNotEmpty()
   FACEBOOK_APP_SECRET?: string;
 
   @IsOptional()
@@ -71,7 +86,11 @@ export class EnvironmentVariables {
   NGROK_DOMAIN?: string;
 }
 
-export function validate(config: Record<string, unknown>): EnvironmentVariables {
+/**
+ * Validate known keys; merge back onto the original config so undeclared env
+ * vars remain available via ConfigService (whitelist must not drop them).
+ */
+export function validate(config: Record<string, unknown>): Record<string, unknown> {
   const validated = plainToInstance(EnvironmentVariables, config, {
     enableImplicitConversion: false,
   });
@@ -82,12 +101,15 @@ export function validate(config: Record<string, unknown>): EnvironmentVariables 
   });
   if (errors.length > 0) {
     const messages = errors
-      .map((e) => Object.values(e.constraints ?? {}).join(', '))
+      .map((e) => {
+        const constraints = Object.values(e.constraints ?? {}).join(', ');
+        return constraints ? `${e.property}: ${constraints}` : e.property;
+      })
       .filter(Boolean)
       .join('; ');
     throw new Error(`Environment validation failed: ${messages}`);
   }
-  return validated;
+  return { ...config, ...validated };
 }
 
 /** VIDEO_PUBLISH_ENABLED: default on; `false` / `0` off. */
