@@ -61,22 +61,23 @@ Expected backend layout (aligned with DDD + hexagonal principles):
 
 ## 2. Configuration and environment
 
-- Use Nest `ConfigModule` as the single entrypoint for configuration.
-- Validate environment variables using a schema (e.g., Joi or Zod).
-- Recommended environment files (never commit secrets):
-  - `.env.development`
-  - `.env.test`
-  - `.env.production`
-- Example groups of config values:
-  - `APP_PORT`, `APP_ENV`
-  - `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
-  - `REDIS_HOST`, `REDIS_PORT`
-  - `JWT_SECRET`, `JWT_EXPIRATION`, refresh token config
-  - OAuth credentials for social platforms (stored securely, not in plain `.env` for production).
+- Use Nest `ConfigModule.forRoot({ isGlobal: true, validate })` as the single entrypoint.
+- Validate environment at **boot** with [`backend/src/config/env.validation.ts`](../../backend/src/config/env.validation.ts) (`class-validator` + `class-transformer` — not Joi).
+- Access config in providers via `ConfigService` (`get` / `getOrThrow`). Do **not** read `process.env` in injectable services/controllers/adapters.
+- **Exception:** Nest `@Module()` decorators cannot inject `ConfigService`. [`conversations.module.ts`](../../backend/src/modules/conversations/conversations.module.ts) may read `process.env.APP_ENV` only to gate `DevSimulatorController`; that value is still validated by `ConfigModule` before the app serves traffic.
+- Required at boot: `APP_PORT`, `APP_ENV` (`development` \| `production` \| `test`), `DATABASE_URL`, `JWT_SECRET`, `JWT_ACCESS_EXPIRATION`.
+- Optional Meta/OAuth vars (`FACEBOOK_*`, `MESSENGER_VERIFY_TOKEN`, `NGROK_DOMAIN`) may be empty so `FACEBOOK_ADAPTER=fake` still starts.
+- Defaults: `FACEBOOK_ADAPTER=fake`; `VIDEO_PUBLISH_ENABLED` unset/`''` → enabled (`false`/`0` → off). Kill switch still requires process restart.
+- Template: [`backend/.env.example`](../../backend/.env.example) (never commit real secrets).
 
-Access configuration in modules via:
+Access pattern:
 
-- Dedicated config service wrappers (e.g., `AppConfigService`) rather than ad-hoc string lookups.
+```ts
+constructor(private readonly config: ConfigService) {}
+const port = this.config.getOrThrow<string>('APP_PORT');
+```
+
+After `NestFactory.create`, bootstrap code uses `app.get(ConfigService)` for `APP_PORT` / `APP_ENV` (see `main.ts`).
 
 ---
 

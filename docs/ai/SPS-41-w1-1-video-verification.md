@@ -37,7 +37,7 @@ Publish is **not** uploading the file from the phone. That is why the publish cl
 | Horizontal scale | Out of scope until shared volume / object store |
 | Media ownership | Path traversal closed via `assertSafeExistingUploadPath`; **no** per-user bind |
 | Cleanup | No automated cleanup (same as photos) |
-| Kill switch | `VIDEO_PUBLISH_ENABLED` (default true); flip via env + **process restart**. Restarting while a publish is in progress may leave an in-flight Graph session whose final state is unknown (same ghost risk documented below). Prefer flip when traffic is quiet. |
+| Kill switch | `VIDEO_PUBLISH_ENABLED` (default true); read via Nest `ConfigService` (boot-validated). Flip via env + **process restart**. Restarting while a publish is in progress may leave an in-flight Graph session whose final state is unknown (same ghost risk documented below). Prefer flip when traffic is quiet. |
 
 ### Path safety (source-confirmed)
 

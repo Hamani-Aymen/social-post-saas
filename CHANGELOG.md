@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Env config:** Boot-time `EnvironmentVariables` validation (`backend/src/config/env.validation.ts`) + `ConfigModule.forRoot({ validate })`; injectable code uses `ConfigService` (see [`docs/reference/backend-nestjs.md`](docs/reference/backend-nestjs.md)).
 - **SPS-41 / SPS-40**: Video publish architecture + implementation — [`docs/ai/SPS-41-w1-1-video-verification.md`](docs/ai/SPS-41-w1-1-video-verification.md) (single-instance local `uploads/`, Graph chunked Page Videos, `VIDEO_PROCESSING_TIMEOUT`, residual risks). Gate 11 AC tightened in [`DISCOVERY_CHECKLIST.md`](docs/product/DISCOVERY_CHECKLIST.md).
 - **SPS-41**: `PostMediaType.VIDEO`; Nest video upload ≤25 MiB (MP4/MOV magic-byte); Page Videos chunked publish; kill switch `VIDEO_PUBLISH_ENABLED`; Flutter Dio overrides (media ≥60s, publish receive ≥100s, connect ≥30s).
 - **SPS-28 / SPS-67**: Hosting options **full catalog** — [`docs/operational/prod-hosting-options.md`](docs/operational/prod-hosting-options.md) (DZ VPS, DigitalOcean, Oracle, PaaS, Firebase/serverless as Compromise/No, tunnels, home lab). Fit vs Compromise vs Poor; owner may trade code for free tier case-by-case.

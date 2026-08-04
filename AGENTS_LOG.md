@@ -6,6 +6,25 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-08-04 — Backend env ConfigService + boot validation
+
+### Goal
+
+Nest best-practice env: validate at boot (`class-validator`), migrate injectable `process.env` reads to `ConfigService`.
+
+### Done
+
+- Added [`backend/src/config/env.validation.ts`](backend/src/config/env.validation.ts); wired `ConfigModule.forRoot({ validate })`
+- Migrated `main.ts`, publish kill switch, OAuth, webhook, `RealFacebookAdapter` to `ConfigService`
+- Documented ConversationsModule `APP_ENV` decorator exception in [`docs/reference/backend-nestjs.md`](docs/reference/backend-nestjs.md)
+
+### Note
+
+- Optional Meta vars still allow fake-adapter boot
+- Kill switch still requires process restart
+
+---
+
 ## Session: 2026-08-04 — SPS-40 + SPS-41 Step 0 approved; video Graph path
 
 ### Goal
