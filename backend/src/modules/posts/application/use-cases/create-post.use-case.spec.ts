@@ -64,7 +64,44 @@ describe('CreatePostUseCase', () => {
     const [, savedMedia] = mockRepository.saveWithMedia.mock.calls[0];
     expect(savedMedia).toHaveLength(2);
     expect(savedMedia[0].path).toBe(pathA);
+    expect(savedMedia[0].type).toBe('PHOTO');
     expect(mockMediaStorage.assertSafeExistingUploadPath).toHaveBeenCalledTimes(2);
+  });
+
+  it('should reject mixed photo and video paths', async () => {
+    const photo = 'uploads/11111111-1111-1111-1111-111111111111.jpg';
+    const video = 'uploads/22222222-2222-2222-2222-222222222222.mp4';
+    mockMediaStorage.assertSafeExistingUploadPath
+      .mockReturnValueOnce(photo)
+      .mockReturnValueOnce(video);
+
+    const result = await useCase.execute({
+      userId: 'user-123',
+      content: 'Mixed',
+      mediaPaths: [photo, video],
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.message).toMatch(/mix/i);
+    }
+    expect(mockRepository.saveWithMedia).not.toHaveBeenCalled();
+  });
+
+  it('should attach a single video as VIDEO type', async () => {
+    const video = 'uploads/22222222-2222-2222-2222-222222222222.mp4';
+    mockMediaStorage.assertSafeExistingUploadPath.mockReturnValueOnce(video);
+
+    const result = await useCase.execute({
+      userId: 'user-123',
+      content: 'Video post',
+      mediaPaths: [video],
+    });
+
+    expect(result.ok).toBe(true);
+    const [, savedMedia] = mockRepository.saveWithMedia.mock.calls[0];
+    expect(savedMedia).toHaveLength(1);
+    expect(savedMedia[0].type).toBe('VIDEO');
   });
 
   it('should return error for empty content', async () => {
