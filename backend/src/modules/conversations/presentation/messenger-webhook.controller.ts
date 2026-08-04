@@ -10,6 +10,7 @@ import {
   RawBodyRequest,
   Req,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ApiExcludeController, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { ReceiveIncomingMessageUseCase } from '../application/use-cases/receive-incoming-message.use-case';
@@ -25,7 +26,10 @@ import { MessengerWebhookBody, parseIncomingMessages } from './messenger-webhook
 export class MessengerWebhookController {
   private readonly logger = new Logger(MessengerWebhookController.name);
 
-  constructor(private readonly receiveIncoming: ReceiveIncomingMessageUseCase) {}
+  constructor(
+    private readonly receiveIncoming: ReceiveIncomingMessageUseCase,
+    private readonly config: ConfigService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Meta webhook verify handshake' })
@@ -34,7 +38,7 @@ export class MessengerWebhookController {
     @Query('hub.verify_token') verifyToken: string,
     @Query('hub.challenge') challenge: string,
   ): string {
-    const expected = process.env.MESSENGER_VERIFY_TOKEN ?? 'dev-verify-token';
+    const expected = this.config.get<string>('MESSENGER_VERIFY_TOKEN') ?? 'dev-verify-token';
     if (mode === 'subscribe' && verifyToken === expected) {
       return challenge ?? '';
     }
@@ -48,7 +52,7 @@ export class MessengerWebhookController {
     @Req() req: RawBodyRequest<Request>,
     @Headers('x-hub-signature-256') signature: string | undefined,
   ): Promise<{ status: 'ok' }> {
-    const appSecret = process.env.FACEBOOK_APP_SECRET?.trim();
+    const appSecret = this.config.get<string>('FACEBOOK_APP_SECRET')?.trim();
     if (appSecret) {
       const raw = req.rawBody;
       if (!raw || !verifyMessengerSignature(raw, signature, appSecret)) {

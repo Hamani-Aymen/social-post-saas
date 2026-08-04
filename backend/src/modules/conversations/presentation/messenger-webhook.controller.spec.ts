@@ -1,4 +1,5 @@
 import { ForbiddenException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { MessengerWebhookController } from './messenger-webhook.controller';
 import { ReceiveIncomingMessageUseCase } from '../application/use-cases/receive-incoming-message.use-case';
 
@@ -8,19 +9,17 @@ describe('MessengerWebhookController.verify', () => {
   } as unknown as ReceiveIncomingMessageUseCase;
 
   let controller: MessengerWebhookController;
-  const previousVerifyToken = process.env.MESSENGER_VERIFY_TOKEN;
 
   beforeEach(() => {
-    process.env.MESSENGER_VERIFY_TOKEN = 'test-verify-token';
-    controller = new MessengerWebhookController(receiveIncoming);
-  });
-
-  afterEach(() => {
-    if (previousVerifyToken === undefined) {
-      delete process.env.MESSENGER_VERIFY_TOKEN;
-    } else {
-      process.env.MESSENGER_VERIFY_TOKEN = previousVerifyToken;
-    }
+    const config = {
+      get: jest.fn((key: string) => {
+        if (key === 'MESSENGER_VERIFY_TOKEN') {
+          return 'test-verify-token';
+        }
+        return undefined;
+      }),
+    } as unknown as ConfigService;
+    controller = new MessengerWebhookController(receiveIncoming, config);
   });
 
   it('returns the challenge when mode and verify_token match', () => {
