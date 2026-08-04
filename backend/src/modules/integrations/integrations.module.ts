@@ -34,7 +34,7 @@ import { FacebookOAuthController } from './presentation/facebook-oauth.controlle
       useFactory: (config: ConfigService) => {
         const adapter = config.get<string>('FACEBOOK_ADAPTER', 'fake');
         if (adapter === 'real') {
-          return new RealFacebookAdapter();
+          return new RealFacebookAdapter(config);
         }
         return new FakeFacebookAdapter();
       },

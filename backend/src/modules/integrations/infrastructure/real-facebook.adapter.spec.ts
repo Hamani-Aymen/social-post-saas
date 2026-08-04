@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import { readFile } from 'fs/promises';
 import { PublishFailureError, PUBLISH_ERROR_CODES } from '../domain/publish-failure.error';
 import { RealFacebookAdapter, VIDEO_UPLOAD_BUDGETS } from './real-facebook.adapter';
@@ -8,33 +9,34 @@ jest.mock('fs/promises', () => ({
 
 const readFileMock = readFile as jest.MockedFunction<typeof readFile>;
 
+function mockConfig(values: Record<string, string | undefined> = {}): ConfigService {
+  return {
+    get: jest.fn((key: string) => values[key]),
+  } as unknown as ConfigService;
+}
+
 describe('RealFacebookAdapter', () => {
-  const originalEnv = process.env;
   const originalFetch = global.fetch;
   const originalBudgets = { ...VIDEO_UPLOAD_BUDGETS };
 
   beforeEach(() => {
     jest.resetAllMocks();
-    process.env = { ...originalEnv };
-    delete process.env.FACEBOOK_PAGE_ID;
-    delete process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
-    delete process.env.FACEBOOK_PAGE_NAME;
-    delete process.env.FACEBOOK_USER_ACCESS_TOKEN;
     Object.assign(VIDEO_UPLOAD_BUDGETS, originalBudgets);
   });
 
   afterAll(() => {
-    process.env = originalEnv;
     global.fetch = originalFetch;
     Object.assign(VIDEO_UPLOAD_BUDGETS, originalBudgets);
   });
 
   it('listAvailablePages returns env Page when PAGE_ID and PAGE_ACCESS_TOKEN are set', async () => {
-    process.env.FACEBOOK_PAGE_ID = '1288616400997209';
-    process.env.FACEBOOK_PAGE_ACCESS_TOKEN = 'page-token';
-    process.env.FACEBOOK_PAGE_NAME = 'Dellali';
-
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(
+      mockConfig({
+        FACEBOOK_PAGE_ID: '1288616400997209',
+        FACEBOOK_PAGE_ACCESS_TOKEN: 'page-token',
+        FACEBOOK_PAGE_NAME: 'Dellali',
+      }),
+    );
     const pages = await adapter.listAvailablePages();
 
     expect(pages).toEqual([
@@ -47,7 +49,6 @@ describe('RealFacebookAdapter', () => {
   });
 
   it('listAvailablePages calls me/accounts when user token is provided', async () => {
-    process.env.FACEBOOK_USER_ACCESS_TOKEN = 'user-token';
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -61,7 +62,9 @@ describe('RealFacebookAdapter', () => {
       }),
     }) as unknown as typeof fetch;
 
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(
+      mockConfig({ FACEBOOK_USER_ACCESS_TOKEN: 'user-token' }),
+    );
     const pages = await adapter.listAvailablePages();
 
     expect(pages).toHaveLength(1);
@@ -74,8 +77,6 @@ describe('RealFacebookAdapter', () => {
   });
 
   it('listAvailablePages prefers OAuth user token over env Page credentials', async () => {
-    process.env.FACEBOOK_PAGE_ID = 'env-page';
-    process.env.FACEBOOK_PAGE_ACCESS_TOKEN = 'env-token';
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -83,7 +84,12 @@ describe('RealFacebookAdapter', () => {
       }),
     }) as unknown as typeof fetch;
 
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(
+      mockConfig({
+        FACEBOOK_PAGE_ID: 'env-page',
+        FACEBOOK_PAGE_ACCESS_TOKEN: 'env-token',
+      }),
+    );
     const pages = await adapter.listAvailablePages('oauth-user-token');
 
     expect(pages[0].platformPageId).toBe('oauth-page');
@@ -91,7 +97,7 @@ describe('RealFacebookAdapter', () => {
   });
 
   it('listAvailablePages throws when no credentials are configured', async () => {
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(mockConfig());
     await expect(adapter.listAvailablePages()).rejects.toThrow(
       /FACEBOOK_PAGE_ID|FACEBOOK_USER_ACCESS_TOKEN|OAuth/,
     );
@@ -109,7 +115,7 @@ describe('RealFacebookAdapter', () => {
       }),
     }) as unknown as typeof fetch;
 
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(mockConfig());
     await expect(
       adapter.sendMessage({
         pageAccessToken: 'page-token',
@@ -125,7 +131,7 @@ describe('RealFacebookAdapter', () => {
       json: async () => ({ message_id: 'mid.123' }),
     }) as unknown as typeof fetch;
 
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(mockConfig());
     const result = await adapter.sendMessage({
       pageAccessToken: 'page-token',
       customerPsid: 'psid-1',
@@ -148,7 +154,7 @@ describe('RealFacebookAdapter', () => {
       json: async () => ({ id: '1288616400997209_99' }),
     }) as unknown as typeof fetch;
 
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(mockConfig());
     const result = await adapter.publishPost({
       pageAccessToken: 'page-token',
       content: 'Hello',
@@ -171,7 +177,7 @@ describe('RealFacebookAdapter', () => {
       }),
     }) as unknown as typeof fetch;
 
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(mockConfig());
     await expect(
       adapter.publishPost({
         pageAccessToken: 'page-token',
@@ -187,7 +193,6 @@ describe('RealFacebookAdapter', () => {
 
     const fetchMock = jest
       .fn()
-      // start
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
@@ -197,24 +202,21 @@ describe('RealFacebookAdapter', () => {
           end_offset: fileSize,
         }),
       })
-      // transfer
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({ start_offset: fileSize, end_offset: fileSize }),
       })
-      // finish
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({ id: 'vid-1' }),
       })
-      // poll
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({ status: { video_status: 'ready' } }),
       });
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(mockConfig());
     const result = await adapter.publishPost({
       pageAccessToken: 'page-token',
       content: 'Video caption',
@@ -250,7 +252,7 @@ describe('RealFacebookAdapter', () => {
       });
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(mockConfig());
     await expect(
       adapter.publishPost({
         pageAccessToken: 'page-token',
@@ -298,7 +300,7 @@ describe('RealFacebookAdapter', () => {
       });
     global.fetch = fetchMock as unknown as typeof fetch;
 
-    const adapter = new RealFacebookAdapter();
+    const adapter = new RealFacebookAdapter(mockConfig());
     try {
       await adapter.publishPost({
         pageAccessToken: 'page-token',

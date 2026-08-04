@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { readFile } from 'fs/promises';
 import { basename, join, isAbsolute } from 'path';
 import { PUBLISH_ERROR_CODES, PublishFailureError } from '../domain/publish-failure.error';
@@ -67,6 +68,8 @@ interface VideoStatusResponse {
 export class RealFacebookAdapter implements FacebookPort {
   private readonly logger = new Logger(RealFacebookAdapter.name);
 
+  constructor(private readonly config: ConfigService) {}
+
   async listAvailablePages(userAccessToken?: string): Promise<AvailablePage[]> {
     // OAuth long-lived user token takes precedence over env Page credentials.
     const oauthToken = userAccessToken?.trim();
@@ -74,14 +77,14 @@ export class RealFacebookAdapter implements FacebookPort {
       return this.listViaUserToken(oauthToken);
     }
 
-    const pageId = process.env.FACEBOOK_PAGE_ID?.trim();
-    const pageToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
+    const pageId = this.config.get<string>('FACEBOOK_PAGE_ID')?.trim();
+    const pageToken = this.config.get<string>('FACEBOOK_PAGE_ACCESS_TOKEN')?.trim();
     if (pageId && pageToken) {
-      const name = process.env.FACEBOOK_PAGE_NAME?.trim() || 'Connected Page';
+      const name = this.config.get<string>('FACEBOOK_PAGE_NAME')?.trim() || 'Connected Page';
       return [{ platformPageId: pageId, name, accessToken: pageToken }];
     }
 
-    const envUserToken = process.env.FACEBOOK_USER_ACCESS_TOKEN?.trim();
+    const envUserToken = this.config.get<string>('FACEBOOK_USER_ACCESS_TOKEN')?.trim();
     if (!envUserToken) {
       throw new Error(
         'Real Facebook adapter: complete Facebook OAuth, or set FACEBOOK_PAGE_ID + ' +
