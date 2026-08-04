@@ -93,7 +93,7 @@ enum PostStatus {
 }
 
 // ---------------------------------------------------------------------------
-// PostMedia — photo attachments for a post (video deferred)
+// PostMedia — photo or video attachments (photos XOR one video at publish)
 // ---------------------------------------------------------------------------
 model PostMedia {
   id        String        @id @default(uuid())
@@ -109,6 +109,7 @@ model PostMedia {
 
 enum PostMediaType {
   PHOTO
+  VIDEO
 }
 
 // ---------------------------------------------------------------------------
