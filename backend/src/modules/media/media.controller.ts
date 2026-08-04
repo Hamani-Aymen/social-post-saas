@@ -18,7 +18,14 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { MediaStorageService, UploadedFileLike } from './media-storage.service';
+import {
+  MediaStorageService,
+  PHOTO_MAX_BYTES,
+  UploadedFileLike,
+  VIDEO_MAX_BYTES,
+  detectImageFormat,
+  detectVideoFormat,
+} from './media-storage.service';
 
 class MediaUploadResponseDto {
   @ApiProperty({ format: 'uuid' })
@@ -31,8 +38,8 @@ class MediaUploadResponseDto {
   url!: string;
 }
 
-const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const MAX_BYTES = 5 * 1024 * 1024;
+const PHOTO_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const VIDEO_MIME = new Set(['video/mp4', 'video/quicktime', 'video/x-m4v']);
 
 @ApiTags('media')
 @ApiBearerAuth()
@@ -43,7 +50,7 @@ export class MediaController {
   constructor(private readonly mediaStorage: MediaStorageService) {}
 
   @HttpPost()
-  @ApiOperation({ summary: 'Upload a photo for a post' })
+  @ApiOperation({ summary: 'Upload a photo (≤5 MiB) or video (≤25 MiB MP4/MOV) for a post' })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -57,17 +64,35 @@ export class MediaController {
   @ApiCreatedResponse({ type: MediaUploadResponseDto })
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: MAX_BYTES },
+      limits: { fileSize: VIDEO_MAX_BYTES },
     }),
   )
   async upload(@UploadedFile() file: UploadedFileLike): Promise<MediaUploadResponseDto> {
     if (!file) {
       throw new BadRequestException('file is required');
     }
-    // MIME is a hint only; savePhoto detects format from magic bytes.
-    if (file.mimetype && !ALLOWED_MIME.has(file.mimetype)) {
-      throw new BadRequestException('Only JPEG, PNG, or WebP photos are allowed');
+
+    const looksVideo =
+      (file.mimetype && VIDEO_MIME.has(file.mimetype)) || detectVideoFormat(file.buffer) != null;
+    const looksPhoto =
+      (file.mimetype && PHOTO_MIME.has(file.mimetype)) || detectImageFormat(file.buffer) != null;
+
+    if (looksVideo && !looksPhoto) {
+      if (file.size > VIDEO_MAX_BYTES) {
+        throw new BadRequestException(`Video exceeds ${VIDEO_MAX_BYTES} bytes`);
+      }
+      return this.mediaStorage.saveVideo(file);
     }
-    return this.mediaStorage.savePhoto(file);
+
+    if (looksPhoto) {
+      if (file.size > PHOTO_MAX_BYTES) {
+        throw new BadRequestException(`Photo exceeds ${PHOTO_MAX_BYTES} bytes`);
+      }
+      return this.mediaStorage.savePhoto(file);
+    }
+
+    throw new BadRequestException(
+      'Unsupported file: use JPEG/PNG/WebP photos (≤5 MiB) or MP4/MOV video (≤25 MiB)',
+    );
   }
 }
