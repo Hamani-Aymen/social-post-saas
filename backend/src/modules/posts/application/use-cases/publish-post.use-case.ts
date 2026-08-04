@@ -2,6 +2,10 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { UseCase } from 'common/interfaces/use-case.interface';
 import { Result, err, ok } from 'common/types/result';
+import {
+  PUBLISH_ERROR_CODES,
+  PublishFailureError,
+} from '../../../integrations/domain/publish-failure.error';
 import { FACEBOOK_PORT, FacebookPort } from '../../../integrations/domain/ports/facebook.port';
 import {
   PAGE_REPOSITORY,
@@ -36,6 +40,14 @@ export interface PublishPostOutput {
     platformPostId: string | null;
     errorMessage: string | null;
   };
+}
+
+function isVideoPublishEnabled(): boolean {
+  const raw = process.env.VIDEO_PUBLISH_ENABLED;
+  if (raw === undefined || raw === '') {
+    return true;
+  }
+  return raw.toLowerCase() !== 'false' && raw !== '0';
 }
 
 @Injectable()
@@ -86,6 +98,18 @@ export class PublishPostUseCase implements UseCase<PublishPostInput, Result<Publ
     }
 
     const media = await this.postMediaRepository.findByPostId(post.id);
+    const videos = media.filter((m) => m.type === 'VIDEO');
+    const photos = media.filter((m) => m.type === 'PHOTO');
+
+    if (videos.length > 1) {
+      return err(new Error('Only one video is allowed per post'));
+    }
+    if (videos.length === 1 && photos.length > 0) {
+      return err(new Error('Cannot mix photos and video on the same post'));
+    }
+    if (videos.length === 1 && !isVideoPublishEnabled()) {
+      return err(new Error('Video publish is temporarily disabled'));
+    }
 
     const targetId = randomUUID();
     const publishing = new PostTarget(
@@ -104,11 +128,27 @@ export class PublishPostUseCase implements UseCase<PublishPostInput, Result<Publ
       const result = await this.facebook.publishPost({
         pageAccessToken: page.accessToken,
         content: post.content,
-        photoPaths: media.map((m) => m.path),
+        photoPaths: photos.map((m) => m.path),
+        videoPath: videos[0]?.path ?? null,
       });
       platformPostId = result.platformPostId;
     } catch (e) {
-      const message = e instanceof Error ? e.message : 'Publish failed';
+      const failure =
+        e instanceof PublishFailureError
+          ? e
+          : new PublishFailureError(e instanceof Error ? e.message : 'Publish failed');
+      const message = failure.message;
+
+      // Ghost risk only after Graph finish; pre-finish timeouts are incomplete sessions.
+      if (
+        failure.code === PUBLISH_ERROR_CODES.VIDEO_PROCESSING_TIMEOUT &&
+        failure.phase === 'poll'
+      ) {
+        this.logger.warn(
+          `ghost_publish_suspected postId=${post.id} pageId=${page.id} graphVideoId=${failure.graphVideoId ?? 'unknown'}`,
+        );
+      }
+
       const failed = new PostTarget(
         targetId,
         post.id,
@@ -119,7 +159,7 @@ export class PublishPostUseCase implements UseCase<PublishPostInput, Result<Publ
         message,
       );
       await this.postTargetRepository.save(failed);
-      return err(new Error(message));
+      return err(failure);
     }
 
     const publishedTarget = new PostTarget(
