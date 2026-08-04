@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PublishPostUseCase } from './publish-post.use-case';
 import { Post } from '../../domain/entities/post.entity';
 import { PostMedia } from '../../domain/entities/post-media.entity';
@@ -12,7 +13,18 @@ import {
 describe('PublishPostUseCase', () => {
   const now = new Date();
 
-  function baseMocks(post: Post, page: Page | null) {
+  function mockConfig(videoPublishEnabled?: string): ConfigService {
+    return {
+      get: jest.fn((key: string) => {
+        if (key === 'VIDEO_PUBLISH_ENABLED') {
+          return videoPublishEnabled;
+        }
+        return undefined;
+      }),
+    } as unknown as ConfigService;
+  }
+
+  function baseMocks(post: Post, page: Page | null, videoPublishEnabled?: string) {
     return {
       postRepository: {
         findById: jest.fn().mockResolvedValue(post),
@@ -48,7 +60,19 @@ describe('PublishPostUseCase', () => {
         sendMessage: jest.fn(),
         resolveCustomerName: jest.fn(),
       },
+      config: mockConfig(videoPublishEnabled),
     };
+  }
+
+  function createUseCase(mocks: ReturnType<typeof baseMocks>) {
+    return new PublishPostUseCase(
+      mocks.postRepository,
+      mocks.postTargetRepository,
+      mocks.postMediaRepository,
+      mocks.pageRepository,
+      mocks.facebook,
+      mocks.config,
+    );
   }
 
   it('publishes via FacebookPort and marks post PUBLISHED', async () => {
@@ -65,13 +89,7 @@ describe('PublishPostUseCase', () => {
       now,
     );
     const mocks = baseMocks(post, page);
-    const useCase = new PublishPostUseCase(
-      mocks.postRepository,
-      mocks.postTargetRepository,
-      mocks.postMediaRepository,
-      mocks.pageRepository,
-      mocks.facebook,
-    );
+    const useCase = createUseCase(mocks);
 
     const result = await useCase.execute({
       userId: 'user-1',
@@ -92,13 +110,7 @@ describe('PublishPostUseCase', () => {
   it('rejects when pageId is not a connected page', async () => {
     const post = new Post('post-1', 'Hello', 'DRAFT', null, 'user-1', now, now);
     const mocks = baseMocks(post, null);
-    const useCase = new PublishPostUseCase(
-      mocks.postRepository,
-      mocks.postTargetRepository,
-      mocks.postMediaRepository,
-      mocks.pageRepository,
-      mocks.facebook,
-    );
+    const useCase = createUseCase(mocks);
 
     const result = await useCase.execute({
       userId: 'user-1',
@@ -126,13 +138,7 @@ describe('PublishPostUseCase', () => {
     mocks.postTargetRepository.findByPostId.mockResolvedValue([
       new PostTarget('t1', 'post-1', 'facebook', 'published', 'page-1', 'fb_existing', null),
     ]);
-    const useCase = new PublishPostUseCase(
-      mocks.postRepository,
-      mocks.postTargetRepository,
-      mocks.postMediaRepository,
-      mocks.pageRepository,
-      mocks.facebook,
-    );
+    const useCase = createUseCase(mocks);
 
     const result = await useCase.execute({
       userId: 'user-1',
@@ -164,13 +170,7 @@ describe('PublishPostUseCase', () => {
     mocks.postTargetRepository.findByPostId.mockResolvedValue([
       new PostTarget('t-fail', 'post-1', 'facebook', 'failed', 'page-1', null, 'boom'),
     ]);
-    const useCase = new PublishPostUseCase(
-      mocks.postRepository,
-      mocks.postTargetRepository,
-      mocks.postMediaRepository,
-      mocks.pageRepository,
-      mocks.facebook,
-    );
+    const useCase = createUseCase(mocks);
 
     const result = await useCase.execute({
       userId: 'user-1',
@@ -199,13 +199,7 @@ describe('PublishPostUseCase', () => {
     mocks.postTargetRepository.save
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error('db down'));
-    const useCase = new PublishPostUseCase(
-      mocks.postRepository,
-      mocks.postTargetRepository,
-      mocks.postMediaRepository,
-      mocks.pageRepository,
-      mocks.facebook,
-    );
+    const useCase = createUseCase(mocks);
 
     const result = await useCase.execute({
       userId: 'user-1',
@@ -225,58 +219,42 @@ describe('PublishPostUseCase', () => {
   });
 
   it('rejects VIDEO when VIDEO_PUBLISH_ENABLED=false', async () => {
-    const prev = process.env.VIDEO_PUBLISH_ENABLED;
-    process.env.VIDEO_PUBLISH_ENABLED = 'false';
-    try {
-      const post = new Post('post-1', 'Hello', 'DRAFT', null, 'user-1', now, now);
-      const page = new Page(
-        'page-1',
-        'user-1',
-        'fake-page-setif',
-        'Boutique Demo Sétif',
-        'tok',
-        'CONNECTED',
+    const post = new Post('post-1', 'Hello', 'DRAFT', null, 'user-1', now, now);
+    const page = new Page(
+      'page-1',
+      'user-1',
+      'fake-page-setif',
+      'Boutique Demo Sétif',
+      'tok',
+      'CONNECTED',
+      now,
+      now,
+      now,
+    );
+    const mocks = baseMocks(post, page, 'false');
+    mocks.postMediaRepository.findByPostId.mockResolvedValue([
+      new PostMedia(
+        'm1',
+        'post-1',
+        'VIDEO',
+        'uploads/11111111-1111-1111-1111-111111111111.mp4',
+        0,
         now,
-        now,
-        now,
-      );
-      const mocks = baseMocks(post, page);
-      mocks.postMediaRepository.findByPostId.mockResolvedValue([
-        new PostMedia(
-          'm1',
-          'post-1',
-          'VIDEO',
-          'uploads/11111111-1111-1111-1111-111111111111.mp4',
-          0,
-          now,
-        ),
-      ]);
-      const useCase = new PublishPostUseCase(
-        mocks.postRepository,
-        mocks.postTargetRepository,
-        mocks.postMediaRepository,
-        mocks.pageRepository,
-        mocks.facebook,
-      );
+      ),
+    ]);
+    const useCase = createUseCase(mocks);
 
-      const result = await useCase.execute({
-        userId: 'user-1',
-        postId: 'post-1',
-        pageId: 'page-1',
-      });
+    const result = await useCase.execute({
+      userId: 'user-1',
+      postId: 'post-1',
+      pageId: 'page-1',
+    });
 
-      expect(result.ok).toBe(false);
-      if (!result.ok) {
-        expect(result.error.message).toMatch(/temporarily disabled/i);
-      }
-      expect(mocks.facebook.publishPost).not.toHaveBeenCalled();
-    } finally {
-      if (prev === undefined) {
-        delete process.env.VIDEO_PUBLISH_ENABLED;
-      } else {
-        process.env.VIDEO_PUBLISH_ENABLED = prev;
-      }
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.message).toMatch(/temporarily disabled/i);
     }
+    expect(mocks.facebook.publishPost).not.toHaveBeenCalled();
   });
 
   it('passes VIDEO_PROCESSING_TIMEOUT code and logs ghost_publish_suspected', async () => {
@@ -311,13 +289,7 @@ describe('PublishPostUseCase', () => {
         'poll',
       ),
     );
-    const useCase = new PublishPostUseCase(
-      mocks.postRepository,
-      mocks.postTargetRepository,
-      mocks.postMediaRepository,
-      mocks.pageRepository,
-      mocks.facebook,
-    );
+    const useCase = createUseCase(mocks);
     const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
     const result = await useCase.execute({
@@ -369,13 +341,7 @@ describe('PublishPostUseCase', () => {
         'transfer',
       ),
     );
-    const useCase = new PublishPostUseCase(
-      mocks.postRepository,
-      mocks.postTargetRepository,
-      mocks.postMediaRepository,
-      mocks.pageRepository,
-      mocks.facebook,
-    );
+    const useCase = createUseCase(mocks);
     const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
     const result = await useCase.execute({
@@ -419,13 +385,7 @@ describe('PublishPostUseCase', () => {
         now,
       ),
     ]);
-    const useCase = new PublishPostUseCase(
-      mocks.postRepository,
-      mocks.postTargetRepository,
-      mocks.postMediaRepository,
-      mocks.pageRepository,
-      mocks.facebook,
-    );
+    const useCase = createUseCase(mocks);
 
     const result = await useCase.execute({
       userId: 'user-1',

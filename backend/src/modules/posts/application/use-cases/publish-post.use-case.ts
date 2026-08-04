@@ -1,7 +1,9 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import { UseCase } from 'common/interfaces/use-case.interface';
 import { Result, err, ok } from 'common/types/result';
+import { isVideoPublishEnabledFlag } from '../../../../config/env.validation';
 import {
   PUBLISH_ERROR_CODES,
   PublishFailureError,
@@ -42,14 +44,6 @@ export interface PublishPostOutput {
   };
 }
 
-function isVideoPublishEnabled(): boolean {
-  const raw = process.env.VIDEO_PUBLISH_ENABLED;
-  if (raw === undefined || raw === '') {
-    return true;
-  }
-  return raw.toLowerCase() !== 'false' && raw !== '0';
-}
-
 @Injectable()
 export class PublishPostUseCase implements UseCase<PublishPostInput, Result<PublishPostOutput>> {
   private readonly logger = new Logger(PublishPostUseCase.name);
@@ -65,6 +59,7 @@ export class PublishPostUseCase implements UseCase<PublishPostInput, Result<Publ
     private readonly pageRepository: PageRepository,
     @Inject(FACEBOOK_PORT)
     private readonly facebook: FacebookPort,
+    private readonly config: ConfigService,
   ) {}
 
   async execute(input: PublishPostInput): Promise<Result<PublishPostOutput>> {
@@ -107,7 +102,10 @@ export class PublishPostUseCase implements UseCase<PublishPostInput, Result<Publ
     if (videos.length === 1 && photos.length > 0) {
       return err(new Error('Cannot mix photos and video on the same post'));
     }
-    if (videos.length === 1 && !isVideoPublishEnabled()) {
+    if (
+      videos.length === 1 &&
+      !isVideoPublishEnabledFlag(this.config.get<string>('VIDEO_PUBLISH_ENABLED'))
+    ) {
       return err(new Error('Video publish is temporarily disabled'));
     }
 
