@@ -6,6 +6,28 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-08-04 — CodeRabbit deep fixes (env, webhook, video AbortController, media)
+
+### Goal
+
+Implement verified CodeRabbit/ChatGPT/Claude fix plan: APP_PORT typing, dotenv preload, real-adapter HMAC fail-closed (boot+runtime), video Graph `withDeadline`, stricter ftyp + magic-first media routing. Skip media ownership.
+
+### Done
+
+- `APP_PORT` as int 1–65535; property-named validate errors; validate merges undeclared keys for ConfigService
+- `load-env.ts` first import in `app.module` / `main`; ConversationsModule comment updated
+- `@ValidateIf` requires `FACEBOOK_APP_SECRET` when `FACEBOOK_ADAPTER=real`; webhook runtime 503/Forbidden
+- Video Graph path uses `withDeadline` + AbortController (timer cleared); photo/`sendMessage` still unprotected (documented residual)
+- Stricter `detectVideoFormat`; media upload routes magic-bytes-first
+- Docs: SPS-41 verification residual, backend-nestjs, ADR-010, integrations; AGENTS_LOG + CHANGELOG
+
+### Note
+
+- Ownership / IDOR bind remains SPS-41 locked non-goal
+- Human smoke: ~25 MiB + real iPhone/Android clips recommended pre-merge
+
+---
+
 ## Session: 2026-08-04 — Backend env ConfigService + boot validation
 
 ### Goal

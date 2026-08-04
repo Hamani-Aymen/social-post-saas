@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Env / webhook / video / media (CodeRabbit):** `APP_PORT` validated as int 1–65535; dotenv preload before module graph so `APP_ENV` from `.env` gates DevSimulator; `FACEBOOK_APP_SECRET` required at boot when `FACEBOOK_ADAPTER=real` + runtime fail-closed HMAC; video Graph fetches abort via `withDeadline`; stricter MP4 `ftyp` + magic-bytes-first media routing (MIME hint only).
+
 ### Added
 
 - **Env config:** Boot-time `EnvironmentVariables` validation (`backend/src/config/env.validation.ts`) + `ConfigModule.forRoot({ validate })`; injectable code uses `ConfigService` (see [`docs/reference/backend-nestjs.md`](docs/reference/backend-nestjs.md)).
