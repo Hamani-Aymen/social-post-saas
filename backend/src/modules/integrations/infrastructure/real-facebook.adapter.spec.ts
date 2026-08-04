@@ -1,8 +1,17 @@
-import { RealFacebookAdapter } from './real-facebook.adapter';
+import { readFile } from 'fs/promises';
+import { PublishFailureError, PUBLISH_ERROR_CODES } from '../domain/publish-failure.error';
+import { RealFacebookAdapter, VIDEO_UPLOAD_BUDGETS } from './real-facebook.adapter';
+
+jest.mock('fs/promises', () => ({
+  readFile: jest.fn(),
+}));
+
+const readFileMock = readFile as jest.MockedFunction<typeof readFile>;
 
 describe('RealFacebookAdapter', () => {
   const originalEnv = process.env;
   const originalFetch = global.fetch;
+  const originalBudgets = { ...VIDEO_UPLOAD_BUDGETS };
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -11,11 +20,13 @@ describe('RealFacebookAdapter', () => {
     delete process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
     delete process.env.FACEBOOK_PAGE_NAME;
     delete process.env.FACEBOOK_USER_ACCESS_TOKEN;
+    Object.assign(VIDEO_UPLOAD_BUDGETS, originalBudgets);
   });
 
   afterAll(() => {
     process.env = originalEnv;
     global.fetch = originalFetch;
+    Object.assign(VIDEO_UPLOAD_BUDGETS, originalBudgets);
   });
 
   it('listAvailablePages returns env Page when PAGE_ID and PAGE_ACCESS_TOKEN are set', async () => {
@@ -168,5 +179,141 @@ describe('RealFacebookAdapter', () => {
         photoPaths: [],
       }),
     ).rejects.toThrow(/pages_manage_posts/);
+  });
+
+  it('publishPost video happy path: start → transfer → finish → poll ready', async () => {
+    const fileSize = 100;
+    readFileMock.mockResolvedValue(Buffer.alloc(fileSize, 1));
+
+    const fetchMock = jest
+      .fn()
+      // start
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          upload_session_id: 'sess-1',
+          video_id: 'vid-1',
+          start_offset: 0,
+          end_offset: fileSize,
+        }),
+      })
+      // transfer
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ start_offset: fileSize, end_offset: fileSize }),
+      })
+      // finish
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ id: 'vid-1' }),
+      })
+      // poll
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ status: { video_status: 'ready' } }),
+      });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const adapter = new RealFacebookAdapter();
+    const result = await adapter.publishPost({
+      pageAccessToken: 'page-token',
+      content: 'Video caption',
+      photoPaths: [],
+      videoPath: 'uploads/11111111-1111-1111-1111-111111111111.mp4',
+    });
+
+    expect(result.platformPostId).toBe('vid-1');
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    const startBody = String(fetchMock.mock.calls[0][1]?.body ?? '');
+    expect(startBody).toContain('upload_phase=start');
+  });
+
+  it('publishPost video fail-closed: transfer error does not issue a second start', async () => {
+    const fileSize = 100;
+    readFileMock.mockResolvedValue(Buffer.alloc(fileSize, 1));
+
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          upload_session_id: 'sess-1',
+          video_id: 'vid-1',
+          start_offset: 0,
+          end_offset: fileSize,
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        json: async () => ({ error: { message: 'transfer boom' } }),
+      });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const adapter = new RealFacebookAdapter();
+    await expect(
+      adapter.publishPost({
+        pageAccessToken: 'page-token',
+        content: 'Video caption',
+        photoPaths: [],
+        videoPath: 'uploads/11111111-1111-1111-1111-111111111111.mp4',
+      }),
+    ).rejects.toThrow(/transfer boom/);
+
+    const startBodies = fetchMock.mock.calls
+      .map((c) => String(c[1]?.body ?? ''))
+      .filter((b) => b.includes('upload_phase=start'));
+    expect(startBodies).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('publishPost video poll timeout returns VIDEO_PROCESSING_TIMEOUT after finish', async () => {
+    const fileSize = 50;
+    readFileMock.mockResolvedValue(Buffer.alloc(fileSize, 1));
+    VIDEO_UPLOAD_BUDGETS.pollMs = 5;
+    VIDEO_UPLOAD_BUDGETS.pollIntervalMs = 1;
+
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          upload_session_id: 'sess-1',
+          video_id: 'vid-ghost',
+          start_offset: 0,
+          end_offset: fileSize,
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ start_offset: fileSize, end_offset: fileSize }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ id: 'vid-ghost' }),
+      })
+      .mockResolvedValue({
+        ok: true,
+        json: async () => ({ status: { video_status: 'processing' } }),
+      });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const adapter = new RealFacebookAdapter();
+    try {
+      await adapter.publishPost({
+        pageAccessToken: 'page-token',
+        content: 'Video caption',
+        photoPaths: [],
+        videoPath: 'uploads/11111111-1111-1111-1111-111111111111.mp4',
+      });
+      fail('expected timeout');
+    } catch (e) {
+      expect(e).toBeInstanceOf(PublishFailureError);
+      expect(e).toMatchObject({
+        code: PUBLISH_ERROR_CODES.VIDEO_PROCESSING_TIMEOUT,
+        graphVideoId: 'vid-ghost',
+        phase: 'poll',
+      });
+    }
   });
 });

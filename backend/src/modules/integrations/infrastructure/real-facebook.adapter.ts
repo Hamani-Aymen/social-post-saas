@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { readFile } from 'fs/promises';
 import { basename, join, isAbsolute } from 'path';
+import { PUBLISH_ERROR_CODES, PublishFailureError } from '../domain/publish-failure.error';
 import {
   AvailablePage,
   FacebookPort,
@@ -12,6 +13,14 @@ import {
 
 const GRAPH_VERSION = 'v25.0';
 const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_VERSION}`;
+
+/** Budgets for Page Videos chunked upload (SPS-41). Mutable for unit tests. */
+export const VIDEO_UPLOAD_BUDGETS = {
+  chunkBytes: 4 * 1024 * 1024,
+  transferFinishMs: 60_000,
+  pollMs: 30_000,
+  pollIntervalMs: 2_000,
+};
 
 interface GraphErrorBody {
   error?: { message?: string; type?: string; code?: number; error_subcode?: number };
@@ -27,6 +36,22 @@ interface MeAccountsResponse {
 
 interface GraphIdResponse {
   id?: string;
+}
+
+interface VideoStartResponse {
+  upload_session_id?: string;
+  video_id?: string;
+  start_offset?: string | number;
+  end_offset?: string | number;
+}
+
+interface VideoTransferResponse {
+  start_offset?: string | number;
+  end_offset?: string | number;
+}
+
+interface VideoStatusResponse {
+  status?: { video_status?: string };
 }
 
 /**
@@ -101,6 +126,15 @@ export class RealFacebookAdapter implements FacebookPort {
       throw new Error('Missing page access token');
     }
 
+    const videoPath = input.videoPath?.trim();
+    if (videoPath) {
+      if (input.photoPaths.length > 0) {
+        throw new Error('Cannot mix photos and video on the same post');
+      }
+      const videoId = await this.publishVideoChunked(token, videoPath, input.content);
+      return { platformPostId: videoId };
+    }
+
     if (input.photoPaths.length === 0) {
       const result = await this.graphPostForm<GraphIdResponse>(`${GRAPH_BASE}/me/feed`, {
         message: input.content,
@@ -133,6 +167,126 @@ export class RealFacebookAdapter implements FacebookPort {
       throw new Error('Graph multi-photo publish returned no id');
     }
     return { platformPostId: result.id };
+  }
+
+  /**
+   * Page Videos resumable upload: start → transfer → finish → poll status.
+   * Fail closed on transfer errors (no second start in-request).
+   */
+  private async publishVideoChunked(
+    pageAccessToken: string,
+    relativePath: string,
+    description: string,
+  ): Promise<string> {
+    const absolute = this.resolvePath(relativePath);
+    const buffer = await readFile(absolute);
+    const fileSize = buffer.length;
+    const budgets = VIDEO_UPLOAD_BUDGETS;
+    const transferDeadline = Date.now() + budgets.transferFinishMs;
+
+    const start = await this.graphPostForm<VideoStartResponse>(`${GRAPH_BASE}/me/videos`, {
+      upload_phase: 'start',
+      file_size: String(fileSize),
+      access_token: pageAccessToken,
+    });
+
+    const sessionId = start.upload_session_id;
+    const videoId = start.video_id;
+    if (!sessionId || !videoId) {
+      throw new Error('Graph video start returned no upload_session_id/video_id');
+    }
+
+    let startOffset = Number(start.start_offset ?? 0);
+    let endOffset = Number(
+      start.end_offset ?? Math.min(startOffset + budgets.chunkBytes, fileSize),
+    );
+
+    while (startOffset < fileSize) {
+      if (Date.now() > transferDeadline) {
+        throw new PublishFailureError(
+          'Video upload timed out during transfer',
+          PUBLISH_ERROR_CODES.VIDEO_PROCESSING_TIMEOUT,
+          videoId,
+          'transfer',
+        );
+      }
+      if (endOffset <= startOffset) {
+        endOffset = Math.min(startOffset + budgets.chunkBytes, fileSize);
+      }
+      const chunk = buffer.subarray(startOffset, endOffset);
+      let transfer: VideoTransferResponse;
+      try {
+        transfer = await this.graphPostMultipart<VideoTransferResponse>(
+          `${GRAPH_BASE}/me/videos`,
+          {
+            upload_phase: 'transfer',
+            upload_session_id: sessionId,
+            start_offset: String(startOffset),
+            access_token: pageAccessToken,
+          },
+          chunk,
+          basename(absolute),
+        );
+      } catch (e) {
+        // Fail closed: do not restart the session in this request.
+        throw e instanceof Error ? e : new Error('Graph video transfer failed');
+      }
+
+      const nextStart = Number(transfer.start_offset ?? endOffset);
+      const nextEnd = Number(
+        transfer.end_offset ?? Math.min(nextStart + budgets.chunkBytes, fileSize),
+      );
+      if (nextStart <= startOffset && nextStart < fileSize) {
+        throw new Error('Graph video transfer did not advance start_offset');
+      }
+      startOffset = nextStart;
+      endOffset = nextEnd;
+    }
+
+    if (Date.now() > transferDeadline) {
+      throw new PublishFailureError(
+        'Video upload timed out before finish',
+        PUBLISH_ERROR_CODES.VIDEO_PROCESSING_TIMEOUT,
+        videoId,
+        'transfer',
+      );
+    }
+
+    await this.graphPostForm<GraphIdResponse>(`${GRAPH_BASE}/me/videos`, {
+      upload_phase: 'finish',
+      upload_session_id: sessionId,
+      access_token: pageAccessToken,
+      description,
+      title: description.slice(0, 100),
+    });
+
+    await this.pollVideoReady(pageAccessToken, videoId);
+    return videoId;
+  }
+
+  private async pollVideoReady(pageAccessToken: string, videoId: string): Promise<void> {
+    const budgets = VIDEO_UPLOAD_BUDGETS;
+    const deadline = Date.now() + budgets.pollMs;
+    while (Date.now() <= deadline) {
+      const url =
+        `${GRAPH_BASE}/${encodeURIComponent(videoId)}` +
+        `?fields=status&access_token=${encodeURIComponent(pageAccessToken)}`;
+      const data = await this.graphGet<VideoStatusResponse>(url);
+      const status = data.status?.video_status?.toLowerCase();
+      if (status === 'ready' || status === 'published') {
+        return;
+      }
+      if (status === 'error') {
+        throw new Error('Graph reported video processing error');
+      }
+      await this.sleep(budgets.pollIntervalMs);
+    }
+    throw new PublishFailureError(
+      'Video processing timed out after upload',
+      PUBLISH_ERROR_CODES.VIDEO_PROCESSING_TIMEOUT,
+      videoId,
+      'poll',
+    );
   }
 
   async sendMessage(input: SendMessageInput): Promise<SendMessageResult> {
@@ -231,6 +385,10 @@ export class RealFacebookAdapter implements FacebookPort {
     return join(process.cwd(), relativeOrAbsolute);
   }
 
+  private async sleep(ms: number): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
   private async graphGet<T>(url: string): Promise<T> {
     const res = await fetch(url);
     const json = (await res.json()) as T & GraphErrorBody;
@@ -252,6 +410,28 @@ export class RealFacebookAdapter implements FacebookPort {
     const json = (await res.json()) as T & GraphErrorBody;
     if (!res.ok || json.error) {
       const message = json.error?.message ?? `Graph POST failed (${res.status})`;
+      this.logger.warn(message);
+      throw new Error(message);
+    }
+    return json;
+  }
+
+  private async graphPostMultipart<T>(
+    url: string,
+    fields: Record<string, string>,
+    chunk: Buffer,
+    filename: string,
+  ): Promise<T> {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(fields)) {
+      form.append(key, value);
+    }
+    form.append('video_file_chunk', new Blob([new Uint8Array(chunk)]), filename);
+
+    const res = await fetch(url, { method: 'POST', body: form });
+    const json = (await res.json()) as T & GraphErrorBody;
+    if (!res.ok || json.error) {
+      const message = json.error?.message ?? `Graph multipart POST failed (${res.status})`;
       this.logger.warn(message);
       throw new Error(message);
     }
