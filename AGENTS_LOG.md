@@ -6,6 +6,30 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-08-04 — SPS-40 + SPS-41 Step 0 approved; video Graph path
+
+### Goal
+
+Owner-approved Step 0 for SPS-41 video publish (chunked Page Videos) + SPS-40 Gate 11 closeout on the same branch. Keep simple: single instance, local uploads, no reconciler/ownership/cleanup.
+
+### Done
+
+- Added [`docs/ai/SPS-41-w1-1-video-verification.md`](docs/ai/SPS-41-w1-1-video-verification.md)
+- Deltas: SCOPE, ADR-010, PRODUCT_ROADMAP, FEATURE_CATALOG, DISCOVERY_CHECKLIST, integrations.md, resilience.md (Phase-2 video timeout exception), ci-cd-architecture.md (26m body / 120s read rationale)
+- Implementation: Prisma `VIDEO`, Nest media video path, chunked Graph upload, kill switch, Dio overrides, `ghost_publish_suspected` log
+- `npm run verify:backend` green (76 tests)
+
+### Note
+
+- Kill switch: `VIDEO_PUBLISH_ENABLED` (restart-based)
+- Tokens-at-rest encrypt remains SPS-34 (parked)
+- Recommended pre-merge: constrained-network ~25 MiB upload smoke
+- Apply migration `20260804120000_post_media_type_video` before exercising video on a live DB
+- Human: stage/commit/push/PR; Jira HANDOFF on-branch until merge
+- Post-impl fix: `ghost_publish_suspected` only when timeout `phase === 'poll'` (not transfer); hung-fetch AbortSignal deferred as named residual
+
+---
+
 ## Session: 2026-07-27 — Hosting catalog expanded (owner feedback)
 
 ### Goal
