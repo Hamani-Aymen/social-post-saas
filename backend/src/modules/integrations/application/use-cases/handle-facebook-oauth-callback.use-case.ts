@@ -1,4 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { UseCase } from 'common/interfaces/use-case.interface';
 import { Result, err, ok } from 'common/types/result';
@@ -36,6 +37,7 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
     private readonly jwtService: JwtService,
     @Inject(FACEBOOK_AUTH_REPOSITORY)
     private readonly facebookAuthRepository: FacebookAuthRepository,
+    private readonly config: ConfigService,
   ) {}
 
   async execute(
@@ -55,9 +57,9 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
       return err(new Error('Invalid or expired OAuth state'));
     }
 
-    const appId = process.env.FACEBOOK_APP_ID?.trim();
-    const appSecret = process.env.FACEBOOK_APP_SECRET?.trim();
-    const redirectUri = process.env.FACEBOOK_OAUTH_REDIRECT_URI?.trim();
+    const appId = this.config.get<string>('FACEBOOK_APP_ID')?.trim();
+    const appSecret = this.config.get<string>('FACEBOOK_APP_SECRET')?.trim();
+    const redirectUri = this.config.get<string>('FACEBOOK_OAUTH_REDIRECT_URI')?.trim();
     if (!appId || !appSecret || !redirectUri) {
       return err(new Error('Facebook OAuth is not configured'));
     }
