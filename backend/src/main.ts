@@ -1,3 +1,4 @@
+import './config/load-env';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -38,7 +39,7 @@ async function bootstrap() {
   const document = buildOpenApiDocument(app);
   SwaggerModule.setup('api/docs', app, document);
 
-  const port = config.getOrThrow<string>('APP_PORT');
+  const port = config.getOrThrow<number>('APP_PORT');
   await app.listen(port);
 }
 
