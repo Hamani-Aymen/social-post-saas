@@ -23,6 +23,9 @@ export type DetectedVideoFormat = 'mp4' | 'mov';
 export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 export const VIDEO_MAX_BYTES = 25 * 1024 * 1024;
 
+/** ISO BMFF major brands treated as MP4 (4-byte ASCII). */
+const MP4_MAJOR_BRANDS = new Set(['isom', 'iso2', 'mp41', 'mp42', 'avc1', 'M4V ', 'dash', 'MSNV']);
+
 const UUID_FILE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp|mp4|mov)$/i;
 
@@ -58,20 +61,29 @@ export function detectImageFormat(buffer: Buffer): DetectedImageFormat | null {
 }
 
 /**
- * Detect MP4/MOV (ISO BMFF) via `ftyp` box at offset 4.
- * Brand `qt  ` → mov; otherwise treat as mp4.
+ * Detect MP4/MOV (ISO BMFF) via a complete `ftyp` box at offset 0.
+ * Requires size (≥16, ≤ buffer length), type `ftyp`, and a known major brand.
+ * Brand `qt  ` → mov; allowlisted brands → mp4; otherwise null.
  */
 export function detectVideoFormat(buffer: Buffer): DetectedVideoFormat | null {
-  if (buffer.length < 8) {
+  if (buffer.length < 16) {
+    return null;
+  }
+  const boxSize = buffer.readUInt32BE(0);
+  if (boxSize < 16 || boxSize > buffer.length) {
     return null;
   }
   if (buffer.subarray(4, 8).toString('ascii') !== 'ftyp') {
     return null;
   }
-  if (buffer.length >= 12 && buffer.subarray(8, 12).toString('ascii') === 'qt  ') {
+  const majorBrand = buffer.subarray(8, 12).toString('ascii');
+  if (majorBrand === 'qt  ') {
     return 'mov';
   }
-  return 'mp4';
+  if (MP4_MAJOR_BRANDS.has(majorBrand)) {
+    return 'mp4';
+  }
+  return null;
 }
 
 export function mediaTypeFromUploadPath(path: string): 'PHOTO' | 'VIDEO' {

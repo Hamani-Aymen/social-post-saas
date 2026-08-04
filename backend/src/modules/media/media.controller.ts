@@ -38,9 +38,6 @@ class MediaUploadResponseDto {
   url!: string;
 }
 
-const PHOTO_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const VIDEO_MIME = new Set(['video/mp4', 'video/quicktime', 'video/x-m4v']);
-
 @ApiTags('media')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'Missing, invalid, or expired token.' })
@@ -72,19 +69,15 @@ export class MediaController {
       throw new BadRequestException('file is required');
     }
 
-    const looksVideo =
-      (file.mimetype && VIDEO_MIME.has(file.mimetype)) || detectVideoFormat(file.buffer) != null;
-    const looksPhoto =
-      (file.mimetype && PHOTO_MIME.has(file.mimetype)) || detectImageFormat(file.buffer) != null;
-
-    if (looksVideo && !looksPhoto) {
+    // Magic bytes win over Content-Type (MIME is a hint only).
+    if (detectVideoFormat(file.buffer) != null) {
       if (file.size > VIDEO_MAX_BYTES) {
         throw new BadRequestException(`Video exceeds ${VIDEO_MAX_BYTES} bytes`);
       }
       return this.mediaStorage.saveVideo(file);
     }
 
-    if (looksPhoto) {
+    if (detectImageFormat(file.buffer) != null) {
       if (file.size > PHOTO_MAX_BYTES) {
         throw new BadRequestException(`Photo exceeds ${PHOTO_MAX_BYTES} bytes`);
       }
