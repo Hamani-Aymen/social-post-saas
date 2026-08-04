@@ -64,17 +64,19 @@ Expected backend layout (aligned with DDD + hexagonal principles):
 - Use Nest `ConfigModule.forRoot({ isGlobal: true, validate })` as the single entrypoint.
 - Validate environment at **boot** with [`backend/src/config/env.validation.ts`](../../backend/src/config/env.validation.ts) (`class-validator` + `class-transformer` — not Joi).
 - Access config in providers via `ConfigService` (`get` / `getOrThrow`). Do **not** read `process.env` in injectable services/controllers/adapters.
-- **Exception:** Nest `@Module()` decorators cannot inject `ConfigService`. [`conversations.module.ts`](../../backend/src/modules/conversations/conversations.module.ts) may read `process.env.APP_ENV` only to gate `DevSimulatorController`; that value is still validated by `ConfigModule` before the app serves traffic.
-- Required at boot: `APP_PORT`, `APP_ENV` (`development` \| `production` \| `test`), `DATABASE_URL`, `JWT_SECRET`, `JWT_ACCESS_EXPIRATION`.
-- Optional Meta/OAuth vars (`FACEBOOK_*`, `MESSENGER_VERIFY_TOKEN`, `NGROK_DOMAIN`) may be empty so `FACEBOOK_ADAPTER=fake` still starts.
+- **Exception:** Nest `@Module()` decorators cannot inject `ConfigService`. [`conversations.module.ts`](../../backend/src/modules/conversations/conversations.module.ts) may read `process.env.APP_ENV` only to gate `DevSimulatorController`. [`load-env.ts`](../../backend/src/config/load-env.ts) is imported **first** from `app.module.ts` / `main.ts` so `.env` is on `process.env` before that module evaluates; `APP_ENV` is still validated by `ConfigModule`.
+- Required at boot: `APP_PORT` (integer **1–65535**), `APP_ENV` (`development` \| `production` \| `test`), `DATABASE_URL`, `JWT_SECRET`, `JWT_ACCESS_EXPIRATION`.
+- When `FACEBOOK_ADAPTER=real`, `FACEBOOK_APP_SECRET` is **required at boot** (and webhook receive still fail-closes at runtime if missing).
+- Other Meta/OAuth vars (`FACEBOOK_*`, `MESSENGER_VERIFY_TOKEN`, `NGROK_DOMAIN`) may be empty so `FACEBOOK_ADAPTER=fake` still starts.
 - Defaults: `FACEBOOK_ADAPTER=fake`; `VIDEO_PUBLISH_ENABLED` unset/`''` → enabled (`false`/`0` → off). Kill switch still requires process restart.
+- `validate()` merges the validated schema onto the original config object so undeclared env keys remain available via `ConfigService`.
 - Template: [`backend/.env.example`](../../backend/.env.example) (never commit real secrets).
 
 Access pattern:
 
 ```ts
 constructor(private readonly config: ConfigService) {}
-const port = this.config.getOrThrow<string>('APP_PORT');
+const port = this.config.getOrThrow<number>('APP_PORT');
 ```
 
 After `NestFactory.create`, bootstrap code uses `app.get(ConfigService)` for `APP_PORT` / `APP_ENV` (see `main.ts`).

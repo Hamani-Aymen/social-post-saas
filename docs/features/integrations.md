@@ -42,7 +42,7 @@
 | `GET` | `/api/v1/conversations/:id/messages` | Thread |
 | `POST` | `/api/v1/conversations/:id/messages` | Reply (Send API via port) |
 | `PATCH` | `/api/v1/conversations/:id` | Archive / mark read |
-| `GET/POST` | `/api/v1/webhooks/messenger` | Verify + receive (HMAC when app secret set) |
+| `GET/POST` | `/api/v1/webhooks/messenger` | Verify + receive (HMAC required when `FACEBOOK_ADAPTER=real`; when fake, HMAC if secret set) |
 | `POST` | `/api/v1/dev/simulate-incoming-message` | Dev-only inbox seed |
 
 ---

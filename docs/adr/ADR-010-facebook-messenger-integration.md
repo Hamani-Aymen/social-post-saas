@@ -53,7 +53,7 @@ Develop/test against own Pages (and App Testers) is allowed under **Standard Acc
 |-------|--------|
 | Entities | `Conversation` (NEW/OPEN/ARCHIVED), `Message` (IN/OUT); `metaMessageId` unique for webhook dedupe |
 | Archive | Seller-triggered button (no auto-archive in v1.0) |
-| Webhook | `GET/POST /webhooks/messenger` — handshake + HMAC `X-Hub-Signature-256` (when `FACEBOOK_APP_SECRET` set) + `ReceiveIncomingMessageUseCase` |
+| Webhook | `GET/POST /webhooks/messenger` — handshake + HMAC `X-Hub-Signature-256` (required when `FACEBOOK_ADAPTER=real`; optional verify when secret set on fake) + `ReceiveIncomingMessageUseCase` |
 | Dev demo | `POST /dev/simulate-incoming-message` registered **only** when `APP_ENV=development` |
 | Flutter simulate | `kDebugMode` only — compiled out of release APKs |
 | Sync constraint | No Redis/BullMQ; receive → store → 200; reply = one Send API call |

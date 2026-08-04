@@ -92,7 +92,7 @@ Locked to **Graph API v25.0** for this ticket (no version upgrade in scope).
 | Dio publish | receive ≥100s; connection establishment ≥30s |
 | nginx (when used) | `proxy_read_timeout ≥ 120s`; `client_max_body_size ≥ 26m` |
 
-**Uplink note:** Phase-2 demo assumes ~5–8 Mbps for 25 MiB within the media budget — **not measured**. **Strongly recommended before merge:** manually validate a ~25 MiB upload on a constrained network to confirm timeout assumptions.
+**Uplink note:** Phase-2 demo assumes ~5–8 Mbps for 25 MiB within the media budget — **not measured**. **Strongly recommended before merge:** manually validate a ~25 MiB upload on a constrained network to confirm timeout assumptions. When doing that smoke, also run one real **iPhone**- and **Android**-recorded clip through Nest upload so the stricter `ftyp` major-brand allowlist does not false-reject device output.
 
 Photos remain ≤5 MiB; photo publish path must stay behaviorally unchanged (existing photo publish tests remain green).
 
@@ -106,7 +106,8 @@ Photos remain ≤5 MiB; photo publish path must stay behaviorally unchanged (exi
 | --- | --- | --- |
 | Incomplete Graph session (fail before `finish`) | Low | Accept; public `VIDEO_PROCESSING_TIMEOUT` may still apply; **no** `ghost_publish_suspected` |
 | Ghost publish (`finish` OK, poll timeout, Meta later live) | User-visible | Accept until reconciler; log marker + runbook below |
-| Hung Graph `fetch` (no `AbortSignal` on individual HTTP calls) | Low / ops | Deadline checks run *between* fetches only; a single hung TCP call can outlive the documented 90s budget until nginx/client cut. Named follow-up: wrap Graph fetches with `AbortSignal.timeout(remainingBudgetMs)`. |
+| Hung Graph `fetch` on **video** path | Resolved | Video start/transfer/finish/poll use `withDeadline` + `AbortController` (timer cleared in `finally`); abort → `VIDEO_PROCESSING_TIMEOUT` with correct `phase`. |
+| Hung Graph `fetch` on photo upload / `sendMessage` | Low / ops | Still unbounded (out of SPS-41 video scope); named follow-up if needed. |
 | Duplicate after user confirms retry | User-visible | SPS-46 warn UI |
 | OS background kill mid-publish | Client may miss `code` | Outside sync-publish guarantees; SPS-46 later |
 | Cross-user media UUID reuse | Residual | Ownership table later |
@@ -143,7 +144,7 @@ If a seller reports a video live on Meta while Dellali shows FAILED / `VIDEO_PRO
 
 ## 7. Non-goals
 
-Multi-instance / shared volume / S3; media ownership table; cleanup worker; reconciler / BullMQ; hot feature flags; graceful drain project; token encrypt (SPS-34); Sentry (SPS-35); Flutter video editor / warn UI (SPS-46); poll jitter; per-fetch `AbortSignal` (tracked residual above).
+Multi-instance / shared volume / S3; media ownership table; cleanup worker; reconciler / BullMQ; hot feature flags; graceful drain project; token encrypt (SPS-34); Sentry (SPS-35); Flutter video editor / warn UI (SPS-46); poll jitter; AbortSignal on photo/`sendMessage` Graph calls (video path is bounded).
 
 ---
 
@@ -159,4 +160,4 @@ Gate 11 / SPS-7 discovery closeout: checklist AC tightened; no product invention
 - [x] `npm run verify:backend` green (2026-08-04)
 - [x] Clients can receive and branch on structured `VIDEO_PROCESSING_TIMEOUT` (HTTP 400 + `code` via exception filter)
 - [x] Existing photo publish path behaviorally unchanged; photo publish tests remain green
-- [ ] **Strongly recommended** before merge: constrained-network ~25 MiB upload smoke (human)
+- [ ] **Strongly recommended** before merge: constrained-network ~25 MiB upload smoke (human); include one iPhone + one Android recorded clip against `detectVideoFormat` / upload
