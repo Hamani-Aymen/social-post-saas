@@ -9,6 +9,7 @@ import {
   Query,
   RawBodyRequest,
   Req,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiExcludeController, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -52,8 +53,20 @@ export class MessengerWebhookController {
     @Req() req: RawBodyRequest<Request>,
     @Headers('x-hub-signature-256') signature: string | undefined,
   ): Promise<{ status: 'ok' }> {
+    const adapter = this.config.get<string>('FACEBOOK_ADAPTER', 'fake');
     const appSecret = this.config.get<string>('FACEBOOK_APP_SECRET')?.trim();
-    if (appSecret) {
+
+    if (adapter === 'real') {
+      if (!appSecret) {
+        throw new ServiceUnavailableException(
+          'FACEBOOK_APP_SECRET required when FACEBOOK_ADAPTER=real',
+        );
+      }
+      const raw = req.rawBody;
+      if (!raw || !verifyMessengerSignature(raw, signature, appSecret)) {
+        throw new ForbiddenException('Invalid Messenger signature');
+      }
+    } else if (appSecret) {
       const raw = req.rawBody;
       if (!raw || !verifyMessengerSignature(raw, signature, appSecret)) {
         throw new ForbiddenException('Invalid Messenger signature');
