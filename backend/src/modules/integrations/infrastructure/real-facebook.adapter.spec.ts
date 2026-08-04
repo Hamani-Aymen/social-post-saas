@@ -318,4 +318,54 @@ describe('RealFacebookAdapter', () => {
       });
     }
   });
+
+  it('publishPost video aborts hung Graph fetch during transfer as VIDEO_PROCESSING_TIMEOUT', async () => {
+    const fileSize = 100;
+    readFileMock.mockResolvedValue(Buffer.alloc(fileSize, 1));
+    VIDEO_UPLOAD_BUDGETS.transferFinishMs = 30;
+
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          upload_session_id: 'sess-1',
+          video_id: 'vid-hang',
+          start_offset: 0,
+          end_offset: fileSize,
+        }),
+      })
+      .mockImplementation(
+        (_url: string, init?: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            const signal = init?.signal;
+            if (signal?.aborted) {
+              reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+              return;
+            }
+            signal?.addEventListener('abort', () => {
+              reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+            });
+          }),
+      );
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const adapter = new RealFacebookAdapter(mockConfig());
+    try {
+      await adapter.publishPost({
+        pageAccessToken: 'page-token',
+        content: 'Video caption',
+        photoPaths: [],
+        videoPath: 'uploads/11111111-1111-1111-1111-111111111111.mp4',
+      });
+      fail('expected abort timeout');
+    } catch (e) {
+      expect(e).toBeInstanceOf(PublishFailureError);
+      expect(e).toMatchObject({
+        code: PUBLISH_ERROR_CODES.VIDEO_PROCESSING_TIMEOUT,
+        graphVideoId: 'vid-hang',
+        phase: 'transfer',
+      });
+    }
+  });
 });

@@ -11,6 +11,7 @@ import {
   SendMessageInput,
   SendMessageResult,
 } from '../domain/ports/facebook.port';
+import { isAbortError, withDeadline } from './with-deadline';
 
 const GRAPH_VERSION = 'v25.0';
 const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_VERSION}`;
@@ -175,6 +176,7 @@ export class RealFacebookAdapter implements FacebookPort {
   /**
    * Page Videos resumable upload: start → transfer → finish → poll status.
    * Fail closed on transfer errors (no second start in-request).
+   * Individual Graph fetches are bounded by AbortController (remaining budget).
    */
   private async publishVideoChunked(
     pageAccessToken: string,
@@ -187,11 +189,17 @@ export class RealFacebookAdapter implements FacebookPort {
     const budgets = VIDEO_UPLOAD_BUDGETS;
     const transferDeadline = Date.now() + budgets.transferFinishMs;
 
-    const start = await this.graphPostForm<VideoStartResponse>(`${GRAPH_BASE}/me/videos`, {
-      upload_phase: 'start',
-      file_size: String(fileSize),
-      access_token: pageAccessToken,
-    });
+    const start = await this.withVideoPhase(transferDeadline, 'transfer', undefined, (signal) =>
+      this.graphPostForm<VideoStartResponse>(
+        `${GRAPH_BASE}/me/videos`,
+        {
+          upload_phase: 'start',
+          file_size: String(fileSize),
+          access_token: pageAccessToken,
+        },
+        signal,
+      ),
+    );
 
     const sessionId = start.upload_session_id;
     const videoId = start.video_id;
@@ -219,16 +227,19 @@ export class RealFacebookAdapter implements FacebookPort {
       const chunk = buffer.subarray(startOffset, endOffset);
       let transfer: VideoTransferResponse;
       try {
-        transfer = await this.graphPostMultipart<VideoTransferResponse>(
-          `${GRAPH_BASE}/me/videos`,
-          {
-            upload_phase: 'transfer',
-            upload_session_id: sessionId,
-            start_offset: String(startOffset),
-            access_token: pageAccessToken,
-          },
-          chunk,
-          basename(absolute),
+        transfer = await this.withVideoPhase(transferDeadline, 'transfer', videoId, (signal) =>
+          this.graphPostMultipart<VideoTransferResponse>(
+            `${GRAPH_BASE}/me/videos`,
+            {
+              upload_phase: 'transfer',
+              upload_session_id: sessionId,
+              start_offset: String(startOffset),
+              access_token: pageAccessToken,
+            },
+            chunk,
+            basename(absolute),
+            signal,
+          ),
         );
       } catch (e) {
         // Fail closed: do not restart the session in this request.
@@ -255,13 +266,19 @@ export class RealFacebookAdapter implements FacebookPort {
       );
     }
 
-    await this.graphPostForm<GraphIdResponse>(`${GRAPH_BASE}/me/videos`, {
-      upload_phase: 'finish',
-      upload_session_id: sessionId,
-      access_token: pageAccessToken,
-      description,
-      title: description.slice(0, 100),
-    });
+    await this.withVideoPhase(transferDeadline, 'transfer', videoId, (signal) =>
+      this.graphPostForm<GraphIdResponse>(
+        `${GRAPH_BASE}/me/videos`,
+        {
+          upload_phase: 'finish',
+          upload_session_id: sessionId,
+          access_token: pageAccessToken,
+          description,
+          title: description.slice(0, 100),
+        },
+        signal,
+      ),
+    );
 
     await this.pollVideoReady(pageAccessToken, videoId);
     return videoId;
@@ -274,7 +291,9 @@ export class RealFacebookAdapter implements FacebookPort {
       const url =
         `${GRAPH_BASE}/${encodeURIComponent(videoId)}` +
         `?fields=status&access_token=${encodeURIComponent(pageAccessToken)}`;
-      const data = await this.graphGet<VideoStatusResponse>(url);
+      const data = await this.withVideoPhase(deadline, 'poll', videoId, (signal) =>
+        this.graphGet<VideoStatusResponse>(url, signal),
+      );
       const status = data.status?.video_status?.toLowerCase();
       if (status === 'ready' || status === 'published') {
         return;
@@ -290,6 +309,31 @@ export class RealFacebookAdapter implements FacebookPort {
       videoId,
       'poll',
     );
+  }
+
+  /** Bound a video-path Graph call to the remaining phase budget. */
+  private async withVideoPhase<T>(
+    deadlineMs: number,
+    phase: 'transfer' | 'poll',
+    videoId: string | undefined,
+    run: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T> {
+    const remainingMs = Math.max(0, deadlineMs - Date.now());
+    try {
+      return await withDeadline(remainingMs, run);
+    } catch (error) {
+      if (isAbortError(error)) {
+        throw new PublishFailureError(
+          phase === 'poll'
+            ? 'Video processing timed out after upload'
+            : 'Video upload timed out during transfer',
+          PUBLISH_ERROR_CODES.VIDEO_PROCESSING_TIMEOUT,
+          videoId,
+          phase,
+        );
+      }
+      throw error;
+    }
   }
 
   async sendMessage(input: SendMessageInput): Promise<SendMessageResult> {
@@ -392,8 +436,8 @@ export class RealFacebookAdapter implements FacebookPort {
     await new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  private async graphGet<T>(url: string): Promise<T> {
-    const res = await fetch(url);
+  private async graphGet<T>(url: string, signal?: AbortSignal): Promise<T> {
+    const res = signal ? await fetch(url, { signal }) : await fetch(url);
     const json = (await res.json()) as T & GraphErrorBody;
     if (!res.ok || json.error) {
       const message = json.error?.message ?? `Graph GET failed (${res.status})`;
@@ -403,12 +447,17 @@ export class RealFacebookAdapter implements FacebookPort {
     return json;
   }
 
-  private async graphPostForm<T>(url: string, fields: Record<string, string>): Promise<T> {
+  private async graphPostForm<T>(
+    url: string,
+    fields: Record<string, string>,
+    signal?: AbortSignal,
+  ): Promise<T> {
     const body = new URLSearchParams(fields);
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
+      signal,
     });
     const json = (await res.json()) as T & GraphErrorBody;
     if (!res.ok || json.error) {
@@ -424,6 +473,7 @@ export class RealFacebookAdapter implements FacebookPort {
     fields: Record<string, string>,
     chunk: Buffer,
     filename: string,
+    signal?: AbortSignal,
   ): Promise<T> {
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) {
@@ -431,7 +481,7 @@ export class RealFacebookAdapter implements FacebookPort {
     }
     form.append('video_file_chunk', new Blob([new Uint8Array(chunk)]), filename);
 
-    const res = await fetch(url, { method: 'POST', body: form });
+    const res = await fetch(url, { method: 'POST', body: form, signal });
     const json = (await res.json()) as T & GraphErrorBody;
     if (!res.ok || json.error) {
       const message = json.error?.message ?? `Graph multipart POST failed (${res.status})`;
