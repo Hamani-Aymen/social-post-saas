@@ -18,9 +18,13 @@ export interface UploadedFileLike {
 }
 
 export type DetectedImageFormat = 'jpeg' | 'png' | 'webp';
+export type DetectedVideoFormat = 'mp4' | 'mov';
+
+export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+export const VIDEO_MAX_BYTES = 25 * 1024 * 1024;
 
 const UUID_FILE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp)$/i;
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp|mp4|mov)$/i;
 
 /**
  * Detect image type from magic bytes.
@@ -53,7 +57,32 @@ export function detectImageFormat(buffer: Buffer): DetectedImageFormat | null {
   return null;
 }
 
-function extensionFor(format: DetectedImageFormat): string {
+/**
+ * Detect MP4/MOV (ISO BMFF) via `ftyp` box at offset 4.
+ * Brand `qt  ` → mov; otherwise treat as mp4.
+ */
+export function detectVideoFormat(buffer: Buffer): DetectedVideoFormat | null {
+  if (buffer.length < 8) {
+    return null;
+  }
+  if (buffer.subarray(4, 8).toString('ascii') !== 'ftyp') {
+    return null;
+  }
+  if (buffer.length >= 12 && buffer.subarray(8, 12).toString('ascii') === 'qt  ') {
+    return 'mov';
+  }
+  return 'mp4';
+}
+
+export function mediaTypeFromUploadPath(path: string): 'PHOTO' | 'VIDEO' {
+  const lower = path.toLowerCase();
+  if (lower.endsWith('.mp4') || lower.endsWith('.mov')) {
+    return 'VIDEO';
+  }
+  return 'PHOTO';
+}
+
+function extensionForImage(format: DetectedImageFormat): string {
   switch (format) {
     case 'jpeg':
       return '.jpg';
@@ -61,6 +90,19 @@ function extensionFor(format: DetectedImageFormat): string {
       return '.png';
     case 'webp':
       return '.webp';
+    default: {
+      const _exhaustive: never = format;
+      return _exhaustive;
+    }
+  }
+}
+
+function extensionForVideo(format: DetectedVideoFormat): string {
+  switch (format) {
+    case 'mp4':
+      return '.mp4';
+    case 'mov':
+      return '.mov';
     default: {
       const _exhaustive: never = format;
       return _exhaustive;
@@ -81,26 +123,31 @@ export class MediaStorageService {
   }
 
   async savePhoto(file: UploadedFileLike): Promise<UploadedMedia> {
+    if (file.size > PHOTO_MAX_BYTES) {
+      throw new BadRequestException(`Photo exceeds ${PHOTO_MAX_BYTES} bytes`);
+    }
     const format = detectImageFormat(file.buffer);
     if (!format) {
       throw new BadRequestException('File content is not a supported image (JPEG, PNG, or WebP)');
     }
-    const id = randomUUID();
-    const ext = extensionFor(format);
-    const filename = `${id}${ext}`;
-    const absolutePath = join(this.uploadsRoot, filename);
-    await writeFile(absolutePath, file.buffer);
-    const relativePath = `uploads/${filename}`;
-    return {
-      id,
-      path: relativePath,
-      url: `/${relativePath}`,
-    };
+    return this.writeUpload(file.buffer, extensionForImage(format));
+  }
+
+  async saveVideo(file: UploadedFileLike): Promise<UploadedMedia> {
+    if (file.size > VIDEO_MAX_BYTES) {
+      throw new BadRequestException(`Video exceeds ${VIDEO_MAX_BYTES} bytes`);
+    }
+    const format = detectVideoFormat(file.buffer);
+    if (!format) {
+      throw new BadRequestException('File content is not a supported video (MP4 or MOV)');
+    }
+    return this.writeUpload(file.buffer, extensionForVideo(format));
   }
 
   /**
    * Ensure a client-supplied media path points at an existing file under uploadsRoot.
    * Returns the normalized relative path `uploads/<uuid>.ext`.
+   * Does not bind the path to a user (traversal-safe only).
    */
   assertSafeExistingUploadPath(candidate: string): string {
     const normalized = candidate.replace(/\\/g, '/').replace(/^\/+/, '');
@@ -127,5 +174,18 @@ export class MediaStorageService {
 
   resolveAbsolutePath(relativePath: string): string {
     return resolve(process.cwd(), relativePath);
+  }
+
+  private async writeUpload(buffer: Buffer, ext: string): Promise<UploadedMedia> {
+    const id = randomUUID();
+    const filename = `${id}${ext}`;
+    const absolutePath = join(this.uploadsRoot, filename);
+    await writeFile(absolutePath, buffer);
+    const relativePath = `uploads/${filename}`;
+    return {
+      id,
+      path: relativePath,
+      url: `/${relativePath}`,
+    };
   }
 }
