@@ -124,6 +124,16 @@ export class PostsController {
       if (result.error.message.includes('not found')) {
         throw new NotFoundException(result.error.message);
       }
+      const code =
+        'code' in result.error && typeof (result.error as { code?: unknown }).code === 'string'
+          ? (result.error as { code: string }).code
+          : undefined;
+      if (code) {
+        throw new BadRequestException({
+          message: result.error.message,
+          code,
+        });
+      }
       throw new BadRequestException(result.error.message);
     }
     return result.value;
