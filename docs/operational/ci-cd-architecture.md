@@ -115,12 +115,17 @@ location /api/ {
     proxy_pass          http://127.0.0.1:3000;
     proxy_set_header    X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header    X-Real-IP $remote_addr;
+    # ≥120s so Nest can return structured VIDEO_PROCESSING_TIMEOUT before proxy cut
+    # (Dio publish receive ≥100s; adapter ≤90s). See SPS-41 verification.
     proxy_read_timeout  120s;
-    client_max_body_size 10m;
+    # ≥26m for raw multipart video (Nest caps video at 25 MiB). Photos are ≤5 MiB.
+    client_max_body_size 26m;
 }
 ```
 
 `proxy_set_header X-Forwarded-For` is what makes `app.set('trust proxy', 1)` in Express work correctly.
+
+> Friend/demo path may use Nest + ngrok without nginx. Nest still enforces multer size + magic-byte independently.
 
 ---
 

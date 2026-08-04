@@ -43,7 +43,7 @@ Long-term vision (multi-platform messaging, ad boosting, AI, store integration) 
 
 ## MVP wedge: present + receive (owner 2026-07-20)
 
-**v1.0 goal:** Seller connects a **Facebook Page** → publishes **multi-photo** product posts (video deferred in first prototype) → **receives customer Messenger messages** → **replies from the app** → sees publish status and conversation state.
+**v1.0 goal:** Seller connects a **Facebook Page** → publishes **multiple photos OR a single video** product posts → **receives customer Messenger messages** → **replies from the app** → sees publish status and conversation state.
 
 Instagram / WhatsApp / TikTok are **v1.0.1 / v1.0.2** — not v1.0. See platform phasing below.
 
@@ -61,7 +61,7 @@ Instagram / WhatsApp / TikTok are **v1.0.1 / v1.0.2** — not v1.0. See platform
 | Item | Notes |
 |------|-------|
 | User auth (register, login, JWT) | Existing API + Android |
-| Post draft with **multiple photos** | Media upload + `PostMedia`; video deferred in prototype |
+| Post draft with **multiple photos OR a single video** | Media upload + `PostMedia` (`PHOTO` \| `VIDEO`); XOR on create/publish ([SPS-41](https://hamaniaymen123.atlassian.net/browse/SPS-41)) |
 | Facebook Page connect / disconnect | Fake or real Graph via `FACEBOOK_ADAPTER` ([ADR-010](../adr/ADR-010-facebook-messenger-integration.md)); App Review for non-role users |
 | Synchronous **publish now** | No BullMQ (Phase 3 gate) |
 | `PostTarget` with `pageId` | pending → publishing → published / failed |
@@ -121,7 +121,7 @@ No platform moves into v1.0 without updating this table.
 
 ## Success criteria (v1.0)
 
-1. **Engineering:** login → connect Facebook Page → create multi-photo post → publish → receive simulated message → reply from inbox → statuses visible.
+1. **Engineering:** login → connect Facebook Page → create multi-photo **OR single-video** post → publish → receive simulated message → reply from inbox → statuses visible.
 2. **Product validation (TBD numbers):** owner to define in [`DISCOVERY_CHECKLIST.md`](./DISCOVERY_CHECKLIST.md) — e.g. N sellers × M posts/week.
 
 ---

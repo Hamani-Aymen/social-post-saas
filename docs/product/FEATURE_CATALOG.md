@@ -42,11 +42,11 @@ Legend: **Must** (required for version) · **Should** · **Could** · **Won't** 
 | Feature                        | Priority      | Status        | Notes                                       |
 | ------------------------------ | ------------- | ------------- | ------------------------------------------- |
 | OAuth: Facebook Page           | Must          | In progress   | Backend-driven OAuth + Connect UI (ADR-010) |
-| Publish multi-photo (sync API) | Must          | In progress   | Video deferred in prototype                 |
+| Publish multi-photo (sync API) | Must          | In progress   | Photos XOR video on create/publish          |
 | Messenger inbox receive/reply  | Must          | In progress   | Webhook + Flutter inbox                     |
 | `PostTarget` status in UI      | Must          | In progress   | PUBLISHED / FAILED chips                    |
 | Disconnect Facebook            | Should        | In progress   | Connect screen                              |
-| Publish video now (sync API)   | Must          | Deferred      | Prototype ships multi-photo first           |
+| Publish video now (sync API)   | Must          | Done          | SPS-41 Graph chunked path; ≤25 MiB         |
 | OAuth: Instagram Business      | Won't in v1.0 | —             | v1.0.1                                      |
 | OAuth: TikTok                  | Won't in v1.0 | —             | v1.0.2                                      |
 | Multi-page UI switcher         | Won't in v1.0 | —             | Schema supports N; UI max 1                 |

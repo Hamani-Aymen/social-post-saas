@@ -34,6 +34,20 @@ HTTP adapter timeout (10s)
 
 If the inner timeout is longer than the outer timeout, the outer fires first and the inner keeps running as a zombie (wasting resources).
 
+### Phase 2 exception — synchronous Facebook video publish (SPS-41)
+
+The hierarchy above remains the **default** for short Graph calls (photos, Send API, OAuth). **Video publish** intentionally exceeds it:
+
+| Layer | Budget |
+| --- | --- |
+| Adapter (transfer+finish + poll) | ≤90s |
+| Client Dio publish receive | ≥100s |
+| nginx `proxy_read_timeout` (when used) | ≥120s |
+
+See [`docs/ai/SPS-41-w1-1-video-verification.md`](../ai/SPS-41-w1-1-video-verification.md). Do not silently apply the 10s/30s defaults to the video Graph path.
+
+This exception applies **only** to synchronous Facebook Page **video** publish (SPS-41). Other Graph calls (photos, Send API, OAuth) and future Instagram/TikTok budgets stay on the default hierarchy unless separately documented.
+
 ---
 
 ## 3. Retry Rules

@@ -105,7 +105,7 @@ This document is the **product track**: what we ship in each version so API and 
 - [x] Schema: `Page`, `PostMedia`, `Conversation`, `Message`, `PostTarget.pageId`, `FacebookAuth`
 - [x] Real Facebook Graph adapter + OAuth callback (backend-driven browser Login)
 - [ ] Meta App Review / Business Verification (human, long pole) — **BV deferred** while on Standard Access + Testers ([SPS-24](https://hamaniaymen123.atlassian.net/browse/SPS-24)); required before Advanced Access for non-role users
-- [ ] Video publish path
+- [x] Video publish path ([SPS-41](https://hamaniaymen123.atlassian.net/browse/SPS-41) — Graph chunked Page Videos; verification [`docs/ai/SPS-41-w1-1-video-verification.md`](../ai/SPS-41-w1-1-video-verification.md))
 
 ### App (Android)
 
