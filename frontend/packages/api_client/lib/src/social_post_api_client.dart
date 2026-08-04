@@ -82,6 +82,11 @@ class PostsApi {
     final res = await _dio.post<Map<String, dynamic>>(
       '/posts/$id/publish',
       data: {'pageId': pageId},
+      // SPS-41: publish may wait on Graph video transfer+poll (adapter ≤90s).
+      options: Options(
+        sendTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 100),
+      ),
     );
     return PublishPostResponseDto.fromJson(res.data!);
   }
@@ -170,6 +175,11 @@ class MediaApi {
     final res = await _dio.post<Map<String, dynamic>>(
       '/media',
       data: formData,
+      // SPS-41: video multipart ≤25 MiB may need longer than default 15s.
+      options: Options(
+        sendTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
+      ),
     );
     return MediaUploadDto.fromJson(res.data!);
   }

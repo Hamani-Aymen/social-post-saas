@@ -8,7 +8,9 @@ Dio createDio(TokenStorage tokenStorage) {
   final dio = Dio(
     BaseOptions(
       baseUrl: ApiConfig.baseUrl,
-      connectTimeout: const Duration(seconds: 15),
+      // Default for short JSON calls. Media upload / publish override per-request
+      // (SPS-41: connection establishment ≥30s on those paths via Options).
+      connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 15),
       headers: {'Content-Type': 'application/json'},
     ),
