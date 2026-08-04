@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { validate } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './modules/health/health.module';
 import { PostsModule } from './modules/posts/posts.module';
@@ -13,6 +14,7 @@ import { ConversationsModule } from './modules/conversations/conversations.modul
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      validate,
     }),
     DatabaseModule,
     HealthModule,

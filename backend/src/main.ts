@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { SwaggerModule } from '@nestjs/swagger';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
@@ -14,9 +15,11 @@ async function bootstrap() {
     rawBody: true,
   });
 
+  const config = app.get(ConfigService);
+
   configureHttp(app);
 
-  if (shouldEnableCors(process.env.APP_ENV)) {
+  if (shouldEnableCors(config.getOrThrow<string>('APP_ENV'))) {
     app.enableCors();
   }
 
@@ -35,10 +38,7 @@ async function bootstrap() {
   const document = buildOpenApiDocument(app);
   SwaggerModule.setup('api/docs', app, document);
 
-  const port = process.env.APP_PORT;
-  if (!port) {
-    throw new Error('APP_PORT environment variable is required');
-  }
+  const port = config.getOrThrow<string>('APP_PORT');
   await app.listen(port);
 }
 
