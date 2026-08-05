@@ -34,9 +34,21 @@ HTTP adapter timeout (10s)
 
 If the inner timeout is longer than the outer timeout, the outer fires first and the inner keeps running as a zombie (wasting resources).
 
+### Phase 2 — Meta Graph HTTP client (`RealFacebookAdapter`)
+
+Most Graph calls use undici `graphFetch` + shared `Agent` (`backend/src/common/http/graph-http.ts`):
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| TCP `connect` timeout | **60s** | Default Node/undici global `fetch` uses **10s**; Nest hit `UND_ERR_CONNECT_TIMEOUT` while interactive Node + video Graph succeeded |
+| `headersTimeout` / `bodyTimeout` | 60s / 120s | Multip-bound uploads |
+| Photo upload | **global `fetch`** + FormData/Blob (July 22 shape) | Undici multipart to `/me/photos` triggers Meta `(#324) Requires upload file`; one retry on `UND_ERR_CONNECT_TIMEOUT` |
+
+Do not route photo multipart through undici without revisiting Meta `#324`.
+
 ### Phase 2 exception — synchronous Facebook video publish (SPS-41)
 
-The hierarchy above remains the **default** for short Graph calls (photos, Send API, OAuth). **Video publish** intentionally exceeds it:
+The hierarchy above remains the **default** for short Graph calls (Send API, OAuth). **Video publish** intentionally exceeds it:
 
 | Layer | Budget |
 | --- | --- |
@@ -46,7 +58,7 @@ The hierarchy above remains the **default** for short Graph calls (photos, Send 
 
 See [`docs/ai/SPS-41-w1-1-video-verification.md`](../ai/SPS-41-w1-1-video-verification.md). Do not silently apply the 10s/30s defaults to the video Graph path.
 
-This exception applies **only** to synchronous Facebook Page **video** publish (SPS-41). Other Graph calls (photos, Send API, OAuth) and future Instagram/TikTok budgets stay on the default hierarchy unless separately documented.
+This exception applies **only** to synchronous Facebook Page **video** publish phase budgets (SPS-41). Photo uses global `fetch` (see table above); Send/OAuth use the Graph Agent; future Instagram/TikTok budgets stay on the default hierarchy unless separately documented.
 
 ---
 

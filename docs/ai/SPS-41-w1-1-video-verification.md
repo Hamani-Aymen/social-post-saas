@@ -144,7 +144,7 @@ If a seller reports a video live on Meta while Dellali shows FAILED / `VIDEO_PRO
 
 ## 7. Non-goals
 
-Multi-instance / shared volume / S3; media ownership table; cleanup worker; reconciler / BullMQ; hot feature flags; graceful drain project; token encrypt (SPS-34); Sentry (SPS-35); Flutter video editor / warn UI (SPS-46); poll jitter; AbortSignal on photo/`sendMessage` Graph calls (video path is bounded).
+Multi-instance / shared volume / S3; media ownership table; cleanup worker; reconciler / BullMQ; hot feature flags; graceful drain project; token encrypt (SPS-34); Sentry (SPS-35); Flutter video editor / warn UI (SPS-46); poll jitter; AbortSignal on photo/`sendMessage` Graph calls (video path is bounded). Photo `/me/photos` uses Node **global `fetch`** (undici multipart → Meta `#324`); one connect-timeout retry — not AbortController.
 
 ---
 
