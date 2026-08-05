@@ -11,6 +11,8 @@ import {
   SendMessageInput,
   SendMessageResult,
 } from '../domain/ports/facebook.port';
+import { graphFetch } from 'common/http/graph-http';
+import { isGraphConnectTimeout, throwGraphFetchFailure } from 'common/http/graph-network-error';
 import { isAbortError, withDeadline } from './with-deadline';
 
 const GRAPH_VERSION = 'v25.0';
@@ -342,7 +344,7 @@ export class RealFacebookAdapter implements FacebookPort {
       `${GRAPH_BASE}/me/messages?access_token=` + encodeURIComponent(input.pageAccessToken);
     let res: Response;
     try {
-      res = await fetch(url, {
+      res = await graphFetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -352,8 +354,7 @@ export class RealFacebookAdapter implements FacebookPort {
         }),
       });
     } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
-      throw new Error(`Graph sendMessage network failure: ${reason}`);
+      throwGraphFetchFailure('sendMessage', err);
     }
     const json = (await res.json()) as GraphErrorBody & { message_id?: string };
     if (!res.ok || json.error) {
@@ -405,19 +406,40 @@ export class RealFacebookAdapter implements FacebookPort {
     buffer: Buffer,
     filename: string,
   ): Promise<string> {
-    const form = new FormData();
-    // Uint8Array view satisfies BlobPart without relying on Buffer typings in DOM lib.
-    form.append('source', new Blob([new Uint8Array(buffer)]), filename);
-    form.append('published', 'false');
-    form.append('access_token', pageAccessToken);
+    // Global fetch (not undici graphFetch): undici multipart breaks Meta (#324) for /me/photos.
+    // Shape matches July 22 working smoke — Blob source + form access_token.
+    const postOnce = async (): Promise<GraphIdResponse> => {
+      const form = new FormData();
+      form.append('source', new Blob([new Uint8Array(buffer)]), filename);
+      form.append('published', 'false');
+      form.append('access_token', pageAccessToken);
 
-    const res = await fetch(`${GRAPH_BASE}/me/photos`, {
-      method: 'POST',
-      body: form,
-    });
-    const json = (await res.json()) as GraphErrorBody & GraphIdResponse;
-    if (!res.ok || json.error) {
-      throw new Error(json.error?.message ?? `Graph photo upload failed (${res.status})`);
+      let res: Response;
+      try {
+        res = await globalThis.fetch(`${GRAPH_BASE}/me/photos`, {
+          method: 'POST',
+          body: form,
+        });
+      } catch (err) {
+        throwGraphFetchFailure('photo upload', err);
+      }
+      const json = (await res.json()) as GraphErrorBody & GraphIdResponse;
+      if (!res.ok || json.error) {
+        throw new Error(json.error?.message ?? `Graph photo upload failed (${res.status})`);
+      }
+      return json;
+    };
+
+    let json: GraphIdResponse;
+    try {
+      json = await postOnce();
+    } catch (first) {
+      if (!isGraphConnectTimeout(first)) {
+        throw first;
+      }
+      this.logger.warn('photo upload connect timeout; retrying once');
+      await this.sleep(500);
+      json = await postOnce();
     }
     if (!json.id) {
       throw new Error('Graph photo upload returned no id');
@@ -437,7 +459,12 @@ export class RealFacebookAdapter implements FacebookPort {
   }
 
   private async graphGet<T>(url: string, signal?: AbortSignal): Promise<T> {
-    const res = signal ? await fetch(url, { signal }) : await fetch(url);
+    let res: Response;
+    try {
+      res = signal ? await graphFetch(url, { signal }) : await graphFetch(url);
+    } catch (err) {
+      throwGraphFetchFailure('GET', err);
+    }
     const json = (await res.json()) as T & GraphErrorBody;
     if (!res.ok || json.error) {
       const message = json.error?.message ?? `Graph GET failed (${res.status})`;
@@ -453,12 +480,17 @@ export class RealFacebookAdapter implements FacebookPort {
     signal?: AbortSignal,
   ): Promise<T> {
     const body = new URLSearchParams(fields);
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body,
-      signal,
-    });
+    let res: Response;
+    try {
+      res = await graphFetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
+        signal,
+      });
+    } catch (err) {
+      throwGraphFetchFailure('POST form', err);
+    }
     const json = (await res.json()) as T & GraphErrorBody;
     if (!res.ok || json.error) {
       const message = json.error?.message ?? `Graph POST failed (${res.status})`;
@@ -468,20 +500,37 @@ export class RealFacebookAdapter implements FacebookPort {
     return json;
   }
 
+  private mimeFromFilename(filename: string): string {
+    const lower = filename.toLowerCase();
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.gif')) return 'image/gif';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    return 'image/jpeg';
+  }
+
   private async graphPostMultipart<T>(
     url: string,
     fields: Record<string, string>,
     chunk: Buffer,
     filename: string,
     signal?: AbortSignal,
+    fileFieldName = 'video_file_chunk',
   ): Promise<T> {
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) {
       form.append(key, value);
     }
-    form.append('video_file_chunk', new Blob([new Uint8Array(chunk)]), filename);
+    form.append(
+      fileFieldName,
+      new File([new Uint8Array(chunk)], filename, { type: this.mimeFromFilename(filename) }),
+    );
 
-    const res = await fetch(url, { method: 'POST', body: form, signal });
+    let res: Response;
+    try {
+      res = await graphFetch(url, { method: 'POST', body: form, signal });
+    } catch (err) {
+      throwGraphFetchFailure('POST multipart', err);
+    }
     const json = (await res.json()) as T & GraphErrorBody;
     if (!res.ok || json.error) {
       const message = json.error?.message ?? `Graph multipart POST failed (${res.status})`;

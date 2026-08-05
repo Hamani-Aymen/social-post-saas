@@ -7,6 +7,13 @@ jest.mock('fs/promises', () => ({
   readFile: jest.fn(),
 }));
 
+jest.mock('common/http/graph-http', () => ({
+  GRAPH_CONNECT_TIMEOUT_MS: 60_000,
+  graphHttpAgent: {},
+  graphFetch: (input: unknown, init?: unknown) =>
+    (global.fetch as (i: unknown, n?: unknown) => Promise<unknown>)(input, init),
+}));
+
 const readFileMock = readFile as jest.MockedFunction<typeof readFile>;
 
 function mockConfig(values: Record<string, string | undefined> = {}): ConfigService {
@@ -73,7 +80,7 @@ describe('RealFacebookAdapter', () => {
       name: 'Shop',
       accessToken: 'page-tok',
     });
-    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('/me/accounts'));
+    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('/me/accounts'), undefined);
   });
 
   it('listAvailablePages prefers OAuth user token over env Page credentials', async () => {
@@ -93,7 +100,10 @@ describe('RealFacebookAdapter', () => {
     const pages = await adapter.listAvailablePages('oauth-user-token');
 
     expect(pages[0].platformPageId).toBe('oauth-page');
-    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('oauth-user-token'));
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringContaining('oauth-user-token'),
+      undefined,
+    );
   });
 
   it('listAvailablePages throws when no credentials are configured', async () => {
@@ -185,6 +195,62 @@ describe('RealFacebookAdapter', () => {
         photoPaths: [],
       }),
     ).rejects.toThrow(/pages_manage_posts/);
+  });
+
+  it('publishPost surfaces undici cause on network failure', async () => {
+    const cause = Object.assign(new Error('Connect Timeout Error'), {
+      name: 'ConnectTimeoutError',
+      code: 'UND_ERR_CONNECT_TIMEOUT',
+    });
+    global.fetch = jest
+      .fn()
+      .mockRejectedValue(
+        Object.assign(new Error('fetch failed'), { cause }),
+      ) as unknown as typeof fetch;
+
+    const adapter = new RealFacebookAdapter(mockConfig());
+    await expect(
+      adapter.publishPost({
+        pageAccessToken: 'page-token',
+        content: 'Hello',
+        photoPaths: [],
+      }),
+    ).rejects.toThrow(/UND_ERR_CONNECT_TIMEOUT/);
+  });
+
+  it('publishPost photo retries once on UND_ERR_CONNECT_TIMEOUT then succeeds', async () => {
+    readFileMock.mockResolvedValue(Buffer.from([0xff, 0xd8, 0xff]));
+    const cause = Object.assign(new Error('Connect Timeout Error'), {
+      name: 'ConnectTimeoutError',
+      code: 'UND_ERR_CONNECT_TIMEOUT',
+    });
+    const connectFail = Object.assign(new Error('fetch failed'), { cause });
+
+    global.fetch = jest
+      .fn()
+      .mockRejectedValueOnce(connectFail)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ id: 'photo-1' }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ id: 'feed-1' }),
+      }) as unknown as typeof fetch;
+
+    const adapter = new RealFacebookAdapter(mockConfig());
+    const result = await adapter.publishPost({
+      pageAccessToken: 'page-token',
+      content: 'Hi',
+      photoPaths: ['uploads/a.jpg'],
+    });
+
+    expect(result.platformPostId).toBe('feed-1');
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/me\/photos$/),
+      expect.objectContaining({ method: 'POST', body: expect.any(FormData) }),
+    );
   });
 
   it('publishPost video happy path: start → transfer → finish → poll ready', async () => {
