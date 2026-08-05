@@ -2,6 +2,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { UseCase } from 'common/interfaces/use-case.interface';
+import { graphFetch } from 'common/http/graph-http';
+import { graphNetworkError } from 'common/http/graph-network-error';
 import { Result, err, ok } from 'common/types/result';
 import {
   FACEBOOK_AUTH_REPOSITORY,
@@ -98,7 +100,12 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
       code,
     });
     const url = `${GRAPH_BASE}/oauth/access_token?${params.toString()}`;
-    const res = await fetch(url);
+    let res: Response;
+    try {
+      res = await graphFetch(url);
+    } catch (e) {
+      return err(graphNetworkError('OAuth code exchange', e));
+    }
     const json = (await res.json()) as TokenResponse;
     if (!res.ok || !json.access_token) {
       return err(new Error(json.error?.message ?? 'Failed to exchange OAuth code'));
@@ -118,7 +125,12 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
       fb_exchange_token: shortLivedToken,
     });
     const url = `${GRAPH_BASE}/oauth/access_token?${params.toString()}`;
-    const res = await fetch(url);
+    let res: Response;
+    try {
+      res = await graphFetch(url);
+    } catch (e) {
+      return err(graphNetworkError('OAuth long-lived exchange', e));
+    }
     const json = (await res.json()) as TokenResponse;
     if (!res.ok || !json.access_token) {
       return err(new Error(json.error?.message ?? 'Failed to exchange long-lived token'));
