@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Integrations / Graph:** Photo upload restored to July 22 path — Node **global `fetch`** + FormData/Blob + form `access_token` (undici multipart caused Meta `#324 Requires upload file`).
+- **Tooling:** Removed deprecated `compilerOptions.baseUrl` from `backend/tsconfig.json` (TS 6→7); bare `common/*` / `database/*` imports kept via `paths`, and `@prisma/client` remapped relative to the config file.
+- **Integrations / Graph:** RealFacebookAdapter uses undici `Agent` (`connect` 60s) via `graphFetch` for OAuth/video/GET/form/sendMessage; photo stays on global `fetch` (see above).
+- **Integrations / Graph:** Nest publish network failures now include undici `error.cause` (e.g. `UND_ERR_CONNECT_TIMEOUT`) instead of opaque `fetch failed` (`graphNetworkError` in RealFacebookAdapter).
 - **Env / webhook / video / media (CodeRabbit):** `APP_PORT` validated as int 1–65535; dotenv preload before module graph so `APP_ENV` from `.env` gates DevSimulator; `FACEBOOK_APP_SECRET` required at boot when `FACEBOOK_ADAPTER=real` + runtime fail-closed HMAC; video Graph fetches abort via `withDeadline`; stricter MP4 `ftyp` + magic-bytes-first media routing (MIME hint only).
 
 ### Added

@@ -6,6 +6,94 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-08-05 — Restore July 22 photo upload (global fetch)
+
+### Goal
+
+Meta `(#324) Requires upload file` on photo publish after routing photos through undici `graphFetch`.
+
+### Done
+
+- `uploadUnpublishedPhoto` uses Node global `fetch` + FormData/Blob + form `access_token` (July 22 shape); undici kept for OAuth/video/other Graph
+- Specs + resilience.md + CHANGELOG
+
+### Note
+
+- Owner: re-smoke fresh photo draft on Dellali 2 after Nest reload
+
+---
+
+## Session: 2026-08-05 — Remove deprecated tsconfig baseUrl
+
+### Goal
+
+Clear TS 6 deprecation: `Option 'baseUrl' is deprecated and will stop functioning in TypeScript 7.0`.
+
+### Done
+
+- `backend/tsconfig.json`: removed `baseUrl`; added `paths` for `common/*`, `database/*`, and `@prisma/client` (paths relative to tsconfig)
+- Verified with `npm run typecheck`
+
+### Note
+
+- Jest already resolves bare imports via `moduleDirectories` + `rootDir: src`; no Jest change needed
+
+---
+
+## Session: 2026-08-05 — OAuth callback graphFetch + common/http move
+
+### Goal
+
+Facebook OAuth callback returned 500 `TypeError: fetch failed` (raw global fetch, 10s connect); reconnect never stored Page token.
+
+### Done
+
+- Moved `graph-http` / `graph-network-error` to `common/http/` (application layer may import)
+- OAuth token exchange uses `graphFetch` + cause-aware errors (HTML error page, not 500)
+- Docs path update in resilience.md
+
+### Note
+
+- Run only one Nest on :3001; OAuth `code` is single-use — start Connect flow again after failed callback
+
+---
+
+## Session: 2026-08-04 — Graph photo UND_ERR_CONNECT_TIMEOUT (undici Agent)
+
+### Goal
+
+Nest photo publish failed with `UND_ERR_CONNECT_TIMEOUT` (10s) while video publish and interactive Node Graph calls succeeded; Flutter retries showed `Publish already in progress`.
+
+### Done
+
+- Added `undici` + `graphFetch`/`graphHttpAgent` (60s connect) for all RealFacebookAdapter Graph calls
+- Photo upload: one retry on connect timeout
+- Tests + `docs/reference/resilience.md` Graph client table; AGENTS_LOG + CHANGELOG
+
+### Note
+
+- Restart Nest and re-smoke photo; wait for error before re-tapping Publish (avoids stuck `publishing` target)
+
+---
+
+## Session: 2026-08-04 — Graph fetch failed: surface error.cause
+
+### Goal
+
+Publish to Meta returned opaque `fetch failed`; interactive Node GET to Graph worked. Surface undici `error.cause` on Graph network failures.
+
+### Done
+
+- Added `graphNetworkError` / `throwGraphFetchFailure`; wrapped Graph `fetch` in RealFacebookAdapter (GET/form/multipart/photo/sendMessage); AbortError rethrown so video `withDeadline` still maps to `VIDEO_PROCESSING_TIMEOUT`
+- Unit tests for cause code, abort passthrough, and publish path
+- AGENTS_LOG + CHANGELOG
+
+### Note
+
+- Re-smoke photo/video publish after Nest restart; new message should include UND_ERR_* / DNS / TLS detail
+
+---
+
 ## Session: 2026-08-04 — CodeRabbit deep fixes (env, webhook, video AbortController, media)
 
 ### Goal
