@@ -9,9 +9,10 @@
     "target": "ES2021",
     "sourceMap": true,
     "outDir": "./dist",
-    "baseUrl": "./src",
     "paths": {
-      "@prisma/client": ["../node_modules/.prisma/client"]
+      "common/*": ["./src/common/*"],
+      "database/*": ["./src/database/*"],
+      "@prisma/client": ["./node_modules/.prisma/client"]
     },
     "incremental": true,
     "strict": true,
