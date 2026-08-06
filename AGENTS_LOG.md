@@ -6,6 +6,45 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-08-05 — GraphHttpClient review fixes (shutdown/deadline/transport/tests)
+
+### Goal
+
+Address pre-merge review: enableShutdownHooks + 503, shared photo retry deadline, name July-22 transport, tighten test boundaries.
+
+### Done
+
+- `app.enableShutdownHooks()`; `GraphHttpUnavailableError` → HTTP 503
+- Photo multipart: one outer AbortSignal for attempts + backoff
+- `fetchJuly22Multipart` / `JULY22_MULTIPART_TRANSPORT`; docs state Agent 60s is JSON/form only; video smoke merge blocker
+- Adapter specs mock `GraphHttpClient`; client specs cover shutdown, shared deadline, fetch restore, logger token redaction
+
+---
+
+## Session: 2026-08-05 — GraphHttpClient (ADR-012) tactical stabilize
+
+### Goal
+
+Ship scoped Meta Graph HTTP client: no `setGlobalDispatcher`, July 22 multipart, photo-only connect retry, SPS-41 single-instance banner, scale-out Jira follow-up.
+
+### Done
+
+- ADR-012 + postmortem `docs/ai/postmortem-2026-08-graph-photo-324.md`
+- `GraphHttpClient` (`common/http/graph-http.client.ts`): owned Agent 60s connect, AbortSignal profiles, in-flight shutdown, multipart builder; wired into RealFacebookAdapter + OAuth callback
+- Wire multipart contract tests; dep-cruise `no-undici-outside-graph-http-client`
+- resilience.md, CONTRIBUTING Graph gate, SPS-41 verification banner
+
+### Note
+
+- Owner: live photo+video smoke (or PR waiver) before Graph HTTP PR close
+- Scale-out follow-up: [SPS-68](https://hamaniaymen123.atlassian.net/browse/SPS-68) (Aymen Hamani, To Do)
+
+### Learning
+
+- Undici Agent `connect.timeout` is Agent-level only; shorter AbortSignal ≠ `UND_ERR_CONNECT_TIMEOUT`
+
+---
+
 ## Session: 2026-08-05 — Restore July 22 photo upload (global fetch)
 
 ### Goal
