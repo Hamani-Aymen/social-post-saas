@@ -37,6 +37,18 @@ module.exports = {
       to: { circular: true },
     },
     {
+      name: 'no-undici-outside-graph-http-client',
+      severity: 'error',
+      comment:
+        'Only GraphHttpClient (and its/unit specs that mock undici) may import undici for Meta Graph (ADR-012). No setGlobalDispatcher.',
+      from: {
+        pathNot: '(^src/common/http/graph-http\\.client\\.ts$|\\.spec\\.ts$)',
+      },
+      to: {
+        path: 'node_modules/undici',
+      },
+    },
+    {
       name: 'no-orphans',
       severity: 'warn',
       comment: 'Orphan module — no incoming dependencies (review if intentional)',
