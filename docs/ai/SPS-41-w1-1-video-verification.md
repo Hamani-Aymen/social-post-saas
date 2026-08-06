@@ -1,5 +1,7 @@
 # SPS-41 — W1-1 video publish (Graph path) verification
 
+> **Single-instance bounded rollout; not horizontally scalable production.**
+
 > **Type:** Non-trivial change verification doc (docs-first workflow, Step 0 gate).
 > **Ticket:** [SPS-41](https://hamaniaymen123.atlassian.net/browse/SPS-41)
 > **Co-delivered:** [SPS-40](https://hamaniaymen123.atlassian.net/browse/SPS-40) Gate 11 / SPS-7 (same branch; `Refs: SPS-40` in commits)
@@ -144,7 +146,9 @@ If a seller reports a video live on Meta while Dellali shows FAILED / `VIDEO_PRO
 
 ## 7. Non-goals
 
-Multi-instance / shared volume / S3; media ownership table; cleanup worker; reconciler / BullMQ; hot feature flags; graceful drain project; token encrypt (SPS-34); Sentry (SPS-35); Flutter video editor / warn UI (SPS-46); poll jitter; AbortSignal on photo/`sendMessage` Graph calls (video path is bounded). Photo `/me/photos` uses Node **global `fetch`** (undici multipart → Meta `#324`); one connect-timeout retry — not AbortController.
+> **Single-instance bounded rollout; not horizontally scalable production.**
+
+Multi-instance / shared volume / S3; media ownership table; cleanup worker; reconciler / BullMQ; hot feature flags; graceful drain project; token encrypt (SPS-34); Sentry (SPS-35); Flutter video editor / warn UI (SPS-46); poll jitter. Graph HTTP is via `GraphHttpClient` (ADR-012): AbortSignal profile deadlines; photo multipart July 22 wire with one `UND_ERR_CONNECT_TIMEOUT` retry; video start/transfer/finish fail-closed (no auto-retry).
 
 ---
 
@@ -160,4 +164,5 @@ Gate 11 / SPS-7 discovery closeout: checklist AC tightened; no product invention
 - [x] `npm run verify:backend` green (2026-08-04)
 - [x] Clients can receive and branch on structured `VIDEO_PROCESSING_TIMEOUT` (HTTP 400 + `code` via exception filter)
 - [x] Existing photo publish path behaviorally unchanged; photo publish tests remain green
-- [ ] **Strongly recommended** before merge: constrained-network ~25 MiB upload smoke (human); include one iPhone + one Android recorded clip against `detectVideoFormat` / upload
+- [ ] **Merge blocker:** live **photo + video** smoke on a real Page while multipart uses `july22-global-fetch` (or explicit owner waiver on the PR)
+- [ ] Constrained-network ~25 MiB upload smoke (human); include one iPhone + one Android recorded clip against `detectVideoFormat` / upload
