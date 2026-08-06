@@ -34,21 +34,26 @@ HTTP adapter timeout (10s)
 
 If the inner timeout is longer than the outer timeout, the outer fires first and the inner keeps running as a zombie (wasting resources).
 
-### Phase 2 — Meta Graph HTTP client (`RealFacebookAdapter`)
+### Phase 2 — Meta Graph HTTP client (`GraphHttpClient`)
 
-Most Graph calls use undici `graphFetch` + shared `Agent` (`backend/src/common/http/graph-http.ts`):
+All Meta Graph traffic goes through injectable [`GraphHttpClient`](../../backend/src/common/http/graph-http.client.ts) ([ADR-012](../adr/ADR-012-meta-graph-http-client.md)). **No** `setGlobalDispatcher`. Adapters must not call `undici` or raw Graph `fetch` directly.
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| TCP `connect` timeout | **60s** | Default Node/undici global `fetch` uses **10s**; Nest hit `UND_ERR_CONNECT_TIMEOUT` while interactive Node + video Graph succeeded |
-| `headersTimeout` / `bodyTimeout` | 60s / 120s | Multip-bound uploads |
-| Photo upload | **global `fetch`** + FormData/Blob (July 22 shape) | Undici multipart to `/me/photos` triggers Meta `(#324) Requires upload file`; one retry on `UND_ERR_CONNECT_TIMEOUT` |
+| Agent TCP `connect` | **60s** (JSON/form only) | Default undici/global fetch is **10s**; Nest hit `UND_ERR_CONNECT_TIMEOUT` |
+| Per-request ceiling | **AbortSignal** `totalDeadlineMs` by profile | Authoritative; photo retry shares one outer deadline |
+| Multipart transport | **`july22-global-fetch`** (not owned Agent) | Meta `#324` on undici multipart; Agent 60s connect does **not** apply |
+| Photo retry | **1×** only on `UND_ERR_CONNECT_TIMEOUT` within outer deadline | Transient connect only |
+| OAuth / read / video start-transfer-finish | **No** auto-retry | Abort ≠ connect timeout; SPS-41 video fail-closed |
+| Shutdown | `enableShutdownHooks` + `GraphHttpUnavailableError` → **503** | Drain ≤5s then abort in-flight |
 
-Do not route photo multipart through undici without revisiting Meta `#324`.
+Profiles: `oauth` 45s, `read` 60s, `photoUpload` 120s, `videoTransfer`/`videoPoll` = remaining phase budget via caller `withDeadline`.
 
 ### Phase 2 exception — synchronous Facebook video publish (SPS-41)
 
-The hierarchy above remains the **default** for short Graph calls (Send API, OAuth). **Video publish** intentionally exceeds it:
+> **Single-instance bounded rollout; not horizontally scalable production.**
+
+The hierarchy above remains the **default** for short Graph calls. **Video publish** intentionally exceeds it:
 
 | Layer | Budget |
 | --- | --- |
@@ -58,7 +63,7 @@ The hierarchy above remains the **default** for short Graph calls (Send API, OAu
 
 See [`docs/ai/SPS-41-w1-1-video-verification.md`](../ai/SPS-41-w1-1-video-verification.md). Do not silently apply the 10s/30s defaults to the video Graph path.
 
-This exception applies **only** to synchronous Facebook Page **video** publish phase budgets (SPS-41). Photo uses global `fetch` (see table above); Send/OAuth use the Graph Agent; future Instagram/TikTok budgets stay on the default hierarchy unless separately documented.
+Future Instagram/TikTok budgets stay on the default hierarchy unless separately documented.
 
 ---
 
@@ -71,6 +76,8 @@ This exception applies **only** to synchronous Facebook Page **video** publish p
 | `429 Too Many Requests` | ✅ Yes — respect `Retry-After` header delay |
 | `4xx` (except 429) | ❌ Never — bad request / forbidden won't fix on retry |
 | Auth error (`401`) | ❌ Never automatically — requires token refresh flow |
+
+**Meta Graph exception (ADR-012):** photo multipart may retry **once** on `UND_ERR_CONNECT_TIMEOUT` only. OAuth, Graph reads, and video start/transfer/finish do **not** auto-retry.
 
 ---
 
