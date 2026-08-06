@@ -1,17 +1,11 @@
 import { ConfigService } from '@nestjs/config';
 import { readFile } from 'fs/promises';
+import { GraphHttpClient } from 'common/http/graph-http.client';
 import { PublishFailureError, PUBLISH_ERROR_CODES } from '../domain/publish-failure.error';
 import { RealFacebookAdapter, VIDEO_UPLOAD_BUDGETS } from './real-facebook.adapter';
 
 jest.mock('fs/promises', () => ({
   readFile: jest.fn(),
-}));
-
-jest.mock('common/http/graph-http', () => ({
-  GRAPH_CONNECT_TIMEOUT_MS: 60_000,
-  graphHttpAgent: {},
-  graphFetch: (input: unknown, init?: unknown) =>
-    (global.fetch as (i: unknown, n?: unknown) => Promise<unknown>)(input, init),
 }));
 
 const readFileMock = readFile as jest.MockedFunction<typeof readFile>;
@@ -22,8 +16,33 @@ function mockConfig(values: Record<string, string | undefined> = {}): ConfigServ
   } as unknown as ConfigService;
 }
 
+function okJson(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  } as Response;
+}
+
+function mockGraphHttp(): jest.Mocked<
+  Pick<GraphHttpClient, 'get' | 'postJson' | 'postForm' | 'postMultipart'>
+> {
+  return {
+    get: jest.fn(),
+    postJson: jest.fn(),
+    postForm: jest.fn(),
+    postMultipart: jest.fn(),
+  };
+}
+
+function adapter(
+  http: ReturnType<typeof mockGraphHttp>,
+  config: ConfigService = mockConfig(),
+): RealFacebookAdapter {
+  return new RealFacebookAdapter(config, http as unknown as GraphHttpClient);
+}
+
 describe('RealFacebookAdapter', () => {
-  const originalFetch = global.fetch;
   const originalBudgets = { ...VIDEO_UPLOAD_BUDGETS };
 
   beforeEach(() => {
@@ -32,19 +51,19 @@ describe('RealFacebookAdapter', () => {
   });
 
   afterAll(() => {
-    global.fetch = originalFetch;
     Object.assign(VIDEO_UPLOAD_BUDGETS, originalBudgets);
   });
 
   it('listAvailablePages returns env Page when PAGE_ID and PAGE_ACCESS_TOKEN are set', async () => {
-    const adapter = new RealFacebookAdapter(
+    const http = mockGraphHttp();
+    const pages = await adapter(
+      http,
       mockConfig({
         FACEBOOK_PAGE_ID: '1288616400997209',
         FACEBOOK_PAGE_ACCESS_TOKEN: 'page-token',
         FACEBOOK_PAGE_NAME: 'Dellali',
       }),
-    );
-    const pages = await adapter.listAvailablePages();
+    ).listAvailablePages();
 
     expect(pages).toEqual([
       {
@@ -53,26 +72,21 @@ describe('RealFacebookAdapter', () => {
         accessToken: 'page-token',
       },
     ]);
+    expect(http.get).not.toHaveBeenCalled();
   });
 
-  it('listAvailablePages calls me/accounts when user token is provided', async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        data: [
-          {
-            id: 'page-1',
-            name: 'Shop',
-            access_token: 'page-tok',
-          },
-        ],
+  it('listAvailablePages calls GraphHttpClient.get for me/accounts', async () => {
+    const http = mockGraphHttp();
+    http.get.mockResolvedValue(
+      okJson({
+        data: [{ id: 'page-1', name: 'Shop', access_token: 'page-tok' }],
       }),
-    }) as unknown as typeof fetch;
-
-    const adapter = new RealFacebookAdapter(
-      mockConfig({ FACEBOOK_USER_ACCESS_TOKEN: 'user-token' }),
     );
-    const pages = await adapter.listAvailablePages();
+
+    const pages = await adapter(
+      http,
+      mockConfig({ FACEBOOK_USER_ACCESS_TOKEN: 'user-token' }),
+    ).listAvailablePages();
 
     expect(pages).toHaveLength(1);
     expect(pages[0]).toMatchObject({
@@ -80,54 +94,59 @@ describe('RealFacebookAdapter', () => {
       name: 'Shop',
       accessToken: 'page-tok',
     });
-    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('/me/accounts'), undefined);
+    expect(http.get).toHaveBeenCalledWith(
+      expect.stringContaining('/me/accounts'),
+      'read',
+      undefined,
+    );
   });
 
   it('listAvailablePages prefers OAuth user token over env Page credentials', async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
+    const http = mockGraphHttp();
+    http.get.mockResolvedValue(
+      okJson({
         data: [{ id: 'oauth-page', name: 'OAuth Shop', access_token: 'oauth-page-tok' }],
       }),
-    }) as unknown as typeof fetch;
+    );
 
-    const adapter = new RealFacebookAdapter(
+    const pages = await adapter(
+      http,
       mockConfig({
         FACEBOOK_PAGE_ID: 'env-page',
         FACEBOOK_PAGE_ACCESS_TOKEN: 'env-token',
       }),
-    );
-    const pages = await adapter.listAvailablePages('oauth-user-token');
+    ).listAvailablePages('oauth-user-token');
 
     expect(pages[0].platformPageId).toBe('oauth-page');
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(http.get).toHaveBeenCalledWith(
       expect.stringContaining('oauth-user-token'),
+      'read',
       undefined,
     );
   });
 
   it('listAvailablePages throws when no credentials are configured', async () => {
-    const adapter = new RealFacebookAdapter(mockConfig());
-    await expect(adapter.listAvailablePages()).rejects.toThrow(
+    await expect(adapter(mockGraphHttp(), mockConfig()).listAvailablePages()).rejects.toThrow(
       /FACEBOOK_PAGE_ID|FACEBOOK_USER_ACCESS_TOKEN|OAuth/,
     );
   });
 
   it('sendMessage maps 24h window Graph errors to readable copy', async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: false,
-      status: 400,
-      json: async () => ({
-        error: {
-          message: 'This message is sent outside of allowed window',
-          code: 10,
+    const http = mockGraphHttp();
+    http.postJson.mockResolvedValue(
+      okJson(
+        {
+          error: {
+            message: 'This message is sent outside of allowed window',
+            code: 10,
+          },
         },
-      }),
-    }) as unknown as typeof fetch;
+        400,
+      ),
+    );
 
-    const adapter = new RealFacebookAdapter(mockConfig());
     await expect(
-      adapter.sendMessage({
+      adapter(http).sendMessage({
         pageAccessToken: 'page-token',
         customerPsid: 'psid-1',
         text: 'Salam',
@@ -135,61 +154,54 @@ describe('RealFacebookAdapter', () => {
     ).rejects.toThrow(/reply window expired/);
   });
 
-  it('sendMessage returns metaMessageId', async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ message_id: 'mid.123' }),
-    }) as unknown as typeof fetch;
+  it('sendMessage returns metaMessageId via postJson', async () => {
+    const http = mockGraphHttp();
+    http.postJson.mockResolvedValue(okJson({ message_id: 'mid.123' }));
 
-    const adapter = new RealFacebookAdapter(mockConfig());
-    const result = await adapter.sendMessage({
+    const result = await adapter(http).sendMessage({
       pageAccessToken: 'page-token',
       customerPsid: 'psid-1',
       text: 'Salam',
     });
 
     expect(result.metaMessageId).toBe('mid.123');
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(http.postJson).toHaveBeenCalledWith(
       expect.stringContaining('/me/messages?access_token=page-token'),
       expect.objectContaining({
-        method: 'POST',
-        body: expect.not.stringContaining('access_token'),
+        recipient: { id: 'psid-1' },
+        message: { text: 'Salam' },
       }),
+      'read',
     );
   });
 
-  it('publishPost posts text-only feed and returns platformPostId', async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ id: '1288616400997209_99' }),
-    }) as unknown as typeof fetch;
+  it('publishPost posts text-only feed via postForm', async () => {
+    const http = mockGraphHttp();
+    http.postForm.mockResolvedValue(okJson({ id: '1288616400997209_99' }));
 
-    const adapter = new RealFacebookAdapter(mockConfig());
-    const result = await adapter.publishPost({
+    const result = await adapter(http).publishPost({
       pageAccessToken: 'page-token',
       content: 'Hello',
       photoPaths: [],
     });
 
     expect(result.platformPostId).toBe('1288616400997209_99');
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(http.postForm).toHaveBeenCalledWith(
       expect.stringContaining('/me/feed'),
-      expect.objectContaining({ method: 'POST' }),
+      expect.objectContaining({ message: 'Hello', access_token: 'page-token' }),
+      'read',
+      undefined,
     );
   });
 
   it('publishPost surfaces Graph error message', async () => {
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: false,
-      status: 400,
-      json: async () => ({
-        error: { message: '(#200) Requires pages_manage_posts' },
-      }),
-    }) as unknown as typeof fetch;
+    const http = mockGraphHttp();
+    http.postForm.mockResolvedValue(
+      okJson({ error: { message: '(#200) Requires pages_manage_posts' } }, 400),
+    );
 
-    const adapter = new RealFacebookAdapter(mockConfig());
     await expect(
-      adapter.publishPost({
+      adapter(http).publishPost({
         pageAccessToken: 'page-token',
         content: 'Hello',
         photoPaths: [],
@@ -197,20 +209,14 @@ describe('RealFacebookAdapter', () => {
     ).rejects.toThrow(/pages_manage_posts/);
   });
 
-  it('publishPost surfaces undici cause on network failure', async () => {
-    const cause = Object.assign(new Error('Connect Timeout Error'), {
-      name: 'ConnectTimeoutError',
-      code: 'UND_ERR_CONNECT_TIMEOUT',
-    });
-    global.fetch = jest
-      .fn()
-      .mockRejectedValue(
-        Object.assign(new Error('fetch failed'), { cause }),
-      ) as unknown as typeof fetch;
+  it('publishPost surfaces GraphHttpClient network failures', async () => {
+    const http = mockGraphHttp();
+    http.postForm.mockRejectedValue(
+      new Error('Graph POST form network failure: ConnectTimeoutError [UND_ERR_CONNECT_TIMEOUT]'),
+    );
 
-    const adapter = new RealFacebookAdapter(mockConfig());
     await expect(
-      adapter.publishPost({
+      adapter(http).publishPost({
         pageAccessToken: 'page-token',
         content: 'Hello',
         photoPaths: [],
@@ -218,72 +224,51 @@ describe('RealFacebookAdapter', () => {
     ).rejects.toThrow(/UND_ERR_CONNECT_TIMEOUT/);
   });
 
-  it('publishPost photo retries once on UND_ERR_CONNECT_TIMEOUT then succeeds', async () => {
+  it('publishPost photo delegates to postMultipart then postForm feed', async () => {
     readFileMock.mockResolvedValue(Buffer.from([0xff, 0xd8, 0xff]));
-    const cause = Object.assign(new Error('Connect Timeout Error'), {
-      name: 'ConnectTimeoutError',
-      code: 'UND_ERR_CONNECT_TIMEOUT',
-    });
-    const connectFail = Object.assign(new Error('fetch failed'), { cause });
+    const http = mockGraphHttp();
+    http.postMultipart.mockResolvedValue(okJson({ id: 'photo-1' }));
+    http.postForm.mockResolvedValue(okJson({ id: 'feed-1' }));
 
-    global.fetch = jest
-      .fn()
-      .mockRejectedValueOnce(connectFail)
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ id: 'photo-1' }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ id: 'feed-1' }),
-      }) as unknown as typeof fetch;
-
-    const adapter = new RealFacebookAdapter(mockConfig());
-    const result = await adapter.publishPost({
+    const result = await adapter(http).publishPost({
       pageAccessToken: 'page-token',
       content: 'Hi',
       photoPaths: ['uploads/a.jpg'],
     });
 
     expect(result.platformPostId).toBe('feed-1');
-    expect(global.fetch).toHaveBeenCalledTimes(3);
-    expect(global.fetch).toHaveBeenCalledWith(
-      expect.stringMatching(/\/me\/photos$/),
-      expect.objectContaining({ method: 'POST', body: expect.any(FormData) }),
+    expect(http.postMultipart).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: expect.stringMatching(/\/me\/photos$/),
+        fileField: 'source',
+        profile: 'photoUpload',
+        fields: expect.objectContaining({
+          published: 'false',
+          access_token: 'page-token',
+        }),
+      }),
     );
+    expect(http.postForm).toHaveBeenCalledTimes(1);
   });
 
   it('publishPost video happy path: start → transfer → finish → poll ready', async () => {
     const fileSize = 100;
     readFileMock.mockResolvedValue(Buffer.alloc(fileSize, 1));
-
-    const fetchMock = jest
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
+    const http = mockGraphHttp();
+    http.postForm
+      .mockResolvedValueOnce(
+        okJson({
           upload_session_id: 'sess-1',
           video_id: 'vid-1',
           start_offset: 0,
           end_offset: fileSize,
         }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ start_offset: fileSize, end_offset: fileSize }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ id: 'vid-1' }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ status: { video_status: 'ready' } }),
-      });
-    global.fetch = fetchMock as unknown as typeof fetch;
+      )
+      .mockResolvedValueOnce(okJson({ id: 'vid-1' }));
+    http.postMultipart.mockResolvedValue(okJson({ start_offset: fileSize, end_offset: fileSize }));
+    http.get.mockResolvedValue(okJson({ status: { video_status: 'ready' } }));
 
-    const adapter = new RealFacebookAdapter(mockConfig());
-    const result = await adapter.publishPost({
+    const result = await adapter(http).publishPost({
       pageAccessToken: 'page-token',
       content: 'Video caption',
       photoPaths: [],
@@ -291,36 +276,32 @@ describe('RealFacebookAdapter', () => {
     });
 
     expect(result.platformPostId).toBe('vid-1');
-    expect(fetchMock).toHaveBeenCalledTimes(4);
-    const startBody = String(fetchMock.mock.calls[0][1]?.body ?? '');
-    expect(startBody).toContain('upload_phase=start');
+    expect(http.postForm).toHaveBeenCalled();
+    expect(http.postMultipart).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fileField: 'video_file_chunk',
+        profile: 'videoTransfer',
+      }),
+    );
+    expect(http.get).toHaveBeenCalled();
   });
 
   it('publishPost video fail-closed: transfer error does not issue a second start', async () => {
     const fileSize = 100;
     readFileMock.mockResolvedValue(Buffer.alloc(fileSize, 1));
+    const http = mockGraphHttp();
+    http.postForm.mockResolvedValueOnce(
+      okJson({
+        upload_session_id: 'sess-1',
+        video_id: 'vid-1',
+        start_offset: 0,
+        end_offset: fileSize,
+      }),
+    );
+    http.postMultipart.mockResolvedValue(okJson({ error: { message: 'transfer boom' } }, 500));
 
-    const fetchMock = jest
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          upload_session_id: 'sess-1',
-          video_id: 'vid-1',
-          start_offset: 0,
-          end_offset: fileSize,
-        }),
-      })
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 500,
-        json: async () => ({ error: { message: 'transfer boom' } }),
-      });
-    global.fetch = fetchMock as unknown as typeof fetch;
-
-    const adapter = new RealFacebookAdapter(mockConfig());
     await expect(
-      adapter.publishPost({
+      adapter(http).publishPost({
         pageAccessToken: 'page-token',
         content: 'Video caption',
         photoPaths: [],
@@ -328,11 +309,10 @@ describe('RealFacebookAdapter', () => {
       }),
     ).rejects.toThrow(/transfer boom/);
 
-    const startBodies = fetchMock.mock.calls
-      .map((c) => String(c[1]?.body ?? ''))
-      .filter((b) => b.includes('upload_phase=start'));
-    expect(startBodies).toHaveLength(1);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const startCalls = http.postForm.mock.calls.filter((c) => c[1]?.upload_phase === 'start');
+    expect(startCalls).toHaveLength(1);
+    expect(http.postForm).toHaveBeenCalledTimes(1);
+    expect(http.postMultipart).toHaveBeenCalledTimes(1);
   });
 
   it('publishPost video poll timeout returns VIDEO_PROCESSING_TIMEOUT after finish', async () => {
@@ -341,34 +321,22 @@ describe('RealFacebookAdapter', () => {
     VIDEO_UPLOAD_BUDGETS.pollMs = 5;
     VIDEO_UPLOAD_BUDGETS.pollIntervalMs = 1;
 
-    const fetchMock = jest
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
+    const http = mockGraphHttp();
+    http.postForm
+      .mockResolvedValueOnce(
+        okJson({
           upload_session_id: 'sess-1',
           video_id: 'vid-ghost',
           start_offset: 0,
           end_offset: fileSize,
         }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ start_offset: fileSize, end_offset: fileSize }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ id: 'vid-ghost' }),
-      })
-      .mockResolvedValue({
-        ok: true,
-        json: async () => ({ status: { video_status: 'processing' } }),
-      });
-    global.fetch = fetchMock as unknown as typeof fetch;
+      )
+      .mockResolvedValueOnce(okJson({ id: 'vid-ghost' }));
+    http.postMultipart.mockResolvedValue(okJson({ start_offset: fileSize, end_offset: fileSize }));
+    http.get.mockResolvedValue(okJson({ status: { video_status: 'processing' } }));
 
-    const adapter = new RealFacebookAdapter(mockConfig());
     try {
-      await adapter.publishPost({
+      await adapter(http).publishPost({
         pageAccessToken: 'page-token',
         content: 'Video caption',
         photoPaths: [],
@@ -390,35 +358,31 @@ describe('RealFacebookAdapter', () => {
     readFileMock.mockResolvedValue(Buffer.alloc(fileSize, 1));
     VIDEO_UPLOAD_BUDGETS.transferFinishMs = 30;
 
-    const fetchMock = jest
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          upload_session_id: 'sess-1',
-          video_id: 'vid-hang',
-          start_offset: 0,
-          end_offset: fileSize,
+    const http = mockGraphHttp();
+    http.postForm.mockResolvedValueOnce(
+      okJson({
+        upload_session_id: 'sess-1',
+        video_id: 'vid-hang',
+        start_offset: 0,
+        end_offset: fileSize,
+      }),
+    );
+    http.postMultipart.mockImplementation(
+      (_input: unknown) =>
+        new Promise((_resolve, reject) => {
+          const signal = (_input as { signal?: AbortSignal }).signal;
+          if (signal?.aborted) {
+            reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+            return;
+          }
+          signal?.addEventListener('abort', () => {
+            reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+          });
         }),
-      })
-      .mockImplementation(
-        (_url: string, init?: RequestInit) =>
-          new Promise((_resolve, reject) => {
-            const signal = init?.signal;
-            if (signal?.aborted) {
-              reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
-              return;
-            }
-            signal?.addEventListener('abort', () => {
-              reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
-            });
-          }),
-      );
-    global.fetch = fetchMock as unknown as typeof fetch;
+    );
 
-    const adapter = new RealFacebookAdapter(mockConfig());
     try {
-      await adapter.publishPost({
+      await adapter(http).publishPost({
         pageAccessToken: 'page-token',
         content: 'Video caption',
         photoPaths: [],

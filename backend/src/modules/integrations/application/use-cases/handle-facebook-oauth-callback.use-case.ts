@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { UseCase } from 'common/interfaces/use-case.interface';
-import { graphFetch } from 'common/http/graph-http';
+import { GraphHttpClient } from 'common/http/graph-http.client';
 import { graphNetworkError } from 'common/http/graph-network-error';
 import { Result, err, ok } from 'common/types/result';
 import {
@@ -40,6 +40,7 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
     @Inject(FACEBOOK_AUTH_REPOSITORY)
     private readonly facebookAuthRepository: FacebookAuthRepository,
     private readonly config: ConfigService,
+    private readonly graphHttp: GraphHttpClient,
   ) {}
 
   async execute(
@@ -102,7 +103,7 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
     const url = `${GRAPH_BASE}/oauth/access_token?${params.toString()}`;
     let res: Response;
     try {
-      res = await graphFetch(url);
+      res = await this.graphHttp.get(url, 'oauth');
     } catch (e) {
       return err(graphNetworkError('OAuth code exchange', e));
     }
@@ -127,7 +128,7 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
     const url = `${GRAPH_BASE}/oauth/access_token?${params.toString()}`;
     let res: Response;
     try {
-      res = await graphFetch(url);
+      res = await this.graphHttp.get(url, 'oauth');
     } catch (e) {
       return err(graphNetworkError('OAuth long-lived exchange', e));
     }
