@@ -127,41 +127,41 @@ flowchart TD
 
 ## Gate 6 — Technical feasibility
 
-| #   | Question / artifact                                    | Document                    | Status                                     |
-| --- | ------------------------------------------------------ | --------------------------- | ------------------------------------------ |
-| 6.1 | Facebook Page video publish via Graph API              | `PRODUCT_DEFINITION.md` §9  | ✅ — feasible                              |
-| 6.2 | Meta Developer App + App Review timeline               | § Meta onboarding           | 🟡 — owner needs help; steps documented    |
-| 6.3 | Required permissions list (`pages_manage_posts`, etc.) | —                           | ❌                                         |
-| 6.4 | Facebook Page vs Profile — which do sellers use?       | Owner answers §1            | ✅ Page                                    |
+| #   | Question / artifact                                    | Document                    | Status                                                       |
+| --- | ------------------------------------------------------ | --------------------------- | ------------------------------------------------------------ |
+| 6.1 | Facebook Page video publish via Graph API              | `PRODUCT_DEFINITION.md` §9  | ✅ — feasible                                                |
+| 6.2 | Meta Developer App + App Review timeline               | § Meta onboarding           | 🟡 — owner needs help; steps documented                      |
+| 6.3 | Required permissions list (`pages_manage_posts`, etc.) | —                           | ❌                                                           |
+| 6.4 | Facebook Page vs Profile — which do sellers use?       | Owner answers §1            | ✅ Page                                                      |
 | 6.5 | Video + photo format constraints                       | SPS-41 verification         | ✅ — photos ≤5 MiB JPEG/PNG/WebP; video ≤25 MiB MP4/MOV; XOR |
-| 6.6 | Rate limits and error handling                         | reference docs              | 🟡 — generic patterns exist                |
-| 6.7 | Instagram / TikTok feasibility (deferred platforms)    | §9                          | ✅ — documented for later                  |
-| 6.8 | Solo dev + learning repo constraints                   | `learning-roadmap.md`       | ✅                                         |
-| 6.9 | Sister repo integration feasibility                    | `PRODUCT_DEFINITION.md` §10 | 🟡 — path known, API not mapped            |
+| 6.6 | Rate limits and error handling                         | reference docs              | 🟡 — generic patterns exist                                  |
+| 6.7 | Instagram / TikTok feasibility (deferred platforms)    | §9                          | ✅ — documented for later                                    |
+| 6.8 | Solo dev + learning repo constraints                   | `learning-roadmap.md`       | ✅                                                           |
+| 6.9 | Sister repo integration feasibility                    | `PRODUCT_DEFINITION.md` §10 | 🟡 — path known, API not mapped                              |
 
 ---
 
 ## Gate 7 — MVP scope (MoSCoW)
 
-| #   | Question / artifact                    | Document                          | Status                  |
-| --- | -------------------------------------- | --------------------------------- | ----------------------- |
-| 7.1 | Must / Should / Could / Won't          | `SCOPE.md` + `FEATURE_CATALOG.md` | ✅                      |
-| 7.2 | MVP platform: **Facebook only** (v1.0) | `SCOPE.md`                        | ✅ (2026-06-10 tighten) |
-| 7.3 | MVP asset: video + multiple photos     | `SCOPE.md`                        | ✅ owner 2026-06-10     |
-| 7.4 | Publish to Page vs Group vs Profile    | Owner answers §1                  | ✅ Page                 |
-| 7.5 | Scheduling in MVP?                     | `SCOPE.md`                        | ✅ — No                 |
-| 7.6 | Multi-user / teams in MVP?             | `SCOPE.md`                        | ✅ — No                 |
+| #   | Question / artifact                         | Document                          | Status                  |
+| --- | ------------------------------------------- | --------------------------------- | ----------------------- |
+| 7.1 | Must / Should / Could / Won't               | `SCOPE.md` + `FEATURE_CATALOG.md` | ✅                      |
+| 7.2 | MVP platform: **Facebook only** (v1.0)      | `SCOPE.md`                        | ✅ (2026-06-10 tighten) |
+| 7.3 | MVP asset: multiple photos **or** one video | `SCOPE.md`                        | ✅ owner (XOR; SPS-41)  |
+| 7.4 | Publish to Page vs Group vs Profile         | Owner answers §1                  | ✅ Page                 |
+| 7.5 | Scheduling in MVP?                          | `SCOPE.md`                        | ✅ — No                 |
+| 7.6 | Multi-user / teams in MVP?                  | `SCOPE.md`                        | ✅ — No                 |
 
 ### MVP phasing (owner 2026-06-10)
 
-| Version  | Scope                                                  |
-| -------- | ------------------------------------------------------ |
-| **v1.0** | Facebook Page — publish **one video** — sync — Android |
-| v1.0.1   | Instagram (same Meta OAuth family)                     |
-| v1.0.2   | TikTok                                                 |
-| v1.1     | Scheduled publish (Phase 3)                            |
-| v1.2     | Unified inbox                                          |
-| v2.0     | Ads proxy, store integration, AI                       |
+| Version  | Scope                                                                     |
+| -------- | ------------------------------------------------------------------------- |
+| **v1.0** | Facebook Page — publish **multiple photos or one video** — sync — Android |
+| v1.0.1   | Instagram (same Meta OAuth family)                                        |
+| v1.0.2   | TikTok                                                                    |
+| v1.1     | Scheduled publish (Phase 3)                                               |
+| v1.2     | Unified inbox                                                             |
+| v2.0     | Ads proxy, store integration, AI                                          |
 
 ---
 
@@ -219,16 +219,16 @@ flowchart TD
 
 All must be true before implementation branch:
 
-| #    | Criterion                                                                | Status                                                                                    |
-| ---- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| #    | Criterion                                                                | Status                                                                                |
+| ---- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | 11.1 | `SCOPE.md` MVP is unambiguous (one platform, one asset type, one action) | ✅ — Facebook Page + Messenger present+receive (multi-photo **or** one video; SPS-41) |
-| 11.2 | Validation plan accepted                                                 | ✅ friend beta override                                                                   |
-| 11.3 | Meta Developer account exists or owner committed to create               | ✅ — Development mode + runbook; App Review still open for production traffic             |
-| 11.4 | Facebook target surface decided (Page / Group)                           | ✅ — Facebook **Page** (owner 2026-07-20)                                                 |
-| 11.5 | User journey + acceptance criteria written                               | ✅ — ADR-010 + PRODUCT_ROADMAP + SPS-41 verification contract                             |
-| 11.6 | Assumptions log reviewed                                                 | ✅ — single-instance / residual risks in SPS-41 verification                              |
-| 11.7 | Owner says "start coding"                                                | ✅ — SPS-17 prototype on `feature/SPS-17-v1-prototype`                                    |
-| 11.8 | Workshop Q1–Q85 complete                                                 | ⏭ **paused** — see [`WORKSHOP_QUESTIONS.md`](./WORKSHOP_QUESTIONS.md)                    |
+| 11.2 | Validation plan accepted                                                 | ✅ friend beta override                                                               |
+| 11.3 | Meta Developer account exists or owner committed to create               | ✅ — Development mode + runbook; App Review still open for production traffic         |
+| 11.4 | Facebook target surface decided (Page / Group)                           | ✅ — Facebook **Page** (owner 2026-07-20)                                             |
+| 11.5 | User journey + acceptance criteria written                               | ✅ — ADR-010 + PRODUCT_ROADMAP + SPS-41 verification contract                         |
+| 11.6 | Assumptions log reviewed                                                 | ✅ — single-instance / residual risks in SPS-41 verification                          |
+| 11.7 | Owner says "start coding"                                                | ✅ — SPS-17 prototype on `feature/SPS-17-v1-prototype`                                |
+| 11.8 | Workshop Q1–Q85 complete                                                 | ⏭ **paused** — see [`WORKSHOP_QUESTIONS.md`](./WORKSHOP_QUESTIONS.md)                |
 
 ---
 
