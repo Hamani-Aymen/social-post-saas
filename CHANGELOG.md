@@ -9,10 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **SPS-41 / Graph:** After video poll `ready`, `platformPostId` is Meta feed `post_id` (fail closed if missing — never Graph video id). `ftyp` detection accepts allowlisted compatible brands. Env: strict digit `APP_PORT`; canonical `VIDEO_PUBLISH_ENABLED`; `FACEBOOK_ADAPTER` trim/lowercase; dotenv preload **main.ts only**.
+- **Tooling:** `npm run db:migrate:status|deploy|dev` in backend; README quickstart uses `db:migrate:deploy` (no auto-migrate on start).
 - **Integrations / Graph (ADR-012):** Injectable `GraphHttpClient` owns one undici Agent (60s connect) for JSON/form + AbortSignal profile deadlines; July 22 multipart via named `july22-global-fetch` transport (Agent does not apply); photo-only connect retry within one outer deadline; `enableShutdownHooks` + 503 when draining; no `setGlobalDispatcher`. See [`docs/adr/ADR-012-meta-graph-http-client.md`](docs/adr/ADR-012-meta-graph-http-client.md) and [`docs/ai/postmortem-2026-08-graph-photo-324.md`](docs/ai/postmortem-2026-08-graph-photo-324.md). Scale-out: [SPS-68](https://hamaniaymen123.atlassian.net/browse/SPS-68).
 
 ### Fixed
 
+- **GraphHttpClient:** Drain timeout cleared/`unref` when in-flight requests settle before the drain window.
+- **graphNetworkError:** Non-Error `cause` values (e.g. `'ECONNRESET'`) formatted via `String(cause)`.
+- **Hygiene:** Removed accidental `backend/20260804_*` smoke media from the tree.
 - **Integrations / Graph:** Photo upload restored to July 22 path — Node **global `fetch`** + FormData/Blob + form `access_token` (undici multipart caused Meta `#324 Requires upload file`).
 - **Tooling:** Removed deprecated `compilerOptions.baseUrl` from `backend/tsconfig.json` (TS 6→7); bare `common/*` / `database/*` imports kept via `paths`, and `@prisma/client` remapped relative to the config file.
 - **Integrations / Graph:** Nest publish network failures now include undici `error.cause` (e.g. `UND_ERR_CONNECT_TIMEOUT`) instead of opaque `fetch failed` (`graphNetworkError`).

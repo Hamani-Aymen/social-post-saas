@@ -90,8 +90,9 @@ Before opening a PR (humans and agents alike), ensure you have:
    - No secrets committed.
    - No logging of sensitive data (tokens, passwords, full PII).
    - Access control and authorization rules respected and/or extended correctly.
-6. **Meta Graph HTTP changes (ADR-012)** — when touching `GraphHttpClient` / RealFacebookAdapter Graph publish:
-   - Wire multipart contract tests pass (token in body not query; `source` / `video_file_chunk` present).
+6. **Meta Graph HTTP changes (ADR-012)** — when touching `GraphHttpClient`, RealFacebookAdapter Graph publish, **or OAuth callback Graph calls**:
+   - Wire multipart contract tests pass (token in body not query; `source` / `video_file_chunk` present) for photo/video multipart paths.
+   - OAuth callback uses Agent JSON/GET profiles (not multipart); covered by unit/wire tests — live photo+video smoke does **not** substitute for OAuth transport coverage, and OAuth is not under the multipart `#324` contract.
    - Live **photo + video** smoke on a real Page is a **merge blocker** while multipart uses `july22-global-fetch` (or an explicit owner waiver comment on the PR).
    - Do not claim SPS-41 as horizontally scalable production (single-instance banner).
    - Scale-out follow-up: [SPS-68](https://hamaniaymen123.atlassian.net/browse/SPS-68) (named To Do assignee).

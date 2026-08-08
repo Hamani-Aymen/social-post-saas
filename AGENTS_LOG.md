@@ -6,6 +6,26 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-08-08 — SPS-41 PR readiness (CodeRabbit + smoke)
+
+### Goal
+
+Close CodeRabbit / review findings for Graph HTTP + video PR; record live Meta smoke; harden env/validation; feed `post_id` as `platformPostId`.
+
+### Done
+
+- Live photo + video smoke **PASS** on Page Dellali (multipart `july22-global-fetch`); merge-blocker checked in SPS-41 verification (smoke saw video **id** before `post_id` fix — unit specs cover fail-closed `post_id`)
+- GraphHttpClient shutdown clears drain timer; `graphNetworkError` formats non-Error causes
+- Strict `APP_PORT` / `VIDEO_PUBLISH_ENABLED` / `FACEBOOK_ADAPTER` normalize; `load-env` main-only; `db:migrate:*` scripts
+- Video: resolve feed `post_id` after poll; finite offset parse; `ftyp` compatible brands
+- Removed accidental smoke binaries from tree; product docs XOR wording; resilience/timeout note
+
+### Note
+
+- History rewrite for binary blobs remains owner-only; `api_config.dart` LAN IP left per owner
+
+---
+
 ## Session: 2026-08-05 — GraphHttpClient review fixes (shutdown/deadline/transport/tests)
 
 ### Goal
@@ -129,7 +149,7 @@ Publish to Meta returned opaque `fetch failed`; interactive Node GET to Graph wo
 
 ### Note
 
-- Re-smoke photo/video publish after Nest restart; new message should include UND_ERR_* / DNS / TLS detail
+- Re-smoke photo/video publish after Nest restart; new message should include UND*ERR*\* / DNS / TLS detail
 
 ---
 
