@@ -13,7 +13,7 @@
 |------------|----------|
 | Facebook Page connect / disconnect | Yes (`FACEBOOK_ADAPTER=fake` or `real`) |
 | Facebook Login OAuth (backend-driven browser) | Yes — stores long-lived user token on `FacebookAuth` |
-| Multi-photo publish (`POST /posts/:id/publish` + `pageId`) | Yes, sync HTTP |
+| Multi-photo **or one video** publish (`POST /posts/:id/publish` + `pageId`) | Yes, sync HTTP (photos XOR video) |
 | Schema supports N Pages; UI/rule max 1 | Yes ([ADR-010](../adr/ADR-010-facebook-messenger-integration.md)) |
 | Messenger inbox (list / thread / reply / archive) | Yes |
 | Real Messenger webhook receive (signed) | Yes — text messages; dedupe by `metaMessageId` |
@@ -35,14 +35,14 @@
 | `POST` | `/api/v1/integrations/facebook/pages` | Select/connect one Page |
 | `GET` | `/api/v1/integrations/pages` | Connected Pages (**array**) |
 | `DELETE` | `/api/v1/integrations/pages/:id` | Disconnect |
-| `POST` | `/api/v1/media` | Upload photo (multipart) |
+| `POST` | `/api/v1/media` | Upload photo (≤5 MiB) or video (≤25 MiB MP4/MOV); Nest size + magic-byte |
 | `POST` | `/api/v1/posts` | Create post (`mediaPaths` optional) |
 | `POST` | `/api/v1/posts/:id/publish` | Publish to `pageId` |
 | `GET` | `/api/v1/conversations` | Inbox list |
 | `GET` | `/api/v1/conversations/:id/messages` | Thread |
 | `POST` | `/api/v1/conversations/:id/messages` | Reply (Send API via port) |
 | `PATCH` | `/api/v1/conversations/:id` | Archive / mark read |
-| `GET/POST` | `/api/v1/webhooks/messenger` | Verify + receive (HMAC when app secret set) |
+| `GET/POST` | `/api/v1/webhooks/messenger` | Verify + receive (HMAC required when `FACEBOOK_ADAPTER=real`; when fake, HMAC if secret set) |
 | `POST` | `/api/v1/dev/simulate-incoming-message` | Dev-only inbox seed |
 
 ---
@@ -97,7 +97,7 @@ Same `FacebookPort` methods. No response-shape change required for clients.
 
 ## Env
 
-See `backend/.env.example`: `FACEBOOK_ADAPTER`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `FACEBOOK_OAUTH_REDIRECT_URI`, `MESSENGER_VERIFY_TOKEN`, optional Page/user token fallbacks.
+See `backend/.env.example`: `FACEBOOK_ADAPTER`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `FACEBOOK_OAUTH_REDIRECT_URI`, `MESSENGER_VERIFY_TOKEN`, optional Page/user token fallbacks, `VIDEO_PUBLISH_ENABLED` (default true; restart to apply).
 
 ---
 

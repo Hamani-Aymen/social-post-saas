@@ -23,15 +23,15 @@ This document is the **product track**: what we ship in each version so API and 
 
 ## Dual-track alignment
 
-| Product version | Learning phase        | Notes                                                         |
-| --------------- | --------------------- | ------------------------------------------------------------- |
-| v0.1            | Phase 1 complete      | API-only baseline                                             |
-| v0.2            | Phase 2 (in progress) | API polish + Android shell                                    |
+| Product version | Learning phase        | Notes                                                          |
+| --------------- | --------------------- | -------------------------------------------------------------- |
+| v0.1            | Phase 1 complete      | API-only baseline                                              |
+| v0.2            | Phase 2 (in progress) | API polish + Android shell                                     |
 | v1.0            | Phase 2 (allowed)     | **Present + receive:** Facebook Page publish + Messenger inbox |
-| v1.0.1          | Phase 2               | + Instagram; multi-page switcher UI                           |
-| v1.0.2          | Phase 2               | + TikTok                                                      |
-| v1.1+           | Phase 3+              | Scheduled publish, Redis                                      |
-| v2.0+           | Product decision      | Ads proxy, store integration, AI                              |
+| v1.0.1          | Phase 2               | + Instagram; multi-page switcher UI                            |
+| v1.0.2          | Phase 2               | + TikTok                                                       |
+| v1.1+           | Phase 3+              | Scheduled publish, Redis                                       |
+| v2.0+           | Product decision      | Ads proxy, store integration, AI                               |
 
 ---
 
@@ -89,7 +89,7 @@ This document is the **product track**: what we ship in each version so API and 
 
 ## v1.0 — MVP: Facebook present + receive (SPS-17 prototype)
 
-**Goal**: End-to-end **publish now** (multi-photo) **and** Messenger inbox (receive + reply) from Android.
+**Goal**: End-to-end **publish now** (multiple photos or a single video) **and** Messenger inbox (receive + reply) from Android.
 
 **Scope authority:** [`SCOPE.md`](./SCOPE.md) · **ADR:** [`ADR-010`](../adr/ADR-010-facebook-messenger-integration.md)  
 **Platform:** Facebook Page + Messenger (owner 2026-07-20) · `FACEBOOK_ADAPTER=fake|real`; App Review still required for non-role users
@@ -105,12 +105,12 @@ This document is the **product track**: what we ship in each version so API and 
 - [x] Schema: `Page`, `PostMedia`, `Conversation`, `Message`, `PostTarget.pageId`, `FacebookAuth`
 - [x] Real Facebook Graph adapter + OAuth callback (backend-driven browser Login)
 - [ ] Meta App Review / Business Verification (human, long pole) — **BV deferred** while on Standard Access + Testers ([SPS-24](https://hamaniaymen123.atlassian.net/browse/SPS-24)); required before Advanced Access for non-role users
-- [ ] Video publish path
+- [x] Video publish path ([SPS-41](https://hamaniaymen123.atlassian.net/browse/SPS-41) — Graph chunked Page Videos; verification [`docs/ai/SPS-41-w1-1-video-verification.md`](../ai/SPS-41-w1-1-video-verification.md))
 
 ### App (Android)
 
 - [x] Connect Page (OAuth + list; auto-select if 1; picker if 2+; v1 max 1 connected)
-- [x] Post editor: multi-photo + publish + status chips
+- [x] Post editor: multiple photos or a single video + publish + status chips
 - [x] Inbox: list, thread, reply, archive; simulate when debug or `SIMULATOR_ENABLED`
 - [x] Bottom nav: Posts / Inbox / Account
 - [x] FR / AR / EN i18n scaffolding ([ADR-011](../adr/ADR-011-dellali-branding-design-system-i18n.md))
@@ -128,7 +128,7 @@ This document is the **product track**: what we ship in each version so API and 
 
 ### Exit criteria
 
-- [x] Demo: login → connect Page → multi-photo post → publish → real Messenger receive → reply _(owner-verified 2026-07-22; simulate remains for offline)_
+- [x] Demo: login → connect Page → multiple photos or a single video → publish → real Messenger receive → reply _(owner-verified 2026-07-22; video live smoke 2026-08-08; simulate remains for offline)_
 - [ ] [`SCOPE.md`](./SCOPE.md) success criteria met (friend/App Review path still open)
 
 ---

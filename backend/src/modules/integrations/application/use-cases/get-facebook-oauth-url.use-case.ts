@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { UseCase } from 'common/interfaces/use-case.interface';
 import { Result, err, ok } from 'common/types/result';
@@ -24,11 +25,14 @@ export class GetFacebookOAuthUrlUseCase implements UseCase<
   GetFacebookOAuthUrlInput,
   Result<GetFacebookOAuthUrlOutput>
 > {
-  constructor(private readonly jwtService: JwtService) {}
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly config: ConfigService,
+  ) {}
 
   async execute(input: GetFacebookOAuthUrlInput): Promise<Result<GetFacebookOAuthUrlOutput>> {
-    const appId = process.env.FACEBOOK_APP_ID?.trim();
-    const redirectUri = process.env.FACEBOOK_OAUTH_REDIRECT_URI?.trim();
+    const appId = this.config.get<string>('FACEBOOK_APP_ID')?.trim();
+    const redirectUri = this.config.get<string>('FACEBOOK_OAUTH_REDIRECT_URI')?.trim();
     if (!appId || !redirectUri) {
       return err(
         new Error(

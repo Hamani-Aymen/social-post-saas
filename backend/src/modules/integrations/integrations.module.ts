@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { GraphHttpClient } from 'common/http/graph-http.client';
 import { AuthModule } from '../auth/auth.module';
 import { PAGE_REPOSITORY } from './domain/repositories/page.repository';
 import { FACEBOOK_AUTH_REPOSITORY } from './domain/repositories/facebook-auth.repository';
@@ -21,6 +22,7 @@ import { FacebookOAuthController } from './presentation/facebook-oauth.controlle
   imports: [AuthModule],
   controllers: [IntegrationsController, FacebookOAuthController],
   providers: [
+    GraphHttpClient,
     {
       provide: PAGE_REPOSITORY,
       useClass: PrismaPageRepository,
@@ -31,14 +33,14 @@ import { FacebookOAuthController } from './presentation/facebook-oauth.controlle
     },
     {
       provide: FACEBOOK_PORT,
-      useFactory: (config: ConfigService) => {
+      useFactory: (config: ConfigService, graphHttp: GraphHttpClient) => {
         const adapter = config.get<string>('FACEBOOK_ADAPTER', 'fake');
         if (adapter === 'real') {
-          return new RealFacebookAdapter();
+          return new RealFacebookAdapter(config, graphHttp);
         }
         return new FakeFacebookAdapter();
       },
-      inject: [ConfigService],
+      inject: [ConfigService, GraphHttpClient],
     },
     ListAvailablePagesUseCase,
     ConnectPageUseCase,

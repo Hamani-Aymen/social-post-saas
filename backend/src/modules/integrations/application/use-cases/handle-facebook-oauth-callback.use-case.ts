@@ -1,6 +1,9 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { UseCase } from 'common/interfaces/use-case.interface';
+import { GraphHttpClient } from 'common/http/graph-http.client';
+import { graphNetworkError } from 'common/http/graph-network-error';
 import { Result, err, ok } from 'common/types/result';
 import {
   FACEBOOK_AUTH_REPOSITORY,
@@ -36,6 +39,8 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
     private readonly jwtService: JwtService,
     @Inject(FACEBOOK_AUTH_REPOSITORY)
     private readonly facebookAuthRepository: FacebookAuthRepository,
+    private readonly config: ConfigService,
+    private readonly graphHttp: GraphHttpClient,
   ) {}
 
   async execute(
@@ -55,9 +60,9 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
       return err(new Error('Invalid or expired OAuth state'));
     }
 
-    const appId = process.env.FACEBOOK_APP_ID?.trim();
-    const appSecret = process.env.FACEBOOK_APP_SECRET?.trim();
-    const redirectUri = process.env.FACEBOOK_OAUTH_REDIRECT_URI?.trim();
+    const appId = this.config.get<string>('FACEBOOK_APP_ID')?.trim();
+    const appSecret = this.config.get<string>('FACEBOOK_APP_SECRET')?.trim();
+    const redirectUri = this.config.get<string>('FACEBOOK_OAUTH_REDIRECT_URI')?.trim();
     if (!appId || !appSecret || !redirectUri) {
       return err(new Error('Facebook OAuth is not configured'));
     }
@@ -96,7 +101,12 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
       code,
     });
     const url = `${GRAPH_BASE}/oauth/access_token?${params.toString()}`;
-    const res = await fetch(url);
+    let res: Response;
+    try {
+      res = await this.graphHttp.get(url, 'oauth');
+    } catch (e) {
+      return err(graphNetworkError('OAuth code exchange', e));
+    }
     const json = (await res.json()) as TokenResponse;
     if (!res.ok || !json.access_token) {
       return err(new Error(json.error?.message ?? 'Failed to exchange OAuth code'));
@@ -116,7 +126,12 @@ export class HandleFacebookOAuthCallbackUseCase implements UseCase<
       fb_exchange_token: shortLivedToken,
     });
     const url = `${GRAPH_BASE}/oauth/access_token?${params.toString()}`;
-    const res = await fetch(url);
+    let res: Response;
+    try {
+      res = await this.graphHttp.get(url, 'oauth');
+    } catch (e) {
+      return err(graphNetworkError('OAuth long-lived exchange', e));
+    }
     const json = (await res.json()) as TokenResponse;
     if (!res.ok || !json.access_token) {
       return err(new Error(json.error?.message ?? 'Failed to exchange long-lived token'));

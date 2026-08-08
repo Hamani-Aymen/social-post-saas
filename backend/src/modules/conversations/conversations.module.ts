@@ -19,7 +19,11 @@ import { ConversationsController } from './presentation/conversations.controller
 import { MessengerWebhookController } from './presentation/messenger-webhook.controller';
 import { DevSimulatorController } from './presentation/dev-simulator.controller';
 
-/** Module-level gate: controller is absent from the graph unless APP_ENV=development. */
+/** Module-level gate: controller is absent unless APP_ENV=development.
+ * Nest cannot inject ConfigService into @Module decorators. Production preload is
+ * `import './config/load-env'` as the first line of `main.ts` (before AppModule).
+ * APP_ENV is still validated by ConfigModule.forRoot({ validate }).
+ */
 const isDevelopment = (): boolean => process.env.APP_ENV === 'development';
 
 @Module({

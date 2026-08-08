@@ -53,15 +53,15 @@ Develop/test against own Pages (and App Testers) is allowed under **Standard Acc
 |-------|--------|
 | Entities | `Conversation` (NEW/OPEN/ARCHIVED), `Message` (IN/OUT); `metaMessageId` unique for webhook dedupe |
 | Archive | Seller-triggered button (no auto-archive in v1.0) |
-| Webhook | `GET/POST /webhooks/messenger` — handshake + HMAC `X-Hub-Signature-256` (when `FACEBOOK_APP_SECRET` set) + `ReceiveIncomingMessageUseCase` |
+| Webhook | `GET/POST /webhooks/messenger` — handshake + HMAC `X-Hub-Signature-256` (required when `FACEBOOK_ADAPTER=real`; optional verify when secret set on fake) + `ReceiveIncomingMessageUseCase` |
 | Dev demo | `POST /dev/simulate-incoming-message` registered **only** when `APP_ENV=development` |
 | Flutter simulate | `kDebugMode` only — compiled out of release APKs |
 | Sync constraint | No Redis/BullMQ; receive → store → 200; reply = one Send API call |
 | Reply errors | Real adapter maps 24h RESPONSE-window Graph errors to readable copy |
 
-### 5. Media (prototype)
+### 5. Media
 
-Multi-photo only (`PostMedia` type PHOTO). Video deferred. Uploads via `POST /media`; attach with `mediaPaths` on create post.
+Multi-photo (`PostMedia` type `PHOTO`) **or** one video (`VIDEO`) — XOR on create/publish. Uploads via `POST /media`; attach with `mediaPaths` on create post. Video Graph path: Page Videos chunked upload (`v25.0`) per [SPS-41 verification](../ai/SPS-41-w1-1-video-verification.md). **Current deployment assumption:** single Nest instance using local `uploads/` until shared storage.
 
 ---
 
@@ -78,7 +78,7 @@ Multi-photo only (`PostMedia` type PHOTO). Video deferred. Uploads via `POST /me
 - Fake tokens must never be treated as production secrets.
 - App Review / Live still required before production Meta traffic to other users’ Pages.
 - Token auto-refresh beyond the ~60-day long-lived exchange is deferred.
-- Video publish deferred.
+- Video: **current deployment assumption** is single-instance local disk; no reconciler / ownership table in Phase 2 (see SPS-41 verification residual risks).
 
 ---
 

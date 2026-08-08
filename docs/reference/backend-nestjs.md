@@ -61,22 +61,25 @@ Expected backend layout (aligned with DDD + hexagonal principles):
 
 ## 2. Configuration and environment
 
-- Use Nest `ConfigModule` as the single entrypoint for configuration.
-- Validate environment variables using a schema (e.g., Joi or Zod).
-- Recommended environment files (never commit secrets):
-  - `.env.development`
-  - `.env.test`
-  - `.env.production`
-- Example groups of config values:
-  - `APP_PORT`, `APP_ENV`
-  - `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
-  - `REDIS_HOST`, `REDIS_PORT`
-  - `JWT_SECRET`, `JWT_EXPIRATION`, refresh token config
-  - OAuth credentials for social platforms (stored securely, not in plain `.env` for production).
+- Use Nest `ConfigModule.forRoot({ isGlobal: true, validate })` as the single entrypoint.
+- Validate environment at **boot** with [`backend/src/config/env.validation.ts`](../../backend/src/config/env.validation.ts) (`class-validator` + `class-transformer` — not Joi).
+- Access config in providers via `ConfigService` (`get` / `getOrThrow`). Do **not** read `process.env` in injectable services/controllers/adapters.
+- **Exception:** Nest `@Module()` decorators cannot inject `ConfigService`. [`conversations.module.ts`](../../backend/src/modules/conversations/conversations.module.ts) may read `process.env.APP_ENV` only to gate `DevSimulatorController`. Production preload is [`load-env.ts`](../../backend/src/config/load-env.ts) as the **first** import in `main.ts` (before `AppModule`); do not rely on `app.module` for dotenv. `APP_ENV` is still validated by `ConfigModule.forRoot({ validate })`.
+- Required at boot: `APP_PORT` (integer **1–65535**, strict digit strings only), `APP_ENV` (`development` \| `production` \| `test`), `DATABASE_URL`, `JWT_SECRET`, `JWT_ACCESS_EXPIRATION`.
+- When `FACEBOOK_ADAPTER=real`, `FACEBOOK_APP_SECRET` is **required at boot** (and webhook receive still fail-closes at runtime if missing).
+- Other Meta/OAuth vars (`FACEBOOK_PAGE_*`, `FACEBOOK_USER_ACCESS_TOKEN`, `FACEBOOK_APP_ID`, `FACEBOOK_OAUTH_REDIRECT_URI`, `MESSENGER_VERIFY_TOKEN`, `NGROK_DOMAIN`) may be empty so `FACEBOOK_ADAPTER=fake` still starts. **`FACEBOOK_APP_SECRET` is not in this “may be empty” set** when adapter is `real`.
+- Defaults: `FACEBOOK_ADAPTER` unset → treated as `fake`; `VIDEO_PUBLISH_ENABLED` unset/`''`/`true`/`1` → enabled; `false`/`0` → off; other strings **fail boot**. Kill switch still requires process restart.
+- `validate()` merges the validated schema onto the original config object so undeclared env keys remain available via `ConfigService`.
+- Template: [`backend/.env.example`](../../backend/.env.example) (never commit real secrets).
 
-Access configuration in modules via:
+Access pattern:
 
-- Dedicated config service wrappers (e.g., `AppConfigService`) rather than ad-hoc string lookups.
+```ts
+constructor(private readonly config: ConfigService) {}
+const port = this.config.getOrThrow<number>('APP_PORT');
+```
+
+After `NestFactory.create`, bootstrap code uses `app.get(ConfigService)` for `APP_PORT` / `APP_ENV` (see `main.ts`).
 
 ---
 

@@ -13,7 +13,10 @@ export interface AvailablePage {
 export interface PublishPostInput {
   pageAccessToken: string;
   content: string;
+  /** Multi-photo paths (empty when publishing video or text-only). */
   photoPaths: string[];
+  /** Single video path; mutually exclusive with non-empty photoPaths. */
+  videoPath?: string | null;
 }
 
 export interface PublishPostResult {

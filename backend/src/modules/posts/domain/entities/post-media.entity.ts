@@ -1,4 +1,4 @@
-export type PostMediaType = 'PHOTO';
+export type PostMediaType = 'PHOTO' | 'VIDEO';
 
 export class PostMedia {
   constructor(

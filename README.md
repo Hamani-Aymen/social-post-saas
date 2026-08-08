@@ -140,7 +140,9 @@ When you propose a plan or submit a change, you should be able to explicitly sta
 cd backend
 npm install
 # Copy and configure .env (APP_PORT, DATABASE_URL, JWT_SECRET, etc.)
-npx prisma migrate deploy
+# After Postgres is up: apply migrations (do not auto-migrate on start:dev)
+npm run db:migrate:deploy
+# npm run db:migrate:status  # optional check
 npm run start:dev
 # Meta OAuth / Messenger webhooks (Nest + static ngrok):
 # npm run start:dev:tunnel

@@ -19,6 +19,9 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "openapi:export": "ts-node -r tsconfig-paths/register -P tsconfig.json scripts/export-openapi.ts",
     "db:generate": "prisma generate",
+    "db:migrate:status": "prisma migrate status",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
     "postinstall": "prisma generate",
     "validate:baseline-empty": "node scripts/assert-zero-known-violations.js",
     "validate:arch": "npm run validate:baseline-empty && depcruise src --config .dependency-cruiser.js --no-ignore-known",
@@ -44,11 +47,13 @@
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.0",
+    "dotenv": "^16.6.1",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pg": "^8.20.0",
     "reflect-metadata": "^0.2.0",
-    "rxjs": "^7.0.0"
+    "rxjs": "^7.0.0",
+    "undici": "^7.29.0"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.0.0",

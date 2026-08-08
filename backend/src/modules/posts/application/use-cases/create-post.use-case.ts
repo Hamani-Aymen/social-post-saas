@@ -2,9 +2,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { UseCase } from 'common/interfaces/use-case.interface';
 import { Result, err, ok } from 'common/types/result';
-import { MediaStorageService } from '../../../media/media-storage.service';
+import { MediaStorageService, mediaTypeFromUploadPath } from '../../../media/media-storage.service';
 import { Post, PostStatus } from '../../domain/entities/post.entity';
-import { PostMedia } from '../../domain/entities/post-media.entity';
+import { PostMedia, PostMediaType } from '../../domain/entities/post-media.entity';
 import { PostRepository, POST_REPOSITORY } from '../../domain/repositories/post.repository';
 
 export interface CreatePostInput {
@@ -56,12 +56,21 @@ export class CreatePostUseCase implements UseCase<CreatePostInput, Result<Create
       }
     }
 
+    const types: PostMediaType[] = validatedPaths.map(mediaTypeFromUploadPath);
+    const videoCount = types.filter((t) => t === 'VIDEO').length;
+    if (videoCount > 1) {
+      return err(new Error('Only one video is allowed per post'));
+    }
+    if (videoCount === 1 && types.length > 1) {
+      return err(new Error('Cannot mix photos and video on the same post'));
+    }
+
     try {
       if (validatedPaths.length === 0) {
         await this.postRepository.save(post);
       } else {
         const media = validatedPaths.map(
-          (path, index) => new PostMedia(randomUUID(), post.id, 'PHOTO', path, index, now),
+          (path, index) => new PostMedia(randomUUID(), post.id, types[index], path, index, now),
         );
         await this.postRepository.saveWithMedia(post, media);
       }

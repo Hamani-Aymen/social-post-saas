@@ -6,6 +6,218 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-08-08 — SPS-41 PR readiness (CodeRabbit + smoke)
+
+### Goal
+
+Close CodeRabbit / review findings for Graph HTTP + video PR; record live Meta smoke; harden env/validation; feed `post_id` as `platformPostId`.
+
+### Done
+
+- Live photo + video smoke **PASS** on Page Dellali (multipart `july22-global-fetch`); merge-blocker checked in SPS-41 verification (smoke saw video **id** before `post_id` fix — unit specs cover fail-closed `post_id`)
+- GraphHttpClient shutdown clears drain timer; `graphNetworkError` formats non-Error causes
+- Strict `APP_PORT` / `VIDEO_PUBLISH_ENABLED` / `FACEBOOK_ADAPTER` normalize; `load-env` main-only; `db:migrate:*` scripts
+- Video: resolve feed `post_id` after poll; finite offset parse; `ftyp` compatible brands
+- Removed accidental smoke binaries from tree; product docs XOR wording; resilience/timeout note
+
+### Note
+
+- History rewrite for binary blobs remains owner-only; `api_config.dart` LAN IP left per owner
+
+---
+
+## Session: 2026-08-05 — GraphHttpClient review fixes (shutdown/deadline/transport/tests)
+
+### Goal
+
+Address pre-merge review: enableShutdownHooks + 503, shared photo retry deadline, name July-22 transport, tighten test boundaries.
+
+### Done
+
+- `app.enableShutdownHooks()`; `GraphHttpUnavailableError` → HTTP 503
+- Photo multipart: one outer AbortSignal for attempts + backoff
+- `fetchJuly22Multipart` / `JULY22_MULTIPART_TRANSPORT`; docs state Agent 60s is JSON/form only; video smoke merge blocker
+- Adapter specs mock `GraphHttpClient`; client specs cover shutdown, shared deadline, fetch restore, logger token redaction
+
+---
+
+## Session: 2026-08-05 — GraphHttpClient (ADR-012) tactical stabilize
+
+### Goal
+
+Ship scoped Meta Graph HTTP client: no `setGlobalDispatcher`, July 22 multipart, photo-only connect retry, SPS-41 single-instance banner, scale-out Jira follow-up.
+
+### Done
+
+- ADR-012 + postmortem `docs/ai/postmortem-2026-08-graph-photo-324.md`
+- `GraphHttpClient` (`common/http/graph-http.client.ts`): owned Agent 60s connect, AbortSignal profiles, in-flight shutdown, multipart builder; wired into RealFacebookAdapter + OAuth callback
+- Wire multipart contract tests; dep-cruise `no-undici-outside-graph-http-client`
+- resilience.md, CONTRIBUTING Graph gate, SPS-41 verification banner
+
+### Note
+
+- Owner: live photo+video smoke (or PR waiver) before Graph HTTP PR close
+- Scale-out follow-up: [SPS-68](https://hamaniaymen123.atlassian.net/browse/SPS-68) (Aymen Hamani, To Do)
+
+### Learning
+
+- Undici Agent `connect.timeout` is Agent-level only; shorter AbortSignal ≠ `UND_ERR_CONNECT_TIMEOUT`
+
+---
+
+## Session: 2026-08-05 — Restore July 22 photo upload (global fetch)
+
+### Goal
+
+Meta `(#324) Requires upload file` on photo publish after routing photos through undici `graphFetch`.
+
+### Done
+
+- `uploadUnpublishedPhoto` uses Node global `fetch` + FormData/Blob + form `access_token` (July 22 shape); undici kept for OAuth/video/other Graph
+- Specs + resilience.md + CHANGELOG
+
+### Note
+
+- Owner: re-smoke fresh photo draft on Dellali 2 after Nest reload
+
+---
+
+## Session: 2026-08-05 — Remove deprecated tsconfig baseUrl
+
+### Goal
+
+Clear TS 6 deprecation: `Option 'baseUrl' is deprecated and will stop functioning in TypeScript 7.0`.
+
+### Done
+
+- `backend/tsconfig.json`: removed `baseUrl`; added `paths` for `common/*`, `database/*`, and `@prisma/client` (paths relative to tsconfig)
+- Verified with `npm run typecheck`
+
+### Note
+
+- Jest already resolves bare imports via `moduleDirectories` + `rootDir: src`; no Jest change needed
+
+---
+
+## Session: 2026-08-05 — OAuth callback graphFetch + common/http move
+
+### Goal
+
+Facebook OAuth callback returned 500 `TypeError: fetch failed` (raw global fetch, 10s connect); reconnect never stored Page token.
+
+### Done
+
+- Moved `graph-http` / `graph-network-error` to `common/http/` (application layer may import)
+- OAuth token exchange uses `graphFetch` + cause-aware errors (HTML error page, not 500)
+- Docs path update in resilience.md
+
+### Note
+
+- Run only one Nest on :3001; OAuth `code` is single-use — start Connect flow again after failed callback
+
+---
+
+## Session: 2026-08-04 — Graph photo UND_ERR_CONNECT_TIMEOUT (undici Agent)
+
+### Goal
+
+Nest photo publish failed with `UND_ERR_CONNECT_TIMEOUT` (10s) while video publish and interactive Node Graph calls succeeded; Flutter retries showed `Publish already in progress`.
+
+### Done
+
+- Added `undici` + `graphFetch`/`graphHttpAgent` (60s connect) for all RealFacebookAdapter Graph calls
+- Photo upload: one retry on connect timeout
+- Tests + `docs/reference/resilience.md` Graph client table; AGENTS_LOG + CHANGELOG
+
+### Note
+
+- Restart Nest and re-smoke photo; wait for error before re-tapping Publish (avoids stuck `publishing` target)
+
+---
+
+## Session: 2026-08-04 — Graph fetch failed: surface error.cause
+
+### Goal
+
+Publish to Meta returned opaque `fetch failed`; interactive Node GET to Graph worked. Surface undici `error.cause` on Graph network failures.
+
+### Done
+
+- Added `graphNetworkError` / `throwGraphFetchFailure`; wrapped Graph `fetch` in RealFacebookAdapter (GET/form/multipart/photo/sendMessage); AbortError rethrown so video `withDeadline` still maps to `VIDEO_PROCESSING_TIMEOUT`
+- Unit tests for cause code, abort passthrough, and publish path
+- AGENTS_LOG + CHANGELOG
+
+### Note
+
+- Re-smoke photo/video publish after Nest restart; new message should include UND*ERR*\* / DNS / TLS detail
+
+---
+
+## Session: 2026-08-04 — CodeRabbit deep fixes (env, webhook, video AbortController, media)
+
+### Goal
+
+Implement verified CodeRabbit/ChatGPT/Claude fix plan: APP_PORT typing, dotenv preload, real-adapter HMAC fail-closed (boot+runtime), video Graph `withDeadline`, stricter ftyp + magic-first media routing. Skip media ownership.
+
+### Done
+
+- `APP_PORT` as int 1–65535; property-named validate errors; validate merges undeclared keys for ConfigService
+- `load-env.ts` first import in `app.module` / `main`; ConversationsModule comment updated
+- `@ValidateIf` requires `FACEBOOK_APP_SECRET` when `FACEBOOK_ADAPTER=real`; webhook runtime 503/Forbidden
+- Video Graph path uses `withDeadline` + AbortController (timer cleared); photo/`sendMessage` still unprotected (documented residual)
+- Stricter `detectVideoFormat`; media upload routes magic-bytes-first
+- Docs: SPS-41 verification residual, backend-nestjs, ADR-010, integrations; AGENTS_LOG + CHANGELOG
+
+### Note
+
+- Ownership / IDOR bind remains SPS-41 locked non-goal
+- Human smoke: ~25 MiB + real iPhone/Android clips recommended pre-merge
+
+---
+
+## Session: 2026-08-04 — Backend env ConfigService + boot validation
+
+### Goal
+
+Nest best-practice env: validate at boot (`class-validator`), migrate injectable `process.env` reads to `ConfigService`.
+
+### Done
+
+- Added [`backend/src/config/env.validation.ts`](backend/src/config/env.validation.ts); wired `ConfigModule.forRoot({ validate })`
+- Migrated `main.ts`, publish kill switch, OAuth, webhook, `RealFacebookAdapter` to `ConfigService`
+- Documented ConversationsModule `APP_ENV` decorator exception in [`docs/reference/backend-nestjs.md`](docs/reference/backend-nestjs.md)
+
+### Note
+
+- Optional Meta vars still allow fake-adapter boot
+- Kill switch still requires process restart
+
+---
+
+## Session: 2026-08-04 — SPS-40 + SPS-41 Step 0 approved; video Graph path
+
+### Goal
+
+Owner-approved Step 0 for SPS-41 video publish (chunked Page Videos) + SPS-40 Gate 11 closeout on the same branch. Keep simple: single instance, local uploads, no reconciler/ownership/cleanup.
+
+### Done
+
+- Added [`docs/ai/SPS-41-w1-1-video-verification.md`](docs/ai/SPS-41-w1-1-video-verification.md)
+- Deltas: SCOPE, ADR-010, PRODUCT_ROADMAP, FEATURE_CATALOG, DISCOVERY_CHECKLIST, integrations.md, resilience.md (Phase-2 video timeout exception), ci-cd-architecture.md (26m body / 120s read rationale)
+- Implementation: Prisma `VIDEO`, Nest media video path, chunked Graph upload, kill switch, Dio overrides, `ghost_publish_suspected` log
+- `npm run verify:backend` green (76 tests)
+
+### Note
+
+- Kill switch: `VIDEO_PUBLISH_ENABLED` (restart-based)
+- Tokens-at-rest encrypt remains SPS-34 (parked)
+- Recommended pre-merge: constrained-network ~25 MiB upload smoke
+- Apply migration `20260804120000_post_media_type_video` before exercising video on a live DB
+- Human: stage/commit/push/PR; Jira HANDOFF on-branch until merge
+- Post-impl fix: `ghost_publish_suspected` only when timeout `phase === 'poll'` (not transfer); hung-fetch AbortSignal deferred as named residual
+
+---
+
 ## Session: 2026-07-27 — Hosting catalog expanded (owner feedback)
 
 ### Goal
