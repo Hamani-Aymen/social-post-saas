@@ -9,7 +9,7 @@
 
 ## Context
 
-Nest photo publish to Meta failed with `(#324) Requires upload file` after routing `/me/photos` through undici `fetch` + DOM `FormData`. July 2022/22 smoke used Node `globalThis.fetch` + FormData/Blob + form `access_token` and succeeded. A proposed `setGlobalDispatcher()` would couple every Nest `fetch` to Meta timeouts.
+Nest photo publish to Meta failed with `(#324) Requires upload file` after routing `/me/photos` through undici `fetch` + DOM `FormData`. July 22 smoke used Node `globalThis.fetch` + FormData/Blob + form `access_token` and succeeded. A proposed `setGlobalDispatcher()` would couple every Nest `fetch` to Meta timeouts.
 
 SPS-41 video remains **single-instance bounded rollout; not horizontally scalable production.**
 
@@ -27,13 +27,13 @@ SPS-41 video remains **single-instance bounded rollout; not horizontally scalabl
 
 ### Profiles
 
-| Profile | totalDeadlineMs | retry |
-| --- | --- | --- |
-| `oauth` | 45_000 | none |
-| `read` | 60_000 | none |
-| `photoUpload` | 120_000 | 1× `UND_ERR_CONNECT_TIMEOUT` |
-| `videoTransfer` | caller/`withDeadline` remaining | none |
-| `videoPoll` | caller/`withDeadline` remaining | none |
+| Profile         | totalDeadlineMs                 | retry                        |
+| --------------- | ------------------------------- | ---------------------------- |
+| `oauth`         | 45_000                          | none                         |
+| `read`          | 60_000                          | none                         |
+| `photoUpload`   | 120_000                         | 1× `UND_ERR_CONNECT_TIMEOUT` |
+| `videoTransfer` | caller/`withDeadline` remaining | none                         |
+| `videoPoll`     | caller/`withDeadline` remaining | none                         |
 
 ---
 
@@ -47,14 +47,14 @@ SPS-41 video remains **single-instance bounded rollout; not horizontally scalabl
 
 ## Rejected
 
-| Option | Why |
-| --- | --- |
-| `setGlobalDispatcher` | Hidden coupling for all Nest fetch |
-| Dual adapter-level fetch paths | Regression surface (photo `#324` incident) |
-| Per-profile connectMs on one Agent | Not enforceable; AbortSignal ≠ `UND_ERR_CONNECT_TIMEOUT` |
-| Separate Agents per profile | Deferred; tactical PR keeps one Agent |
-| Blind photo/video POST retry | Duplicate / ghost risk |
-| Claiming SPS-41 multi-instance ready | Explicit non-goal |
+| Option                               | Why                                                      |
+| ------------------------------------ | -------------------------------------------------------- |
+| `setGlobalDispatcher`                | Hidden coupling for all Nest fetch                       |
+| Dual adapter-level fetch paths       | Regression surface (photo `#324` incident)               |
+| Per-profile connectMs on one Agent   | Not enforceable; AbortSignal ≠ `UND_ERR_CONNECT_TIMEOUT` |
+| Separate Agents per profile          | Deferred; tactical PR keeps one Agent                    |
+| Blind photo/video POST retry         | Duplicate / ghost risk                                   |
+| Claiming SPS-41 multi-instance ready | Explicit non-goal                                        |
 
 ---
 
