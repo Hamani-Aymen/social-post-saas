@@ -18,6 +18,10 @@ describe('env.validation', () => {
     expect(result.APP_ENV).toBe('development');
   });
 
+  it('accepts APP_PORT with surrounding whitespace', () => {
+    expect(validate(baseEnv({ APP_PORT: ' 3000 ' })).APP_PORT).toBe(3000);
+  });
+
   it('preserves undeclared env keys after whitelist validate', () => {
     const result = validate(baseEnv({ CUSTOM_EXTRA_VAR: 'keep-me' }));
     expect(result.CUSTOM_EXTRA_VAR).toBe('keep-me');
@@ -35,25 +39,37 @@ describe('env.validation', () => {
     );
   });
 
-  it('rejects non-numeric or out-of-range APP_PORT', () => {
+  it('rejects non-numeric, partial-numeric, empty, or out-of-range APP_PORT', () => {
+    expect(() => validate(baseEnv({ APP_PORT: '' }))).toThrow(/APP_PORT:/);
     expect(() => validate(baseEnv({ APP_PORT: 'abc' }))).toThrow(/APP_PORT:/);
+    expect(() => validate(baseEnv({ APP_PORT: '3000abc' }))).toThrow(/APP_PORT:/);
     expect(() => validate(baseEnv({ APP_PORT: '0' }))).toThrow(/APP_PORT:/);
     expect(() => validate(baseEnv({ APP_PORT: '70000' }))).toThrow(/APP_PORT:/);
   });
 
-  it('accepts FACEBOOK_ADAPTER=fake and VIDEO_PUBLISH_ENABLED=false', () => {
+  it('normalizes FACEBOOK_ADAPTER casing and VIDEO_PUBLISH_ENABLED tokens', () => {
     const result = validate(
       baseEnv({
-        FACEBOOK_ADAPTER: 'fake',
-        VIDEO_PUBLISH_ENABLED: 'false',
+        FACEBOOK_ADAPTER: ' Fake ',
+        VIDEO_PUBLISH_ENABLED: ' FALSE ',
       }),
     );
     expect(result.FACEBOOK_ADAPTER).toBe('fake');
     expect(result.VIDEO_PUBLISH_ENABLED).toBe('false');
   });
 
-  it('requires FACEBOOK_APP_SECRET when FACEBOOK_ADAPTER=real', () => {
+  it('rejects unknown VIDEO_PUBLISH_ENABLED values at boot', () => {
+    expect(() => validate(baseEnv({ VIDEO_PUBLISH_ENABLED: 'yes' }))).toThrow(
+      /VIDEO_PUBLISH_ENABLED:/,
+    );
+    expect(() => validate(baseEnv({ VIDEO_PUBLISH_ENABLED: 'falsefoo' }))).toThrow(
+      /VIDEO_PUBLISH_ENABLED:/,
+    );
+  });
+
+  it('requires FACEBOOK_APP_SECRET when FACEBOOK_ADAPTER=real (incl. normalized casing)', () => {
     expect(() => validate(baseEnv({ FACEBOOK_ADAPTER: 'real' }))).toThrow(/FACEBOOK_APP_SECRET:/);
+    expect(() => validate(baseEnv({ FACEBOOK_ADAPTER: 'REAL' }))).toThrow(/FACEBOOK_APP_SECRET:/);
   });
 
   it('accepts FACEBOOK_ADAPTER=real with FACEBOOK_APP_SECRET set', () => {
@@ -71,6 +87,7 @@ describe('env.validation', () => {
     expect(isVideoPublishEnabledFlag(undefined)).toBe(true);
     expect(isVideoPublishEnabledFlag('')).toBe(true);
     expect(isVideoPublishEnabledFlag('true')).toBe(true);
+    expect(isVideoPublishEnabledFlag('1')).toBe(true);
     expect(isVideoPublishEnabledFlag('false')).toBe(false);
     expect(isVideoPublishEnabledFlag('0')).toBe(false);
   });

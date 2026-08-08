@@ -11,13 +11,26 @@ import {
   validateSync,
 } from 'class-validator';
 
+const VIDEO_PUBLISH_TOKENS = ['true', '1', 'false', '0'] as const;
+
 /**
  * Boot-time environment schema (ConfigModule.validate).
  * Required vars fail fast; Meta/OAuth optional so fake adapter still boots.
  * When FACEBOOK_ADAPTER=real, FACEBOOK_APP_SECRET is required.
  */
 export class EnvironmentVariables {
-  @Transform(({ value }) => Number.parseInt(String(value), 10))
+  /** Strict digits only — rejects `"3000abc"` (unlike parseInt). */
+  @Transform(({ value }) => {
+    if (typeof value === 'number') {
+      return value;
+    }
+    if (typeof value !== 'string') {
+      return value;
+    }
+    const trimmed = value.trim();
+    return /^\d+$/.test(trimmed) ? Number(trimmed) : value;
+  })
+  @IsNotEmpty()
   @IsInt()
   @Min(1)
   @Max(65535)
@@ -38,13 +51,28 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   JWT_ACCESS_EXPIRATION!: string;
 
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === '') {
+      return undefined;
+    }
+    return String(value).trim().toLowerCase();
+  })
   @IsOptional()
   @IsIn(['fake', 'real'])
   FACEBOOK_ADAPTER?: 'fake' | 'real';
 
-  /** Kill switch: unset/empty → enabled; `false`/`0` → disabled. */
+  /**
+   * Kill switch: unset/empty → enabled; `true`/`1` → enabled; `false`/`0` → disabled.
+   * Transform runs before `@IsIn` so `" TRUE "` becomes `"true"`.
+   */
+  @Transform(({ value }) => {
+    if (value === undefined || value === null) {
+      return undefined;
+    }
+    return String(value).trim().toLowerCase();
+  })
   @IsOptional()
-  @IsString()
+  @IsIn(['', ...VIDEO_PUBLISH_TOKENS])
   VIDEO_PUBLISH_ENABLED?: string;
 
   @IsOptional()
@@ -68,7 +96,7 @@ export class EnvironmentVariables {
   FACEBOOK_APP_ID?: string;
 
   /** Required when FACEBOOK_ADAPTER=real (fail closed for webhook HMAC). */
-  @ValidateIf((o: EnvironmentVariables) => o.FACEBOOK_ADAPTER === 'real')
+  @ValidateIf((o: EnvironmentVariables) => (o.FACEBOOK_ADAPTER ?? 'fake') === 'real')
   @IsString()
   @IsNotEmpty()
   FACEBOOK_APP_SECRET?: string;
@@ -112,10 +140,13 @@ export function validate(config: Record<string, unknown>): Record<string, unknow
   return { ...config, ...validated };
 }
 
-/** VIDEO_PUBLISH_ENABLED: default on; `false` / `0` off. */
+/**
+ * VIDEO_PUBLISH_ENABLED after boot validation: unset/empty/`true`/`1` → on; `false`/`0` → off.
+ * Callers should pass ConfigService values that already passed {@link validate}.
+ */
 export function isVideoPublishEnabledFlag(raw: string | undefined): boolean {
   if (raw === undefined || raw === '') {
     return true;
   }
-  return raw.toLowerCase() !== 'false' && raw !== '0';
+  return raw === 'true' || raw === '1';
 }
