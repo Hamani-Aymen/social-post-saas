@@ -157,7 +157,19 @@ export class GraphHttpClient implements OnModuleDestroy {
     this.accepting = false;
     const pending = [...this.inFlight].map((e) => e.promise);
     if (pending.length > 0) {
-      await Promise.race([Promise.allSettled(pending), sleep(drainMs)]);
+      let timer: NodeJS.Timeout | undefined;
+      const drain = new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, drainMs);
+        // Do not keep the process alive solely for drain timeout.
+        timer.unref();
+      });
+      try {
+        await Promise.race([Promise.allSettled(pending), drain]);
+      } finally {
+        if (timer !== undefined) {
+          clearTimeout(timer);
+        }
+      }
     }
     for (const entry of [...this.inFlight]) {
       entry.controller.abort();
@@ -304,10 +316,6 @@ export class GraphHttpClient implements OnModuleDestroy {
       dispatcher: this.agent,
     } as Parameters<typeof undiciFetch>[1]) as unknown as Promise<Response>;
   }
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 async function sleepUnlessAborted(ms: number, signal: AbortSignal): Promise<void> {

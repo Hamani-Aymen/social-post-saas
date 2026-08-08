@@ -23,6 +23,13 @@ describe('graphNetworkError', () => {
     );
   });
 
+  it('formats non-Error cause with String(cause)', () => {
+    const err = Object.assign(new Error('fetch failed'), { cause: 'ECONNRESET' });
+    expect(graphNetworkError('POST form', err).message).toBe(
+      'Graph POST form network failure: ECONNRESET',
+    );
+  });
+
   it('isGraphConnectTimeout detects undici cause code', () => {
     const cause = Object.assign(new Error('Connect Timeout Error'), {
       code: 'UND_ERR_CONNECT_TIMEOUT',

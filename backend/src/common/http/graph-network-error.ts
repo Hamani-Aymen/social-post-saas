@@ -12,13 +12,19 @@ function isAbortError(error: unknown): boolean {
  * `error.cause` (e.g. UND_ERR_CONNECT_TIMEOUT) for publish debugging.
  */
 export function graphNetworkError(op: string, err: unknown): Error {
-  const e = err as Error & { cause?: Error & { code?: string }; code?: string };
+  const e = err as Error & { cause?: unknown };
   const cause = e?.cause;
-  const detail = cause
-    ? `${cause.name ?? 'Error'}: ${cause.message}${cause.code ? ` [${cause.code}]` : ''}`
-    : e instanceof Error
-      ? e.message
-      : String(err);
+  let detail: string;
+  if (cause instanceof Error) {
+    const code = (cause as Error & { code?: string }).code;
+    detail = `${cause.name}: ${cause.message}${code ? ` [${code}]` : ''}`;
+  } else if (cause !== undefined && cause !== null) {
+    detail = String(cause);
+  } else if (e instanceof Error) {
+    detail = e.message;
+  } else {
+    detail = String(err);
+  }
   return new Error(`Graph ${op} network failure: ${detail}`);
 }
 

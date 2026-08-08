@@ -4,6 +4,7 @@
  * Uses NestJS preview mode so no live database connection is required.
  * Run: npm run openapi:export
  */
+import '../src/config/load-env';
 import { writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import { NestFactory } from '@nestjs/core';
