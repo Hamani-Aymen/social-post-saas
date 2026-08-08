@@ -57,6 +57,26 @@ interface VideoStatusResponse {
   status?: { video_status?: string };
 }
 
+interface VideoPostIdResponse {
+  post_id?: string;
+}
+
+/** Parse Graph byte offsets; reject NaN/non-integer so transfer cannot exit early. */
+export function parseVideoByteOffset(
+  raw: string | number | undefined,
+  fallback: number,
+  label: string,
+): number {
+  if (raw === undefined || raw === null || raw === '') {
+    return fallback;
+  }
+  const n = typeof raw === 'number' ? raw : Number(raw);
+  if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0) {
+    throw new Error(`Graph video ${label} is not a finite non-negative integer`);
+  }
+  return n;
+}
+
 /**
  * Real Meta Graph adapter for solo/dev testing.
  *
@@ -213,9 +233,11 @@ export class RealFacebookAdapter implements FacebookPort {
       throw new Error('Graph video start returned no upload_session_id/video_id');
     }
 
-    let startOffset = Number(start.start_offset ?? 0);
-    let endOffset = Number(
-      start.end_offset ?? Math.min(startOffset + budgets.chunkBytes, fileSize),
+    let startOffset = parseVideoByteOffset(start.start_offset, 0, 'start_offset');
+    let endOffset = parseVideoByteOffset(
+      start.end_offset,
+      Math.min(startOffset + budgets.chunkBytes, fileSize),
+      'end_offset',
     );
 
     while (startOffset < fileSize) {
@@ -253,9 +275,11 @@ export class RealFacebookAdapter implements FacebookPort {
         throw e instanceof Error ? e : new Error('Graph video transfer failed');
       }
 
-      const nextStart = Number(transfer.start_offset ?? endOffset);
-      const nextEnd = Number(
-        transfer.end_offset ?? Math.min(nextStart + budgets.chunkBytes, fileSize),
+      const nextStart = parseVideoByteOffset(transfer.start_offset, endOffset, 'start_offset');
+      const nextEnd = parseVideoByteOffset(
+        transfer.end_offset,
+        Math.min(nextStart + budgets.chunkBytes, fileSize),
+        'end_offset',
       );
       if (nextStart <= startOffset && nextStart < fileSize) {
         throw new Error('Graph video transfer did not advance start_offset');
@@ -289,7 +313,23 @@ export class RealFacebookAdapter implements FacebookPort {
     );
 
     await this.pollVideoReady(pageAccessToken, videoId);
-    return videoId;
+    return this.resolveVideoFeedPostId(pageAccessToken, videoId);
+  }
+
+  /**
+   * Meta video upload returns a video id; `platformPostId` must be the feed `post_id`
+   * (same family as text/photo). Never fall back to the Graph video id.
+   */
+  private async resolveVideoFeedPostId(pageAccessToken: string, videoId: string): Promise<string> {
+    const url =
+      `${GRAPH_BASE}/${encodeURIComponent(videoId)}` +
+      `?fields=post_id&access_token=${encodeURIComponent(pageAccessToken)}`;
+    const data = await this.graphGet<VideoPostIdResponse>(url);
+    const postId = data.post_id?.trim();
+    if (!postId) {
+      throw new Error('Graph video publish returned no post_id');
+    }
+    return postId;
   }
 
   private async pollVideoReady(pageAccessToken: string, videoId: string): Promise<void> {

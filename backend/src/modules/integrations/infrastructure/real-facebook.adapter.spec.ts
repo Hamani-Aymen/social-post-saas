@@ -251,7 +251,7 @@ describe('RealFacebookAdapter', () => {
     expect(http.postForm).toHaveBeenCalledTimes(1);
   });
 
-  it('publishPost video happy path: start → transfer → finish → poll ready', async () => {
+  it('publishPost video happy path: start → transfer → finish → poll ready → post_id', async () => {
     const fileSize = 100;
     readFileMock.mockResolvedValue(Buffer.alloc(fileSize, 1));
     const http = mockGraphHttp();
@@ -266,7 +266,9 @@ describe('RealFacebookAdapter', () => {
       )
       .mockResolvedValueOnce(okJson({ id: 'vid-1' }));
     http.postMultipart.mockResolvedValue(okJson({ start_offset: fileSize, end_offset: fileSize }));
-    http.get.mockResolvedValue(okJson({ status: { video_status: 'ready' } }));
+    http.get
+      .mockResolvedValueOnce(okJson({ status: { video_status: 'ready' } }))
+      .mockResolvedValueOnce(okJson({ post_id: '1288616400997209_99' }));
 
     const result = await adapter(http).publishPost({
       pageAccessToken: 'page-token',
@@ -275,7 +277,8 @@ describe('RealFacebookAdapter', () => {
       videoPath: 'uploads/11111111-1111-1111-1111-111111111111.mp4',
     });
 
-    expect(result.platformPostId).toBe('vid-1');
+    expect(result.platformPostId).toBe('1288616400997209_99');
+    expect(result.platformPostId).not.toBe('vid-1');
     expect(http.postForm).toHaveBeenCalled();
     expect(http.postMultipart).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -283,7 +286,61 @@ describe('RealFacebookAdapter', () => {
         profile: 'videoTransfer',
       }),
     );
-    expect(http.get).toHaveBeenCalled();
+    expect(http.get).toHaveBeenCalledTimes(2);
+    expect(http.get.mock.calls[1][0]).toContain('fields=post_id');
+  });
+
+  it('publishPost video fail-closed when post_id missing (never returns video id)', async () => {
+    const fileSize = 100;
+    readFileMock.mockResolvedValue(Buffer.alloc(fileSize, 1));
+    const http = mockGraphHttp();
+    http.postForm
+      .mockResolvedValueOnce(
+        okJson({
+          upload_session_id: 'sess-1',
+          video_id: 'vid-1',
+          start_offset: 0,
+          end_offset: fileSize,
+        }),
+      )
+      .mockResolvedValueOnce(okJson({ id: 'vid-1' }));
+    http.postMultipart.mockResolvedValue(okJson({ start_offset: fileSize, end_offset: fileSize }));
+    http.get
+      .mockResolvedValueOnce(okJson({ status: { video_status: 'ready' } }))
+      .mockResolvedValueOnce(okJson({}));
+
+    await expect(
+      adapter(http).publishPost({
+        pageAccessToken: 'page-token',
+        content: 'Video caption',
+        photoPaths: [],
+        videoPath: 'uploads/11111111-1111-1111-1111-111111111111.mp4',
+      }),
+    ).rejects.toThrow(/no post_id/);
+  });
+
+  it('publishPost video rejects non-numeric transfer offsets', async () => {
+    const fileSize = 100;
+    readFileMock.mockResolvedValue(Buffer.alloc(fileSize, 1));
+    const http = mockGraphHttp();
+    http.postForm.mockResolvedValueOnce(
+      okJson({
+        upload_session_id: 'sess-1',
+        video_id: 'vid-1',
+        start_offset: 0,
+        end_offset: 50,
+      }),
+    );
+    http.postMultipart.mockResolvedValue(okJson({ start_offset: 'abc', end_offset: 100 }));
+
+    await expect(
+      adapter(http).publishPost({
+        pageAccessToken: 'page-token',
+        content: 'Video caption',
+        photoPaths: [],
+        videoPath: 'uploads/11111111-1111-1111-1111-111111111111.mp4',
+      }),
+    ).rejects.toThrow(/start_offset is not a finite non-negative integer/);
   });
 
   it('publishPost video fail-closed: transfer error does not issue a second start', async () => {
