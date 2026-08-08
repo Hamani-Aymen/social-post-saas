@@ -64,11 +64,11 @@ Expected backend layout (aligned with DDD + hexagonal principles):
 - Use Nest `ConfigModule.forRoot({ isGlobal: true, validate })` as the single entrypoint.
 - Validate environment at **boot** with [`backend/src/config/env.validation.ts`](../../backend/src/config/env.validation.ts) (`class-validator` + `class-transformer` — not Joi).
 - Access config in providers via `ConfigService` (`get` / `getOrThrow`). Do **not** read `process.env` in injectable services/controllers/adapters.
-- **Exception:** Nest `@Module()` decorators cannot inject `ConfigService`. [`conversations.module.ts`](../../backend/src/modules/conversations/conversations.module.ts) may read `process.env.APP_ENV` only to gate `DevSimulatorController`. [`load-env.ts`](../../backend/src/config/load-env.ts) is imported **first** from `app.module.ts` / `main.ts` so `.env` is on `process.env` before that module evaluates; `APP_ENV` is still validated by `ConfigModule`.
-- Required at boot: `APP_PORT` (integer **1–65535**), `APP_ENV` (`development` \| `production` \| `test`), `DATABASE_URL`, `JWT_SECRET`, `JWT_ACCESS_EXPIRATION`.
+- **Exception:** Nest `@Module()` decorators cannot inject `ConfigService`. [`conversations.module.ts`](../../backend/src/modules/conversations/conversations.module.ts) may read `process.env.APP_ENV` only to gate `DevSimulatorController`. Production preload is [`load-env.ts`](../../backend/src/config/load-env.ts) as the **first** import in `main.ts` (before `AppModule`); do not rely on `app.module` for dotenv. `APP_ENV` is still validated by `ConfigModule.forRoot({ validate })`.
+- Required at boot: `APP_PORT` (integer **1–65535**, strict digit strings only), `APP_ENV` (`development` \| `production` \| `test`), `DATABASE_URL`, `JWT_SECRET`, `JWT_ACCESS_EXPIRATION`.
 - When `FACEBOOK_ADAPTER=real`, `FACEBOOK_APP_SECRET` is **required at boot** (and webhook receive still fail-closes at runtime if missing).
-- Other Meta/OAuth vars (`FACEBOOK_*`, `MESSENGER_VERIFY_TOKEN`, `NGROK_DOMAIN`) may be empty so `FACEBOOK_ADAPTER=fake` still starts.
-- Defaults: `FACEBOOK_ADAPTER=fake`; `VIDEO_PUBLISH_ENABLED` unset/`''` → enabled (`false`/`0` → off). Kill switch still requires process restart.
+- Other Meta/OAuth vars (`FACEBOOK_PAGE_*`, `FACEBOOK_USER_ACCESS_TOKEN`, `FACEBOOK_APP_ID`, `FACEBOOK_OAUTH_REDIRECT_URI`, `MESSENGER_VERIFY_TOKEN`, `NGROK_DOMAIN`) may be empty so `FACEBOOK_ADAPTER=fake` still starts. **`FACEBOOK_APP_SECRET` is not in this “may be empty” set** when adapter is `real`.
+- Defaults: `FACEBOOK_ADAPTER` unset → treated as `fake`; `VIDEO_PUBLISH_ENABLED` unset/`''`/`true`/`1` → enabled; `false`/`0` → off; other strings **fail boot**. Kill switch still requires process restart.
 - `validate()` merges the validated schema onto the original config object so undeclared env keys remain available via `ConfigService`.
 - Template: [`backend/.env.example`](../../backend/.env.example) (never commit real secrets).
 
