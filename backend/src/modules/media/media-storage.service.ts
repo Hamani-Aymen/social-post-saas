@@ -62,8 +62,8 @@ export function detectImageFormat(buffer: Buffer): DetectedImageFormat | null {
 
 /**
  * Detect MP4/MOV (ISO BMFF) via a complete `ftyp` box at offset 0.
- * Requires size (≥16, ≤ buffer length), type `ftyp`, and a known major brand.
- * Brand `qt  ` → mov; allowlisted brands → mp4; otherwise null.
+ * Requires size (≥16, ≤ buffer length), type `ftyp`, and a known brand in
+ * major **or** any compatible_brand entry. Brand `qt  ` → mov.
  */
 export function detectVideoFormat(buffer: Buffer): DetectedVideoFormat | null {
   if (buffer.length < 16) {
@@ -80,7 +80,12 @@ export function detectVideoFormat(buffer: Buffer): DetectedVideoFormat | null {
   if (majorBrand === 'qt  ') {
     return 'mov';
   }
-  if (MP4_MAJOR_BRANDS.has(majorBrand)) {
+
+  const brands: string[] = [majorBrand];
+  for (let offset = 16; offset + 4 <= boxSize; offset += 4) {
+    brands.push(buffer.subarray(offset, offset + 4).toString('ascii'));
+  }
+  if (brands.some((brand) => MP4_MAJOR_BRANDS.has(brand))) {
     return 'mp4';
   }
   return null;
