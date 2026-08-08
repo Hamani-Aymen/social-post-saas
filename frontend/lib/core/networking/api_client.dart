@@ -8,8 +8,8 @@ Dio createDio(TokenStorage tokenStorage) {
   final dio = Dio(
     BaseOptions(
       baseUrl: ApiConfig.baseUrl,
-      // Default for short JSON calls. Media upload / publish override per-request
-      // (SPS-41: connection establishment ≥30s on those paths via Options).
+      // 30s TCP connect budget. Media/publish raise send/receive via per-request
+      // Options; those Options do not change this connect budget.
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 15),
       headers: {'Content-Type': 'application/json'},
