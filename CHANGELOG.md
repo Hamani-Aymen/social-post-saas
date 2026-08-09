@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **SPS-42 (Step 0 docs):** Auto Page `subscribed_apps` on connect — verification contract [`docs/ai/SPS-42-w1-6-subscribed-apps-verification.md`](docs/ai/SPS-42-w1-6-subscribed-apps-verification.md); Layer 1→2 notes; owner-acked residuals R1/R5 in [`technical-debt.md`](docs/roadmaps/technical-debt.md). Ops docs keep **manual curl required** until code merges. Implementation pending Meta probe + code.
+
 ### Changed
 
 - **SPS-41 / Graph:** After video poll `ready`, `platformPostId` is Meta feed `post_id` (fail closed if missing — never Graph video id). `ftyp` detection accepts allowlisted compatible brands. Env: strict digit `APP_PORT`; canonical `VIDEO_PUBLISH_ENABLED`; `FACEBOOK_ADAPTER` trim/lowercase; dotenv preload **main.ts only**.

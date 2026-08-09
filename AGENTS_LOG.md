@@ -6,6 +6,31 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-08-09 — SPS-42 Step 0 (R1/R5 ack + verification docs)
+
+### Goal
+
+Close Step 0 for W1-6 auto `subscribed_apps` on Page connect: record owner R1/R5 acknowledgements and future product directions; ship verification + ops/ADR deltas **before** `backend/src/` implementation.
+
+### Done
+
+- Owner **acked R1** (cross-tenant same Meta Page / arbitrary `findFirst`) with future direction: **fan-out** inbound to all CONNECTED local pages (Messenger-like: all get / all can reply)
+- Owner **acked R5** (read-only reconcile does not persist fresh Page token) with future direction: **best-practice reconnect/refresh UX** (follow-up ticket; not silent mutate in SPS-42)
+- Wrote [`docs/ai/SPS-42-w1-6-subscribed-apps-verification.md`](docs/ai/SPS-42-w1-6-subscribed-apps-verification.md) (contract only; P2002≠R1; probe template)
+- Doc deltas: `integrations.md`, ADR-010, runbook, meta-api process, app-review script, `technical-debt.md` R1/R5
+- Owner Meta probe **PASS** 2026-08-09: POST×2 `{"success":true}`; GET listed Dellali app with `subscribed_fields=["messages"]` (App ID match YES)
+
+### Next
+
+- Implement port/adapters/ConnectPageUseCase + tests + `verify:backend`
+- On code merge: flip ops docs from “manual required” → “auto preferred / curl fallback”
+
+### Note
+
+- Pre-existing dirty `backend/src` files on branch are unrelated to this Step 0 docs pass — do not mix into SPS-42 subscribe commits without owner review
+
+---
+
 ## Session: 2026-08-08 — SPS-41 PR readiness (CodeRabbit + smoke)
 
 ### Goal
