@@ -69,13 +69,15 @@ npx prisma migrate deploy
    - Callback URL: `https://<your-static-domain>.ngrok-free.app/api/v1/webhooks/messenger`
    - Verify token: same as `MESSENGER_VERIFY_TOKEN`
 2. Subscribe to the **`messages`** field.
-3. Subscribe the Page to the app (one-time, with a Page access token):
+3. Subscribe the Page to the app (**required today** — Layer 2). Use a Page access token (never commit it):
 
 ```bash
 curl -X POST "https://graph.facebook.com/v25.0/<PAGE_ID>/subscribed_apps?subscribed_fields=messages&access_token=<PAGE_ACCESS_TOKEN>"
 ```
 
 Expect `"success": true`.
+
+> **SPS-42 (not merged yet):** After the auto-subscribe code ships, Dellali **Connect Facebook Page** will call this Graph endpoint for you. Until then, **always run the curl above** (or Graph API Explorer equivalent). Contract / status: [`SPS-42-w1-6-subscribed-apps-verification.md`](../ai/SPS-42-w1-6-subscribed-apps-verification.md). After merge, the curl remains an ops **fallback** if auto-subscribe fails.
 
 ## 4. Meta — Facebook Login redirect
 
@@ -103,7 +105,7 @@ Expect `"success": true`.
 | --------------------------- | --------------------------------------------------------------------- |
 | Webhook verify fails        | `MESSENGER_VERIFY_TOKEN` mismatch or ngrok not pointing at Nest       |
 | POST webhook 403            | Missing/wrong `FACEBOOK_APP_SECRET` (signature)                       |
-| Events never arrive         | Page not subscribed via `subscribed_apps`, or wrong callback URL      |
+| Events never arrive         | Page not subscribed via `subscribed_apps` (run manual curl — still required until SPS-42 merges), or wrong callback URL |
 | Inbox empty after messaging | Messaging from Page admin (echo) — use tester account                 |
 | OAuth “Invalid redirect”    | Redirect URI not listed exactly in Facebook Login settings            |
 | Connect lists env page only | No `FacebookAuth` row — complete OAuth first, or rely on env fallback |

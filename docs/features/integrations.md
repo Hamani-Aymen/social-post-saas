@@ -12,6 +12,7 @@
 | Capability | In scope |
 |------------|----------|
 | Facebook Page connect / disconnect | Yes (`FACEBOOK_ADAPTER=fake` or `real`) |
+| Auto Page `subscribed_apps` (`messages`) on connect | **SPS-42** (Step 0 contract; impl pending) — Layer 2 after Layer 1; [verification](../ai/SPS-42-w1-6-subscribed-apps-verification.md) |
 | Facebook Login OAuth (backend-driven browser) | Yes — stores long-lived user token on `FacebookAuth` |
 | Multi-photo **or one video** publish (`POST /posts/:id/publish` + `pageId`) | Yes, sync HTTP (photos XOR video) |
 | Schema supports N Pages; UI/rule max 1 | Yes ([ADR-010](../adr/ADR-010-facebook-messenger-integration.md)) |
@@ -92,6 +93,15 @@ Credential precedence for `listAvailablePages`:
 3. Else `FACEBOOK_USER_ACCESS_TOKEN`
 
 Same `FacebookPort` methods. No response-shape change required for clients.
+
+### Layer 1 → Layer 2 (Messenger delivery)
+
+| Layer | Responsibility |
+| ----- | -------------- |
+| **1** | OAuth + connect Page (store Page access token) |
+| **2** | `POST /{page-id}/subscribed_apps?subscribed_fields=messages` so Meta delivers webhooks |
+
+**SPS-42 (impl pending):** When code merges, Layer 2 will run automatically inside `ConnectPageUseCase` (new connect and read-only CONNECTED reconcile). **Until then, ops must keep using the manual runbook curl.** Contract: [`SPS-42-w1-6-subscribed-apps-verification.md`](../ai/SPS-42-w1-6-subscribed-apps-verification.md).
 
 ---
 
