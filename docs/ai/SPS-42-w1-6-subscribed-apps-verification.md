@@ -4,7 +4,7 @@
 > **Ticket:** [SPS-42](https://hamaniaymen123.atlassian.net/browse/SPS-42)
 > **Branch:** `feature/SPS-42-w1-6-auto-subscribed_apps-on-page-connect`
 > **Phase:** Phase 2 — sync Graph; no Redis/BullMQ
-> **Owner Step 0:** Architecture APPROVED (dual review 9.8/10). **R1 + R5 owner-acked 2026-08-09**. **Meta probe PASS 2026-08-09** (§8). Implementation may begin.
+> **Owner Step 0:** Architecture APPROVED (dual review 9.8/10). **R1 + R5 owner-acked 2026-08-09**. **Meta probe PASS 2026-08-09** (§8). **Implementation landed 2026-09-24** (`subscribePageMessages` + `ConnectPageUseCase`).
 
 This document is the **current contract** for SPS-42. Round-by-round review history lives in the Cursor plan only — do not treat this file as a debate transcript.
 
@@ -23,7 +23,7 @@ On successful Facebook Page connect (and read-only CONNECTED reconcile), automat
 | Layer | Meaning | Today |
 | ----- | ------- | ----- |
 | **Layer 1** | Facebook Login OAuth + connect Page (store Page token locally) | Implemented |
-| **Layer 2** | Page `subscribed_apps` for `messages` so Meta POSTs webhooks | **Manual curl required today** → SPS-42 auto on connect (**impl pending**) |
+| **Layer 2** | Page `subscribed_apps` for `messages` so Meta POSTs webhooks | **SPS-42 auto on connect**; manual curl = ops fallback |
 
 SPS-42 does **not** replace Layer 1. Without a valid Page access token from connect/list, subscribe cannot run.
 
@@ -268,11 +268,11 @@ Notes: Sequential POSTs returned {"success":true}. GET subscribed_apps listed ap
 
 ## 10. Definition of Done
 
-- [ ] Decisions 1–15 implemented
-- [ ] Tests in §5 green; `verify:backend`
-- [ ] R1 + R5 owner checkboxes above (**done** 2026-08-09)
-- [ ] Docs grep §6; Layer 1→2
+- [x] Decisions 1–15 implemented
+- [x] Tests in §5 green; `verify:backend`
+- [x] R1 + R5 owner checkboxes above (**done** 2026-08-09)
+- [x] Docs grep §6; Layer 1→2 (ops flipped to auto preferred 2026-09-24)
 - [x] Meta probe §8 completed by owner
-- [ ] Smoke §9
-- [ ] AGENTS_LOG + CHANGELOG; ADR-010 decision note finalized
-- [ ] No scope creep (R1 fan-out / R5 UX remain follow-ups)
+- [ ] Smoke §9 (owner: real connect → inbound DM without manual curl; disconnect cleanup)
+- [x] AGENTS_LOG + CHANGELOG; ADR-010 decision note finalized
+- [x] No scope creep (R1 fan-out / R5 UX remain follow-ups)

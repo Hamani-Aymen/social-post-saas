@@ -101,7 +101,7 @@ Follow [`messenger-oauth-runbook.md`](messenger-oauth-runbook.md) in order:
 2. Fill `.env` (App ID/Secret, invent verify token, OAuth redirect = ngrok callback).
 3. Meta → App settings → Basic: paste Privacy + Terms URLs (table above).
 4. Meta → Messenger → Webhooks: callback + verify token; subscribe **`messages`**.
-5. `POST /{page-id}/subscribed_apps?subscribed_fields=messages` with Page token (**manual — required until SPS-42 code merges**; see [runbook](messenger-oauth-runbook.md)). After merge: auto on Dellali connect; curl remains fallback ([verification](../ai/SPS-42-w1-6-subscribed-apps-verification.md)).
+5. **Layer 2** `POST /{page-id}/subscribed_apps?subscribed_fields=messages` — **auto on Dellali Page connect (SPS-42)**; manual curl remains ops fallback ([runbook](messenger-oauth-runbook.md), [verification](../ai/SPS-42-w1-6-subscribed-apps-verification.md)).
 6. Facebook Login → Valid OAuth Redirect URIs = same callback URL.
 7. Add a **Tester** Facebook account (App Roles). Do not rely on Page-admin self-DMs (often echoes).
 
@@ -116,7 +116,7 @@ Follow [`messenger-oauth-runbook.md`](messenger-oauth-runbook.md) in order:
 | Webhook GET verify | auto         | Meta pings on save; Nest returns `hub.challenge`                        |
 | Webhook POST       | auto         | Signature → parse → store → **200** (even on ignore/dup)                |
 | OAuth              | user tap     | Dellali “Connect with Facebook” → browser → callback stores user token  |
-| Connect Page       | user tap     | Lists pages via stored user token (or env fallback) → stores Page token. **Layer 2 `subscribed_apps` is still manual until SPS-42 merges.** |
+| Connect Page       | user tap     | Lists pages → stores Page token → **SPS-42** auto `subscribed_apps` (Layer 2) |
 | Inbox receive      | auto         | Tester messages Page → appears in Dellali                               |
 | Reply              | auto (API)   | Within 24h of last customer message                                     |
 
@@ -161,7 +161,7 @@ When you want strangers’ Pages or production (users **without** an app role):
 | ---------------------- | ------------------------------------------------------------------------ |
 | Webhook verify fails   | `MESSENGER_VERIFY_TOKEN` ≠ Meta UI value; ngrok not on Nest              |
 | POST 403               | Wrong/missing `FACEBOOK_APP_SECRET`; body not raw (Nest `rawBody: true`) |
-| No inbox events        | Page not `subscribed_apps` (manual curl still required until SPS-42); wrong callback; messaging as admin (echo) |
+| No inbox events        | Page not `subscribed_apps` (retry connect / manual fallback); wrong callback; messaging as admin (echo) |
 | OAuth redirect error   | URI must match **character-for-character** including `/api/v1/...`       |
 | Reply fails after idle | 24h window; customer must message first                                  |
 | Token / `#190`         | Re-run OAuth; reconnect Page; check password/role revoke                 |

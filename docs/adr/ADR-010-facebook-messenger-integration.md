@@ -21,7 +21,7 @@ Separately, the product differentiator is centralized control for sellers who ma
 
 | Concern | Choice |
 |---------|--------|
-| Port | `FacebookPort` in `integrations/domain/ports` — `listAvailablePages`, `publishPost`, `sendMessage`, `resolveCustomerName`; **SPS-42 (impl pending) adds** `subscribePageMessages` |
+| Port | `FacebookPort` in `integrations/domain/ports` — `listAvailablePages`, `publishPost`, `sendMessage`, `resolveCustomerName`, `subscribePageMessages` (SPS-42) |
 | Prototype adapter | `FakeFacebookAdapter` (two fake pages; fake publish/send IDs) |
 | Selection | `FACEBOOK_ADAPTER=fake` (default) or `real` |
 | Real Graph adapter | `RealFacebookAdapter` — OAuth long-lived user token (preferred), else env Page token or user token → `/me/accounts` |
@@ -54,7 +54,7 @@ Develop/test against own Pages (and App Testers) is allowed under **Standard Acc
 | Entities | `Conversation` (NEW/OPEN/ARCHIVED), `Message` (IN/OUT); `metaMessageId` unique for webhook dedupe |
 | Archive | Seller-triggered button (no auto-archive in v1.0) |
 | Webhook | `GET/POST /webhooks/messenger` — handshake + HMAC `X-Hub-Signature-256` (required when `FACEBOOK_ADAPTER=real`; optional verify when secret set on fake) + `ReceiveIncomingMessageUseCase` |
-| Page → app subscribe | **Today:** manual `subscribed_apps` curl (runbook). **SPS-42 (impl pending):** `ConnectPageUseCase` will call `FacebookPort.subscribePageMessages` on new connect and read-only CONNECTED reconcile; curl remains fallback. Contract: [`SPS-42-w1-6-subscribed-apps-verification.md`](../ai/SPS-42-w1-6-subscribed-apps-verification.md). |
+| Page → app subscribe | **SPS-42:** `ConnectPageUseCase` calls `FacebookPort.subscribePageMessages` (form POST `subscribed_fields=messages`) on new connect and on read-only CONNECTED reconcile. Manual runbook curl remains fallback. Contract: [`SPS-42-w1-6-subscribed-apps-verification.md`](../ai/SPS-42-w1-6-subscribed-apps-verification.md). |
 | Dev demo | `POST /dev/simulate-incoming-message` registered **only** when `APP_ENV=development` |
 | Flutter simulate | `kDebugMode` only — compiled out of release APKs |
 | Sync constraint | No Redis/BullMQ; receive → store → 200; reply = one Send API call |
