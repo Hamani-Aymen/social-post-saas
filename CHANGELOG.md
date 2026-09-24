@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **SPS-42 (Step 0 docs):** Auto Page `subscribed_apps` on connect — verification contract [`docs/ai/SPS-42-w1-6-subscribed-apps-verification.md`](docs/ai/SPS-42-w1-6-subscribed-apps-verification.md); Layer 1→2 notes; owner-acked residuals R1/R5 in [`technical-debt.md`](docs/roadmaps/technical-debt.md). Ops docs keep **manual curl required** until code merges. Implementation pending Meta probe + code.
+- **SPS-42:** Auto Page `subscribed_apps` (`messages`) on Facebook Page connect — `FacebookPort.subscribePageMessages`, real/fake adapters, `ConnectPageUseCase` (reconcile read-only + P2002 reload-verify + sanitized `SAVE_ERROR`). Contract: [`docs/ai/SPS-42-w1-6-subscribed-apps-verification.md`](docs/ai/SPS-42-w1-6-subscribed-apps-verification.md). Ops: auto preferred; manual curl fallback.
 
 ### Changed
 

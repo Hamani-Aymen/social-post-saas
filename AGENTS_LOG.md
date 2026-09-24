@@ -6,6 +6,29 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-09-24 — SPS-42 implement auto subscribed_apps
+
+### Goal
+
+Implement W1-6 auto `subscribed_apps` on Page connect per locked verification contract (Step 0 already complete).
+
+### Done
+
+- Port `subscribePageMessages`; fake no-op; real form POST + strict success predicate + sanitized attempt/success/fail logs
+- `ConnectPageUseCase` canonical flow (reconcile before max-1); STABLE / SAVE_ERROR; P2002 classify → reload-verify (reload throw sanitized); use-case `userId`+`branch` logs; `subscribe_ok_save_failed`
+- Tests: connect matrix + adapter success/error + helper classify; `npm run verify:backend` green
+- Ops/ADR/integrations flipped to **auto preferred / manual fallback**
+
+### Next (owner)
+
+- Real smoke §9: connect Page → inbound tester DM without manual curl; disconnect local; Meta Layer-2 may remain
+
+### Note
+
+- Unrelated pre-existing dirty files (CORS / messenger / oauth) may still appear in git status from CRLF churn — keep out of SPS-42 feature commits when possible
+
+---
+
 ## Session: 2026-08-09 — SPS-42 Step 0 (R1/R5 ack + verification docs)
 
 ### Goal
