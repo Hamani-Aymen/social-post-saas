@@ -7,6 +7,7 @@ import {
   PublishPostResult,
   SendMessageInput,
   SendMessageResult,
+  SubscribePageMessagesInput,
 } from '../domain/ports/facebook.port';
 
 /**
@@ -44,5 +45,9 @@ export class FakeFacebookAdapter implements FacebookPort {
   async resolveCustomerName(_pageAccessToken: string, customerPsid: string): Promise<string> {
     const suffix = customerPsid.slice(-4) || '0000';
     return `Client ${suffix}`;
+  }
+
+  async subscribePageMessages(_input: SubscribePageMessagesInput): Promise<void> {
+    // No-op — fake adapter has no Meta subscription surface.
   }
 }

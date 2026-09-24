@@ -59,6 +59,7 @@ describe('PublishPostUseCase', () => {
         publishPost: jest.fn().mockResolvedValue({ platformPostId: 'fb_123' }),
         sendMessage: jest.fn(),
         resolveCustomerName: jest.fn(),
+        subscribePageMessages: jest.fn(),
       },
       config: mockConfig(videoPublishEnabled),
     };

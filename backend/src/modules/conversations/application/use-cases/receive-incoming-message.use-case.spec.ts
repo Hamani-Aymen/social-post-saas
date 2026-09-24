@@ -56,6 +56,7 @@ describe('ReceiveIncomingMessageUseCase', () => {
       publishPost: jest.fn(),
       sendMessage: jest.fn(),
       resolveCustomerName: jest.fn().mockResolvedValue('Amina B.'),
+      subscribePageMessages: jest.fn(),
     };
     useCase = new ReceiveIncomingMessageUseCase(conversations, messages, pages, facebook);
   });
