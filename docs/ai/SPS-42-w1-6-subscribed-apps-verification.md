@@ -259,10 +259,13 @@ Notes: Sequential POSTs returned {"success":true}. GET subscribed_apps listed ap
 
 ## 9. Smoke + cleanup (after implementation)
 
-1. Real adapter: connect Page → inbound tester DM arrives without manual curl.
-2. Reconcile re-POST while CONNECTED → subscribe ok; DB token unchanged (R5).
-3. Disconnect local Page afterward; if needed, manually clear Meta subscription in App dashboard.
-4. `npm run verify:backend` green.
+| Step | Action | Result (2026-09-24) |
+| ---- | ------ | ------------------- |
+| 1 | Real adapter: connect Page → inbound DM **without** manual curl | **PASS** — OAuth + Connect Page; Nest `subscribePageMessages` attempt; webhook `POST` 200; conversation + messages persisted; Dellali Inbox shows inbound |
+| 2 | Reconcile re-POST while CONNECTED → subscribe ok; DB token unchanged (R5) | **Deferred** — optional; not blocking (R5 residual already named) |
+| 3 | Disconnect local Page afterward; Meta Layer-2 cleanup if needed | **Owner optional** — local disconnect when done testing |
+| 4 | `npm run verify:backend` green | **PASS** (pre-smoke on implement) |
+| — | Outbound reply Dellali → Messenger | **PASS** (owner confirmed) |
 
 ---
 
@@ -273,6 +276,6 @@ Notes: Sequential POSTs returned {"success":true}. GET subscribed_apps listed ap
 - [x] R1 + R5 owner checkboxes above (**done** 2026-08-09)
 - [x] Docs grep §6; Layer 1→2 (ops flipped to auto preferred 2026-09-24)
 - [x] Meta probe §8 completed by owner
-- [ ] Smoke §9 (owner: real connect → inbound DM without manual curl; disconnect cleanup)
+- [x] Smoke §9 (2026-09-24: connect → inbound without manual curl → reply OK; disconnect optional)
 - [x] AGENTS_LOG + CHANGELOG; ADR-010 decision note finalized
 - [x] No scope creep (R1 fan-out / R5 UX remain follow-ups)

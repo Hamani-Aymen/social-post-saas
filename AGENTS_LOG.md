@@ -23,8 +23,8 @@ Implement W1-6 auto `subscribed_apps` on Page connect per locked verification co
 
 ### Next (owner)
 
-- Real smoke §9: connect Page → inbound tester DM without manual curl; reconnect while CONNECTED → token unchanged; disconnect local
-- Next commit type for remaining hardenings: `fix(integrations): ...` (feature commits already on branch)
+- ~~Real smoke §9~~ **PASS 2026-09-24** — connect + auto-subscribe; inbound DM without manual curl; Dellali reply → Messenger OK. Reconcile/token-unchanged deferred (R5). Local disconnect optional when finished testing.
+- Commit remaining docs (verification §9 + this log) when ready: `docs(ai): record SPS-42 smoke PASS`
 ---
 
 ## Session: 2026-08-09 — SPS-42 Step 0 (R1/R5 ack + verification docs)
