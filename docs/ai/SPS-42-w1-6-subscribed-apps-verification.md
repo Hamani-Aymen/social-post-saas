@@ -42,7 +42,7 @@ Historical App Review path: manual subscribe (SPS-29 era runbook) → **SPS-42 a
 | Token readers | `publish-post.use-case.ts`; `reply-to-conversation.use-case.ts`; `resolveCustomerName` in receive path | Stored `Page.accessToken` is live for publish / reply / inbound name |
 | Stale-token UX | `mapSendMessageError` reconnect copy only for Graph codes `-1`/`1`/`2`; publish raw; name silent; Flutter no “reconnect” string | R5 not universal self-service |
 | Connect reload API | `PageRepository.findByUserId` | Used for P2002 verify |
-| P2002 helpers | None in `backend/src` today | Minimal `code === 'P2002'` helper; never string-match messages |
+| P2002 helpers | Duck-typed `code === 'P2002'` in application (`page-unique-violation.ts`) — **no** `@prisma/client` import | Minimal helper; never string-match messages; arch-cruiser does not ban Prisma in app (gap); duck-typing closes layering |
 
 **P2002 ≠ R1:** The composite unique includes `userId`, so a P2002 race is **same-user only** (double-tap connect). Cross-tenant same Meta Page never collides on that index and is **not** mitigated by P2002 recovery.
 
@@ -65,7 +65,7 @@ Historical App Review path: manual subscribe (SPS-29 era runbook) → **SPS-42 a
    - Forbidden: bare `if (isP2002) return ok(existing)`.
 7. **SAVE_ERROR:** Stable local persistence-error contract for all save failures (non-P2002, unrelated P2002, reload miss/wrong, reload throw). Never leak Prisma/DB messages. Log `subscribe_ok_save_failed` when subscribe succeeded then save failed.
 8. **Logging:**
-   - Adapter: attempt / success / fail — `platformPageId` (+ optional status/graphCode). Never token / Authorization / form / raw body / dump.
+   - Adapter: attempt / success / fail — `platformPageId` (+ optional status/graphCode on fail). Network fail logs fixed marker `network_error` only (never `error.message`). Never token / Authorization / form / raw body / dump.
    - Use-case: `userId` + `platformPageId` + `branch=new|reconcile`. Duration not required.
 9. **Timeout/retry:** existing Graph read 60s; postForm zero retries; SPS-42 adds none.
 10. **DISCONNECTED:** no new SPS-42 behavior.

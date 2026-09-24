@@ -515,5 +515,28 @@ describe('RealFacebookAdapter', () => {
         }),
       ).rejects.toThrow(/subscribePageMessages failed/);
     });
+
+    it('network rejection logs network_error marker only (no token / raw message)', async () => {
+      const http = mockGraphHttp();
+      http.postForm.mockRejectedValue(
+        new Error('connect ECONNREFUSED access_token=secret-page-token leaked'),
+      );
+      const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+      await expect(
+        adapter(http).subscribePageMessages({
+          platformPageId: 'page-1',
+          pageAccessToken: 'secret-page-token',
+        }),
+      ).rejects.toThrow(/ECONNREFUSED/);
+
+      const logged = warnSpy.mock.calls.map((c) => String(c[0])).join('\n');
+      expect(logged).toContain('platformPageId=page-1');
+      expect(logged).toContain('network_error');
+      expect(logged).not.toContain('secret-page-token');
+      expect(logged).not.toContain('access_token');
+      expect(logged).not.toContain('ECONNREFUSED');
+      warnSpy.mockRestore();
+    });
   });
 });

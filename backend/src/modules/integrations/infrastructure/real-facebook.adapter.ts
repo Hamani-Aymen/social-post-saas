@@ -444,11 +444,7 @@ export class RealFacebookAdapter implements FacebookPort {
         'read',
       );
     } catch (error) {
-      this.logger.warn(
-        `subscribePageMessages fail platformPageId=${platformPageId} network=${
-          error instanceof Error ? error.message : 'unknown'
-        }`,
-      );
+      this.logger.warn(`subscribePageMessages fail platformPageId=${platformPageId} network_error`);
       throw error instanceof Error ? error : new Error('subscribePageMessages network failure');
     }
 

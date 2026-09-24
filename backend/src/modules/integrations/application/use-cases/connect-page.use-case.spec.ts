@@ -319,16 +319,18 @@ describe('ConnectPageUseCase', () => {
 });
 
 describe('page-unique-violation helpers', () => {
-  it('isPrismaP2002 detects code only', () => {
+  it('isPrismaP2002 detects code only (duck-typed, no Prisma import in helper)', () => {
     expect(isPrismaP2002(p2002(['userId']))).toBe(true);
+    expect(isPrismaP2002({ code: 'P2002', meta: { target: ['userId'] } })).toBe(true);
     expect(isPrismaP2002(new Error('P2002'))).toBe(false);
+    expect(isPrismaP2002({ code: 'P2003' })).toBe(false);
   });
 
   it('classifies expected, unrelated, ambiguous', () => {
     expect(classifyPageUniqueViolation(p2002(['userId', 'platformPageId']))).toBe('expected');
     expect(classifyPageUniqueViolation(p2002(PAGE_USER_PLATFORM_UNIQUE_INDEX))).toBe('expected');
     expect(classifyPageUniqueViolation(p2002(['email']))).toBe('unrelated');
-    expect(classifyPageUniqueViolation(p2002(undefined))).toBe('ambiguous');
+    expect(classifyPageUniqueViolation({ code: 'P2002' })).toBe('ambiguous');
     expect(classifyPageUniqueViolation(p2002(42))).toBe('ambiguous');
   });
 });

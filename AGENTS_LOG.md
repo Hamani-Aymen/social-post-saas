@@ -15,18 +15,16 @@ Implement W1-6 auto `subscribed_apps` on Page connect per locked verification co
 ### Done
 
 - Port `subscribePageMessages`; fake no-op; real form POST + strict success predicate + sanitized attempt/success/fail logs
-- `ConnectPageUseCase` canonical flow (reconcile before max-1); STABLE / SAVE_ERROR; P2002 classify → reload-verify (reload throw sanitized); use-case `userId`+`branch` logs; `subscribe_ok_save_failed`
-- Tests: connect matrix + adapter success/error + helper classify; `npm run verify:backend` green
+- Network-fail log hardened to fixed `network_error` marker (no `error.message`); rejected-promise sanitization test
+- P2002 helper duck-typed (`code === 'P2002'`) — removed `@prisma/client` from application (depcruise does not ban Prisma in app; closed Claude layering note without repo rewrite)
+- `ConnectPageUseCase` canonical flow (reconcile before max-1); STABLE / SAVE_ERROR; P2002 classify → reload-verify; use-case `userId`+`branch` logs; `subscribe_ok_save_failed`
+- Tests: connect matrix + adapter success/error/network; `npm run verify:backend` green
 - Ops/ADR/integrations flipped to **auto preferred / manual fallback**
 
 ### Next (owner)
 
-- Real smoke §9: connect Page → inbound tester DM without manual curl; disconnect local; Meta Layer-2 may remain
-
-### Note
-
-- Unrelated pre-existing dirty files (CORS / messenger / oauth) may still appear in git status from CRLF churn — keep out of SPS-42 feature commits when possible
-
+- Real smoke §9: connect Page → inbound tester DM without manual curl; reconnect while CONNECTED → token unchanged; disconnect local
+- Commit **only** SPS-42 paths (exclude unrelated CORS/Messenger/OAuth dirt)
 ---
 
 ## Session: 2026-08-09 — SPS-42 Step 0 (R1/R5 ack + verification docs)

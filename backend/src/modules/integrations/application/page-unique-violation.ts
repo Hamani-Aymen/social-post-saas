@@ -1,12 +1,25 @@
-import { Prisma } from '@prisma/client';
-
 /** Composite unique on Page — migration `Page_userId_platformPageId_key`. */
 export const PAGE_USER_PLATFORM_UNIQUE_INDEX = 'Page_userId_platformPageId_key';
 
 export type PageUniqueViolationKind = 'expected' | 'unrelated' | 'ambiguous';
 
-export function isPrismaP2002(error: unknown): error is Prisma.PrismaClientKnownRequestError {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+/** Duck-typed unique-constraint shape — no `@prisma/client` in application. */
+export interface UniqueConstraintErrorShape {
+  code: string;
+  meta?: { target?: unknown };
+}
+
+/**
+ * Minimal P2002 detection via `code === 'P2002'` only.
+ * Never string-match messages. No Prisma import (hexagonal: app stays ORM-agnostic).
+ */
+export function isPrismaP2002(error: unknown): error is UniqueConstraintErrorShape {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code: unknown }).code === 'P2002'
+  );
 }
 
 /**
@@ -14,7 +27,7 @@ export function isPrismaP2002(error: unknown): error is Prisma.PrismaClientKnown
  * Returns kind only — never means “safe to ok()”; reload proves expected races.
  */
 export function classifyPageUniqueViolation(
-  error: Prisma.PrismaClientKnownRequestError,
+  error: UniqueConstraintErrorShape,
 ): PageUniqueViolationKind {
   const raw = error.meta?.target;
   if (raw == null) {
