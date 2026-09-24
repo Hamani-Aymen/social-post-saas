@@ -58,6 +58,28 @@ Items here were discovered during code reviews, implementation sessions, or arch
 
 ---
 
+## Integrations / Messenger
+
+### R1 — Cross-tenant same Meta Page → fan-out receive (owner direction)
+
+- **Discovered**: 2026-08-09 (SPS-42 Step 0)
+- **Severity**: Medium (rare in v1 max-1 UI; schema allows it)
+- **Description**: Multiple users may `CONNECTED` the same `platformPageId`. Webhook uses `findFirst` without `orderBy` — arbitrary tenant selection. SPS-42 does not fix.
+- **Owner-acked residual** + **future product:** All CONNECTED local pages for that Meta Page should receive the inbound message and may reply (Messenger-like), not pick one winner. Sketch in [`SPS-42-w1-6-subscribed-apps-verification.md`](../ai/SPS-42-w1-6-subscribed-apps-verification.md) §7 R1.
+- **When**: Follow-up ticket after SPS-42 ships; may need ADR for dedupe/`metaMessageId` semantics under fan-out.
+- **Files**: [`prisma-page.repository.ts`](../../backend/src/modules/integrations/infrastructure/prisma-page.repository.ts) (`findByPlatformPageId`); [`receive-incoming-message.use-case.ts`](../../backend/src/modules/conversations/application/use-cases/receive-incoming-message.use-case.ts)
+
+### R5 — Stale Page token after CONNECTED reconcile + reconnect UX
+
+- **Discovered**: 2026-08-09 (SPS-42 Step 0)
+- **Severity**: Medium (API re-POST / long-lived Page token drift)
+- **Description**: SPS-42 read-only reconcile subscribes with a fresh `/me/accounts` token but does not persist it. Publish/reply/name resolution keep using DB `Page.accessToken`. Reconnect guidance is not universal.
+- **Owner-acked residual** + **future product:** Best-practice UX — stable client error on Graph auth failures; clear Disconnect→Connect or dedicated refresh that **persists** token; FR/AR/EN copy. Sketch in verification §7 R5.
+- **When**: Follow-up ticket; do not silently mutate tokens inside subscribe-only reconcile.
+- **Files**: [`connect-page.use-case.ts`](../../backend/src/modules/integrations/application/use-cases/connect-page.use-case.ts); publish/reply use cases; Flutter connect/inbox error surfacing
+
+---
+
 ## How to Use This Document
 
 - **Adding items**: When a code review or implementation uncovers a non-blocking issue, add it here with discovery date, severity, description, and recommended timing.

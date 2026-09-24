@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { Logger } from '@nestjs/common';
 import { readFile } from 'fs/promises';
 import { GraphHttpClient } from 'common/http/graph-http.client';
 import { PublishFailureError, PUBLISH_ERROR_CODES } from '../domain/publish-failure.error';
@@ -454,5 +455,88 @@ describe('RealFacebookAdapter', () => {
         phase: 'transfer',
       });
     }
+  });
+
+  describe('subscribePageMessages', () => {
+    it('posts form and accepts success:true', async () => {
+      const http = mockGraphHttp();
+      http.postForm.mockResolvedValue(okJson({ success: true }));
+      const logSpy = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+
+      await adapter(http).subscribePageMessages({
+        platformPageId: 'page-1',
+        pageAccessToken: 'secret-page-token',
+      });
+
+      expect(http.postForm).toHaveBeenCalledWith(
+        expect.stringContaining('/page-1/subscribed_apps'),
+        {
+          subscribed_fields: 'messages',
+          access_token: 'secret-page-token',
+        },
+        'read',
+      );
+      const logged = logSpy.mock.calls.map((c) => String(c[0])).join('\n');
+      expect(logged).toContain('platformPageId=page-1');
+      expect(logged).not.toContain('secret-page-token');
+      expect(logged).not.toContain('access_token');
+      logSpy.mockRestore();
+    });
+
+    it('fails when success:true but error is non-null', async () => {
+      const http = mockGraphHttp();
+      http.postForm.mockResolvedValue(
+        okJson({ success: true, error: { message: 'weird', code: 1 } }),
+      );
+
+      await expect(
+        adapter(http).subscribePageMessages({
+          platformPageId: 'page-1',
+          pageAccessToken: 'tok',
+        }),
+      ).rejects.toThrow(/subscribePageMessages failed/);
+    });
+
+    it('fails on success:"true" string or empty object', async () => {
+      const http = mockGraphHttp();
+      http.postForm.mockResolvedValueOnce(okJson({ success: 'true' }));
+      await expect(
+        adapter(http).subscribePageMessages({
+          platformPageId: 'page-1',
+          pageAccessToken: 'tok',
+        }),
+      ).rejects.toThrow(/subscribePageMessages failed/);
+
+      http.postForm.mockResolvedValueOnce(okJson({}));
+      await expect(
+        adapter(http).subscribePageMessages({
+          platformPageId: 'page-1',
+          pageAccessToken: 'tok',
+        }),
+      ).rejects.toThrow(/subscribePageMessages failed/);
+    });
+
+    it('network rejection logs network_error marker only (no token / raw message)', async () => {
+      const http = mockGraphHttp();
+      http.postForm.mockRejectedValue(
+        new Error('connect ECONNREFUSED access_token=secret-page-token leaked'),
+      );
+      const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+      await expect(
+        adapter(http).subscribePageMessages({
+          platformPageId: 'page-1',
+          pageAccessToken: 'secret-page-token',
+        }),
+      ).rejects.toThrow('subscribePageMessages network failure');
+
+      const logged = warnSpy.mock.calls.map((c) => String(c[0])).join('\n');
+      expect(logged).toContain('platformPageId=page-1');
+      expect(logged).toContain('network_error');
+      expect(logged).not.toContain('secret-page-token');
+      expect(logged).not.toContain('access_token');
+      expect(logged).not.toContain('ECONNREFUSED');
+      warnSpy.mockRestore();
+    });
   });
 });

@@ -11,8 +11,21 @@ import {
   PublishPostResult,
   SendMessageInput,
   SendMessageResult,
+  SubscribePageMessagesInput,
 } from '../domain/ports/facebook.port';
 import { isAbortError, withDeadline } from './with-deadline';
+
+/** SPS-42 adapter success predicate — strict boolean `success`, no non-null `error`. */
+export function isSubscribedAppsSuccessPayload(payload: unknown): boolean {
+  return (
+    payload !== null &&
+    typeof payload === 'object' &&
+    !Array.isArray(payload) &&
+    (payload as { success?: unknown }).success === true &&
+    ((payload as { error?: unknown }).error === undefined ||
+      (payload as { error?: unknown }).error === null)
+  );
+}
 
 const GRAPH_VERSION = 'v25.0';
 const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_VERSION}`;
@@ -409,6 +422,62 @@ export class RealFacebookAdapter implements FacebookPort {
       throw new Error('Graph sendMessage returned no message_id');
     }
     return { metaMessageId: json.message_id };
+  }
+
+  /**
+   * Layer-2 Page → app subscribe (`subscribed_fields=messages`).
+   * Strict success contract per SPS-42 verification — does not reuse graphPostForm.
+   */
+  async subscribePageMessages(input: SubscribePageMessagesInput): Promise<void> {
+    const { platformPageId } = input;
+    this.logger.log(`subscribePageMessages attempt platformPageId=${platformPageId}`);
+
+    const url = `${GRAPH_BASE}/${encodeURIComponent(platformPageId)}/subscribed_apps`;
+    let res: Response;
+    try {
+      res = await this.graphHttp.postForm(
+        url,
+        {
+          subscribed_fields: 'messages',
+          access_token: input.pageAccessToken,
+        },
+        'read',
+      );
+    } catch {
+      this.logger.warn(`subscribePageMessages fail platformPageId=${platformPageId} network_error`);
+      // Never rethrow raw transport errors — message may embed request context.
+      throw new Error('subscribePageMessages network failure');
+    }
+
+    let payload: unknown;
+    try {
+      payload = await res.json();
+    } catch {
+      this.logger.warn(
+        `subscribePageMessages fail platformPageId=${platformPageId} status=${res.status} invalid_json`,
+      );
+      throw new Error(`subscribePageMessages invalid JSON (${res.status})`);
+    }
+
+    if (!res.ok || !isSubscribedAppsSuccessPayload(payload)) {
+      const graphCode =
+        payload !== null &&
+        typeof payload === 'object' &&
+        !Array.isArray(payload) &&
+        'error' in payload &&
+        payload.error !== null &&
+        typeof payload.error === 'object' &&
+        'code' in payload.error
+          ? String((payload.error as { code?: unknown }).code)
+          : undefined;
+      this.logger.warn(
+        `subscribePageMessages fail platformPageId=${platformPageId} status=${res.status}` +
+          (graphCode != null ? ` graphCode=${graphCode}` : ''),
+      );
+      throw new Error(`subscribePageMessages failed (${res.status})`);
+    }
+
+    this.logger.log(`subscribePageMessages success platformPageId=${platformPageId}`);
   }
 
   /**

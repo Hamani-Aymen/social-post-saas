@@ -39,7 +39,7 @@ Adjust timestamps after SPS-29 recording; keep this table in sync with the final
 
 - [ ] Nest API running with Meta tunnel: `cd backend && npm run start:dev:tunnel` (or equivalent Live HTTPS when SPS-29 runs)
 - [ ] `FACEBOOK_ADAPTER=real` and App ID / Secret / verify token / OAuth redirect configured ([`messenger-oauth-runbook.md`](./messenger-oauth-runbook.md))
-- [ ] Facebook Page subscribed to the Messenger webhook (`messages`)
+- [ ] Facebook Page subscribed to the Messenger webhook (`messages`) — **SPS-42** auto on connect; manual `subscribed_apps` curl only as fallback ([verification](../ai/SPS-42-w1-6-subscribed-apps-verification.md); historical record path SPS-29)
 - [ ] Privacy Policy + Terms URLs set in Meta App settings → Basic ([SPS-23](https://hamaniaymen123.atlassian.net/browse/SPS-23))
 - [ ] Dellali APK/build pointing at that API base URL
 - [ ] **Tester Facebook account** added under Meta App → App Roles → Testers (and can message the Page)

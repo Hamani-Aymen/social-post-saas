@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **SPS-42:** Auto Page `subscribed_apps` (`messages`) on Facebook Page connect — `FacebookPort.subscribePageMessages`, real/fake adapters, `ConnectPageUseCase` (reconcile read-only + P2002 reload-verify + sanitized `SAVE_ERROR`). Contract: [`docs/ai/SPS-42-w1-6-subscribed-apps-verification.md`](docs/ai/SPS-42-w1-6-subscribed-apps-verification.md). Ops: auto preferred; manual curl fallback.
+
 ### Changed
 
 - **SPS-41 / Graph:** After video poll `ready`, `platformPostId` is Meta feed `post_id` (fail closed if missing — never Graph video id). `ftyp` detection accepts allowlisted compatible brands. Env: strict digit `APP_PORT`; canonical `VIDEO_PUBLISH_ENABLED`; `FACEBOOK_ADAPTER` trim/lowercase; dotenv preload **main.ts only**.

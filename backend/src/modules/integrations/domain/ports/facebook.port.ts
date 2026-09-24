@@ -33,12 +33,23 @@ export interface SendMessageResult {
   metaMessageId: string;
 }
 
+/** SPS-42 — Layer-2 Page → app subscribe for Messenger `messages`. */
+export interface SubscribePageMessagesInput {
+  platformPageId: string;
+  pageAccessToken: string;
+}
+
 export interface FacebookPort {
   listAvailablePages(userAccessToken?: string): Promise<AvailablePage[]>;
   publishPost(input: PublishPostInput): Promise<PublishPostResult>;
   sendMessage(input: SendMessageInput): Promise<SendMessageResult>;
   /** Display name for inbox; falls back to `Client {last4}` when Graph fails. */
   resolveCustomerName(pageAccessToken: string, customerPsid: string): Promise<string>;
+  /**
+   * POST `/{page-id}/subscribed_apps` with `subscribed_fields=messages`.
+   * Throws on Graph/HTTP/contract failure; use case maps to a stable client message.
+   */
+  subscribePageMessages(input: SubscribePageMessagesInput): Promise<void>;
 }
 
 export const FACEBOOK_PORT = Symbol('FacebookPort');
