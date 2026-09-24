@@ -528,7 +528,7 @@ describe('RealFacebookAdapter', () => {
           platformPageId: 'page-1',
           pageAccessToken: 'secret-page-token',
         }),
-      ).rejects.toThrow(/ECONNREFUSED/);
+      ).rejects.toThrow('subscribePageMessages network failure');
 
       const logged = warnSpy.mock.calls.map((c) => String(c[0])).join('\n');
       expect(logged).toContain('platformPageId=page-1');

@@ -330,6 +330,7 @@ describe('page-unique-violation helpers', () => {
     expect(classifyPageUniqueViolation(p2002(['userId', 'platformPageId']))).toBe('expected');
     expect(classifyPageUniqueViolation(p2002(PAGE_USER_PLATFORM_UNIQUE_INDEX))).toBe('expected');
     expect(classifyPageUniqueViolation(p2002(['email']))).toBe('unrelated');
+    expect(classifyPageUniqueViolation(p2002(undefined))).toBe('ambiguous');
     expect(classifyPageUniqueViolation({ code: 'P2002' })).toBe('ambiguous');
     expect(classifyPageUniqueViolation(p2002(42))).toBe('ambiguous');
   });
