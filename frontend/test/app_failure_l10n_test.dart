@@ -53,12 +53,16 @@ void main() {
     );
   });
 
-  test('pins exact Nest XOR / video size / unsupported messages', () {
+  test('maps Nest message literals independently of mapper constants', () {
+    // Literals must match Nest throw sites (create/publish use-cases,
+    // media-storage.service.ts) — do NOT import kBackend* here or drift is invisible.
     expect(
       appFailureFromDio(
         _dio(
           path: '/posts',
-          data: {'message': kBackendMediaXorMessage},
+          data: {
+            'message': 'Cannot mix photos and video on the same post',
+          },
         ),
       ),
       AppFailure.mediaXorViolation,
@@ -67,7 +71,7 @@ void main() {
       appFailureFromDio(
         _dio(
           path: '/media',
-          data: {'message': '${kBackendVideoExceedsPrefix} 26214400 bytes'},
+          data: {'message': 'Video exceeds 26214400 bytes'},
         ),
       ),
       AppFailure.videoTooLarge,
@@ -76,10 +80,21 @@ void main() {
       appFailureFromDio(
         _dio(
           path: '/media',
-          data: {'message': kBackendUnsupportedVideoMessage},
+          data: {
+            'message':
+                'File content is not a supported video (MP4 or MOV)',
+          },
         ),
       ),
       AppFailure.unsupportedVideo,
+    );
+    // Constants must stay aligned with the same Nest literals.
+    expect(kBackendMediaXorMessage,
+        'Cannot mix photos and video on the same post');
+    expect(kBackendVideoExceedsPrefix, 'Video exceeds');
+    expect(
+      kBackendUnsupportedVideoMessage,
+      'File content is not a supported video (MP4 or MOV)',
     );
   });
 
