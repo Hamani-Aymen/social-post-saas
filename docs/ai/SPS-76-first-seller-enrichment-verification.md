@@ -1,0 +1,310 @@
+# SPS-76 — First-seller enrichment verification ledger
+
+**Ticket:** [SPS-76](https://hamaniaymen123.atlassian.net/browse/SPS-76)  
+**Branch:** `feature/SPS-76-w1-enrich-first-seller-product-enrichment-oauth`  
+**Plans:** 00–07 package APPROVED; G3 decisions on SPS-76  
+**ADR:** [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) — **Accepted** (G3 output)
+
+### Vocabulary (Plan 00 — final AC statuses only)
+
+| Status | Use |
+| ------ | --- |
+| `PASS` | Requirement met with cited evidence |
+| `FAIL` | Requirement not met |
+| `NOT VERIFIED` | Insufficient evidence yet |
+| `DEFERRED` | Explicitly postponed (with residual) |
+| `OWNER-APPROVED SCOPE CHANGE` | Owner waived/changed scope (Jira cited) |
+| `KNOWN LIMITATION` | Accepted residual this pass |
+| `NOT APPLICABLE` | Requirement does not apply (with reason) |
+| `PENDING` | Staging/disposition before a final status — **never** a final Jira disposition |
+
+Evidence source (`REPO-EVIDENCE`, `TEST`, `SMOKE`, `JIRA`, …) is recorded in an **Evidence** column or note — **not** prefixed onto the status (forbidden: `REPO PASS`, `PENDING(staging)`).
+
+---
+
+## Gate position (batch-01 LLM review reconciliation — 2026-09-27)
+
+```text
+G3  PASS  (Jira 10181–10189 + ADR-013 Accepted)
+ ↓
+Implementation  present in working tree (agents have NOT committed)
+  ⚠ G1 sequencing deviation: Plan 04 code landed before G1 runtime proof
+  (see § G1 sequencing deviation below — aspirational order was G1 → implement)
+ ↓
+G1  NOT VERIFIED  — runtime single-instance evidence still required
+ ↓
+G6  PARTIAL — Nest verify:backend PASS (146); Flutter full gate incomplete
+G7  NOT VERIFIED — smoke: SPS-50-01, SPS-48-02, WS-05 (+ video Graph E2E)
+G8–G11  NOT VERIFIED
+```
+
+**G3 = PASS. ADR-013 Accepted.**  
+**D-47:** Gate B discovered; **SPS-47-01 status = `PENDING`** until owner explicitly approves comment **10222** (then flip to `OWNER-APPROVED SCOPE CHANGE`) or rejects (`FAIL`).
+
+### G1 sequencing deviation (Plan 00)
+
+```text
+G1 sequencing deviation:
+Plan 04 implementation exists in the working tree before runtime
+single-instance evidence was materialized.
+
+Disposition:
+No WS topology-dependent AC may reach PASS until G1 is proven.
+No additional implementation expansion is permitted until G1 PASS
+or an owner-approved topology change/ADR amendment is recorded.
+```
+
+### Batch-00/01 review actions absorbed
+
+| Reviewer note | Disposition |
+| ------------- | ----------- |
+| Batch 00: lock-resolved versions; A10/A8 call-sites; Architecture A wording | Kept |
+| **P0-1** G1 needs runtime topology evidence | G1 → **NOT VERIFIED**; template below |
+| **P0-2** Forbidden statuses (`REPO PASS`, `PENDING(staging)`) | Vocabulary tightened; matrices split Evidence / Status |
+| **P1-1** Duplicate SPS-47 rows | Split `SPS-47-MUTATION-DISCOVERY` / `SPS-47-01` |
+| **P1-2** CORS freeze list | ADR-013 + § CORS evidence below |
+| Claude: SPS-47 Gate B (not A / NOT APPLICABLE) | Gate B → D-47 path; **SPS-47-01 = PENDING** until 10222 owner sign-off |
+| Batch-01 re-check: premature `OWNER-APPROVED SCOPE CHANGE` | Corrected to `PENDING` |
+| Batch-01 re-check: G1 sequence vs Plan 04 code | Explicit deviation note above |
+
+---
+
+## G0 — Baseline (captured 2026-09-26)
+
+| Field | Value |
+| ----- | ----- |
+| HEAD SHA | `dbb6141306e3193b6cfe5bfe93d437efccdf41d8` |
+| Branch | `feature/SPS-76-w1-enrich-first-seller-product-enrichment-oauth` |
+| Working tree at G0 | clean (tracked); implementation begins after G3 |
+| Node | `v24.18.0` |
+| Nest `@nestjs/common` range | `^10.0.0` → resolved **10.4.22** |
+| Flutter | **3.47.1** / Dart **3.13.1** |
+| `backend/package-lock.json` SHA-256 (G0) | `66C3014FD24F6E67AFA2471F2AB11AEFB092E86DCEA1C98825838A7D9DE0F7FF` |
+| `frontend/pubspec.lock` SHA-256 (G0) | `1DC2FB123F984462A85677BBF568EDDC3CB79997B1975FE3A9F23840F59B6C94` |
+| Selected WS packages (pre-add) | `@nestjs/websockets@10.4.22`, `@nestjs/platform-socket.io@10.4.22`, `socket_io_client@3.1.6`, `app_links@7.2.1` |
+
+### Resolved lock versions (tested tree)
+
+| Package | Manifest | Lock resolved |
+| ------- | -------- | ------------- |
+| `@nestjs/websockets` | `^10.4.22` | **10.4.22** |
+| `@nestjs/platform-socket.io` | `^10.4.22` | **10.4.22** |
+| `socket.io` (transitive) | — | **4.8.1** |
+| `socket_io_client` | `^3.1.6` | **3.1.6** |
+| `app_links` | `^7.2.1` | **7.2.1** |
+
+### Plan 01 A1/A8/A10 call-site evidence
+
+| Claim | Evidence | Status |
+| ----- | -------- | ------ |
+| OptionBuilder A10 on 3.1.6 | `inbox_realtime_client.dart`: attempts 8, delay 1000, delayMax 5000, randomizationFactor 0.5, timeout 20000 | `PASS` |
+| Transport websocket-only | Nest `transports: ['websocket']`; Flutter `setTransports(['websocket'])` | `PASS` |
+
+---
+
+## G1 — Topology
+
+| Claim | Evidence | Status | Gate effect |
+| ----- | -------- | ------ | ----------- |
+| Single Nest process for this pass’s target environment | **Repo-only today:** no Redis Socket.IO adapter; no cluster mode in tree; ADR-013 forbids multi-instance without adapter. **Missing:** runtime process count / PM2 (or equivalent) for the environment under test | `NOT VERIFIED` | Plan 04 topology-dependent ACs cannot final-`PASS` until this is proven |
+| Multi-instance WS | Would require Redis/Socket.IO adapter; out of this pass’s architecture | `NOT APPLICABLE` | Plan 04 remains blocked for multi-instance unless owner expands architecture / ADR |
+| Nav return → InboxCubit.load | `await context.push` then `InboxCubit.load` — not dispose; not markRead-on-pop (`inbox_screen.dart`) | `PASS` | — |
+
+### G1 runtime evidence template (required for G1 → PASS)
+
+```text
+G1 topology:
+
+Environment:
+  <local | friend-beta | staging | prod>
+
+Runtime evidence:
+  <PM2 ecosystem / systemd / docker compose replica count / exact start command>
+  <exact process count>
+  <timestamp / operator>
+
+Observed:
+  exactly one Nest process serves the HTTP + Socket.IO endpoint for this environment;
+  no Socket.IO Redis/shared adapter is configured.
+
+Conclusion:
+  PASS — single-instance topology proven for this pass.
+  OR FAIL / NOT VERIFIED with reason.
+```
+
+**Until G1 is `PASS`:** Plan 04 WebSocket ACs that depend on single-instance topology must not be marked final `PASS` (see § G1 sequencing deviation).
+
+### SPS-49 Architecture A sequence
+
+```text
+Thread opens
+  → GetMessagesUseCase
+  → server markRead (existing Nest path)
+  → messages returned
+
+Return to Inbox (route pop after await push)
+  → InboxCubit.load()
+  → authoritative unreadCount reconciliation from REST list
+```
+
+---
+
+## CORS evidence (Plan 01 A8 — P1-2)
+
+| Item | Observed |
+| ---- | -------- |
+| HTTP gate symbol | `shouldEnableCors` in `backend/src/common/http/cors.policy.ts` |
+| HTTP enable site | `main.ts`: `if (shouldEnableCors(APP_ENV)) app.enableCors()` |
+| Development / test / non-production | `APP_ENV !== 'production'` → CORS **enabled** via Nest `enableCors()` **with default options** (reflects request Origin; no explicit allow-list array in repo) |
+| Production | `APP_ENV === 'production'` → CORS **not** enabled via this gate |
+| Socket.IO | `InboxRealtimeGateway` `@WebSocketGateway({ cors: { origin: true } })` — reflects request origin when handshake CORS applies; transports `['websocket']` only |
+| Residual | No frozen explicit origin allow-list string array in repo; behavior is env-gated defaults. Tightening allow-list = follow-up if required |
+
+Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS / TLS.
+
+---
+
+## Decisions (G3)
+
+| ID | Disposition | Jira |
+| -- | ----------- | ---- |
+| D-49 | Graph mark_seen → `OWNER-APPROVED SCOPE CHANGE` (local Architecture A only) | comment 10181 |
+| D-46 | Video trim → `OWNER-APPROVED SCOPE CHANGE` / `DEFERRED` | comment 10182 |
+| D-DIGITS | Arabic UI Western digits 0–9 | comment 10183 |
+| D-PR | One branch / one PR | comment 10184 |
+| D-SCHEME | `dellali://oauth/callback`; custom-scheme `KNOWN LIMITATION` | comment 10185 |
+| D-R1 | Persist+emit winner = retained `Page.userId`; fan-out N/A | comment 10186 |
+| D-47 conditional policy | Approved at G3: instantiate only if Gate B. **Gate B now triggered** (E-MEDIA-011). Instantiation filed; **owner approval still PENDING** | G3: 10187 · instantiate: **10222** |
+| ADR-013 design | Accepted | comment 10188 |
+| G3 index | Package decisions indexed | comment 10189 |
+
+**G3 result:** `PASS`.
+
+### D-47 instantiation (batch-01 — Gate B discovered)
+
+| Field | Value |
+| ----- | ----- |
+| Discovery | **Gate B** — no existing media-edit / media-replace mutation path |
+| Evidence | E-MEDIA-011: `UpdatePostUseCase` updates content + `scheduledFor` only |
+| Create/publish XOR | Separate: Nest create/publish already enforces photos XOR video (Plan 03 create table) — not a substitute for SPS-47 same-type-on-replace |
+| Required disposition | `SPS-47-01` cannot `PASS` via UI-only → must become `OWNER-APPROVED SCOPE CHANGE` (D-47) or `FAIL` after owner reply |
+| Current `SPS-47-01` status | **`PENDING`** — comment 10222 is a request for approval, not yet owner-approved Jira evidence |
+| Clear-media | Out of scope with reason: no update-media mutation path (E-MEDIA-011); create-path clear of unpicked/local picker state remains UX-only |
+
+---
+
+## Security acceptance matrix
+
+| Security property | Evidence | Status |
+| ----------------- | -------- | ------ |
+| Missing JWT rejected | Nest handshake suite incomplete | `PENDING` |
+| Invalid JWT rejected | Nest handshake suite incomplete | `PENDING` |
+| Expired JWT at handshake rejected | Nest handshake suite incomplete | `PENDING` |
+| Mid-session expiry disconnect | Nest timer suite incomplete | `PENDING` |
+| Expiry timer cleared on disconnect | Nest timer suite incomplete | `PENDING` |
+| Shared AuthJwtVerifier HTTP + WS | `AuthJwtVerifier` + `JwtStrategy` delegate; unit tests | `PASS` |
+| Reconnect rejects stale token | — | `PENDING` |
+| Room = validated user.id only | — | `PENDING` |
+| User A cannot receive User B event | — | `PENDING` |
+| Token absent from logs / query | Code review: `auth.token` only | `PASS` |
+| Disabled → `realtime_disabled`; REST OK | Gateway + env boot tests partial | `PENDING` |
+| Flutter no reconnect loop when disabled | — | `PENDING` |
+| Logout prevents reconnect | — | `PENDING` |
+
+---
+
+## Feature matrices (Plan 07)
+
+### OAuth (SPS-50)
+
+| ID | Claim | Evidence | Status |
+| -- | ----- | -------- | ------ |
+| SPS-50-01 | Cold/warm/adb deep-link smoke | — | `PENDING` |
+| SPS-50-02 | Reconnect CTA | — | `PENDING` |
+| OAUTH-HTML-A | Nest HTML disposition A | REPO | `PASS` |
+| OAUTH-REPLAY | State replay without jti | REPO | `KNOWN LIMITATION` |
+| OAUTH-URI | Builder round-trip + reject ambiguous | Nest unit | `PASS` |
+
+### Video (SPS-46 / SPS-47)
+
+| ID | Claim | Evidence | Status |
+| -- | ----- | -------- | ------ |
+| SPS-46-A | Flutter picker + upload | — | `PENDING` |
+| SPS-46-B | Backend video publish path | — | `PENDING` |
+| SPS-46-C | Live Graph E2E | — | `NOT VERIFIED` |
+| SPS-46-02 | Trim | D-46 | `OWNER-APPROVED SCOPE CHANGE` (`DEFERRED` residual) |
+| SPS-47-MUTATION-DISCOVERY | Classify media-replace path | E-MEDIA-011 → **Gate B** | `PASS` |
+| SPS-47-01 | Same-type on media replace | E-MEDIA-011; required final disposition = `OWNER-APPROVED SCOPE CHANGE` via D-47 **or** `FAIL`; Jira **10222** (await owner) | `PENDING` |
+| CREATE-XOR | Create photos XOR one video | Nest create/publish + Flutter mirror | `PENDING` (tests to cite at G6) |
+| CLEAR-MEDIA | Clear disposition | E-MEDIA-011; disposition dependency = D-47 / comment **10222**; no update-media mutation path — out-of-scope disposition awaits owner scope-change approval; create picker clear is local UX only | `PENDING` |
+| VIDEO_PUBLISH_DISABLED | Typed code + Flutter map | Nest unit + Flutter map test | `PASS` |
+| D-VIDEO-SIZE | No Flutter authoritative max | REPO | `PASS` |
+| Duration/codec | No contract limit | — | `KNOWN LIMITATION` (+ NOT SPECIFIED note) |
+| Memory buffer | Whole-file buffer | E-MEDIA-008 | `KNOWN LIMITATION` |
+
+### Realtime (ADR-013)
+
+| ID | Claim | Evidence | Status |
+| -- | ----- | -------- | ------ |
+| WS-01.. | Auth / emit / kill / reconnect suite | Partial units | `PENDING` |
+| WS-04h | Cubit generation guard | Flutter unit | `PASS` |
+| Emit after save + retained userId | Nest receive unit | `PASS` |
+| WS-05 | Smoke T2&lt;T3&lt;T5&lt;T6 | Needs G1 + live Meta | `NOT VERIFIED` |
+| Coalesce | Not implemented | Plan freeze | `KNOWN LIMITATION` |
+| G1 dependency | Single-instance proven | Runtime missing | Blocks final WS topology `PASS` |
+
+### Mark-read (SPS-49)
+
+| ID | Claim | Evidence | Status |
+| -- | ----- | -------- | ------ |
+| SPS-49-01 | Local read + badge Architecture A | REPO: open→GetMessages→markRead; pop→`InboxCubit.load` | `PENDING` (widget/G6 reconciliation still required) |
+| SPS-49-02 | Graph customer read/seen | D-49 | `OWNER-APPROVED SCOPE CHANGE` |
+
+### i18n (SPS-48)
+
+| ID | Claim | Evidence | Status |
+| -- | ----- | -------- | ------ |
+| SPS-48 keys/parity | EN/FR/AR + Western digits | — | `PENDING` |
+| SPS-48-02 | Arabic RTL device matrix | — | `PENDING` |
+| Golden screenshots | ADR-011 | — | `DEFERRED` |
+| Nest HTML | Disposition A outside Flutter ARB | Plan 02/06 | `NOT APPLICABLE` |
+
+---
+
+## Residuals (canonical)
+
+1. **R1** — single persist/emit winner; D-R1 this pass.  
+2. **G1** — runtime single-instance not yet proven.  
+3. WebSocket-blocked networks → REST + pull-to-refresh.  
+4. Duplicate WS → redundant REST loads (no coalesce).  
+5. OAuth state 10m replay without jti.  
+6. Custom scheme not exclusive (D-SCHEME).  
+7. Video: no client size warning; no duration check; in-memory upload; orphan/ghost (SPS-41).  
+8. Kill switch: upload may succeed before publish-time `VIDEO_PUBLISH_DISABLED`.  
+9. Nest OAuth HTML outside Flutter ARB (disposition A).  
+10. **SPS-47-01 / D-47** — Gate B discovered; owner scope-change disposition **`PENDING`** until Jira comment **10222** is confirmed (then `OWNER-APPROVED SCOPE CHANGE`) or rejected (`FAIL`).  
+11. CORS uses Nest defaults + env gate; no explicit origin allow-list array.
+
+---
+
+## One-PR packaging (D-PR)
+
+Single feature branch / single PR for Plans 01–07. Agents do not git commit; human stages/commits/pushes.
+
+---
+
+## Evidence log
+
+| When | What | Result |
+| ---- | ---- | ------ |
+| 2026-09-26 | G0 + ADR Accepted | Done |
+| 2026-09-26 | `npm run verify:backend` | Nest G6 slice `PASS` (146) |
+| 2026-09-26 | Flutter analyze / tests (agent) | Reconfirm at G6 |
+| 2026-09-27 | Batch-00 review | Absorbed |
+| 2026-09-27 | Batch-01 ChatGPT+Claude | P0/P1 + SPS-47 Gate B / D-47 fix |
+| 2026-09-27 | Batch-01 re-check | SPS-47-01 → `PENDING`; D-47 Decisions↔10222; G1 sequencing deviation recorded |
+| 2026-09-27 | Batch-01 APPROVED cleanup | CLEAR-MEDIA → `PENDING` (D-47 dep); multi-instance WS Status=`NOT APPLICABLE` + Gate effect; diagram matches deviation |
+| — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA final status |
+| — | G1 runtime topology artifact | `NOT VERIFIED` |
+| — | G6 Flutter full + `build_release.ps1` | `PENDING` |
+| — | G7 smoke SPS-50-01, SPS-48-02, WS-05, video Graph | `NOT VERIFIED` |
