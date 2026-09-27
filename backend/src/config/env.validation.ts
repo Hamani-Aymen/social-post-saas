@@ -11,7 +11,9 @@ import {
   validateSync,
 } from 'class-validator';
 
-const VIDEO_PUBLISH_TOKENS = ['true', '1', 'false', '0'] as const;
+/** Shared kill-switch tokens (VIDEO_PUBLISH_ENABLED + INBOX_REALTIME_ENABLED). */
+export const FEATURE_FLAG_TOKENS = ['true', '1', 'false', '0'] as const;
+const VIDEO_PUBLISH_TOKENS = FEATURE_FLAG_TOKENS;
 
 /**
  * Boot-time environment schema (ConfigModule.validate).
@@ -74,6 +76,20 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsIn(['', ...VIDEO_PUBLISH_TOKENS])
   VIDEO_PUBLISH_ENABLED?: string;
+
+  /**
+   * Inbox Socket.IO kill switch — same tokens as VIDEO_PUBLISH_ENABLED (ADR-013).
+   * Unset → enabled; false/0 → handshake reject `realtime_disabled`.
+   */
+  @Transform(({ value }) => {
+    if (value === undefined || value === null) {
+      return undefined;
+    }
+    return String(value).trim().toLowerCase();
+  })
+  @IsOptional()
+  @IsIn(['', ...FEATURE_FLAG_TOKENS])
+  INBOX_REALTIME_ENABLED?: string;
 
   @IsOptional()
   @IsString()
@@ -141,12 +157,22 @@ export function validate(config: Record<string, unknown>): Record<string, unknow
 }
 
 /**
- * VIDEO_PUBLISH_ENABLED after boot validation: unset/empty/`true`/`1` → on; `false`/`0` → off.
+ * Feature kill switch after boot validation: unset/empty/`true`/`1` → on; `false`/`0` → off.
  * Callers should pass ConfigService values that already passed {@link validate}.
  */
-export function isVideoPublishEnabledFlag(raw: string | undefined): boolean {
+export function isFeatureEnabledFlag(raw: string | undefined): boolean {
   if (raw === undefined || raw === '') {
     return true;
   }
   return raw === 'true' || raw === '1';
+}
+
+/** @see isFeatureEnabledFlag */
+export function isVideoPublishEnabledFlag(raw: string | undefined): boolean {
+  return isFeatureEnabledFlag(raw);
+}
+
+/** @see isFeatureEnabledFlag — INBOX_REALTIME_ENABLED (ADR-013). */
+export function isInboxRealtimeEnabledFlag(raw: string | undefined): boolean {
+  return isFeatureEnabledFlag(raw);
 }

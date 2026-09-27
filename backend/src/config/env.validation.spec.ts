@@ -1,4 +1,4 @@
-import { isVideoPublishEnabledFlag, validate } from './env.validation';
+import { isInboxRealtimeEnabledFlag, isVideoPublishEnabledFlag, validate } from './env.validation';
 
 function baseEnv(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -90,5 +90,17 @@ describe('env.validation', () => {
     expect(isVideoPublishEnabledFlag('1')).toBe(true);
     expect(isVideoPublishEnabledFlag('false')).toBe(false);
     expect(isVideoPublishEnabledFlag('0')).toBe(false);
+  });
+
+  it('rejects unknown INBOX_REALTIME_ENABLED values at boot', () => {
+    expect(() => validate(baseEnv({ INBOX_REALTIME_ENABLED: 'yes' }))).toThrow(
+      /INBOX_REALTIME_ENABLED:/,
+    );
+  });
+
+  it('isInboxRealtimeEnabledFlag mirrors video tokens', () => {
+    expect(isInboxRealtimeEnabledFlag(undefined)).toBe(true);
+    expect(isInboxRealtimeEnabledFlag('false')).toBe(false);
+    expect(isInboxRealtimeEnabledFlag('0')).toBe(false);
   });
 });
