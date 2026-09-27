@@ -18,4 +18,5 @@ export class PublishFailureError extends Error {
 /** Stable client error codes for publish (exact strings). */
 export const PUBLISH_ERROR_CODES = {
   VIDEO_PROCESSING_TIMEOUT: 'VIDEO_PROCESSING_TIMEOUT',
+  VIDEO_PUBLISH_DISABLED: 'VIDEO_PUBLISH_DISABLED',
 } as const;
