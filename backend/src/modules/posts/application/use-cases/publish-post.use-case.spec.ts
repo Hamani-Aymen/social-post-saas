@@ -254,6 +254,9 @@ describe('PublishPostUseCase', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error.message).toMatch(/temporarily disabled/i);
+      expect((result.error as { code?: string }).code).toBe(
+        PUBLISH_ERROR_CODES.VIDEO_PUBLISH_DISABLED,
+      );
     }
     expect(mocks.facebook.publishPost).not.toHaveBeenCalled();
   });
