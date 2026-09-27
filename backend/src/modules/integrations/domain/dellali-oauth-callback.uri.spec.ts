@@ -40,4 +40,19 @@ describe('dellali OAuth callback URI builder', () => {
       parseDellaliOAuthCallbackUri('dellali://oauth/callback/extra?status=success'),
     ).toBeNull();
   });
+
+  it('percent-encodes reserved characters via URLSearchParams (I7 defense-in-depth)', () => {
+    // Production reasons are enum-finite; still assert the builder stack encodes.
+    const rawReason = 'a b&c=d';
+    const url = new URL(DELLALI_OAUTH_APP_CALLBACK);
+    url.searchParams.set('status', 'error');
+    url.searchParams.set('reason', rawReason);
+    expect(url.toString()).toBe(
+      'dellali://oauth/callback?status=error&reason=a+b%26c%3Dd',
+    );
+    // Decoded form round-trips through URLSearchParams.
+    expect(url.searchParams.get('reason')).toBe(rawReason);
+    // Closed enum: encoded unknown reason still rejects at parser.
+    expect(parseDellaliOAuthCallbackUri(url.toString())).toBeNull();
+  });
 });
