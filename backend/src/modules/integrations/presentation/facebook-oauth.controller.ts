@@ -10,6 +10,10 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { GetFacebookOAuthUrlUseCase } from '../application/use-cases/get-facebook-oauth-url.use-case';
 import { HandleFacebookOAuthCallbackUseCase } from '../application/use-cases/handle-facebook-oauth-callback.use-case';
+import {
+  buildDellaliOAuthCallbackUri,
+  OAuthDeepLinkReason,
+} from '../domain/dellali-oauth-callback.uri';
 
 class OAuthUrlResponseDto {
   url!: string;
@@ -44,49 +48,74 @@ export class FacebookOAuthController {
     @Query('code') code: string,
     @Query('state') state: string,
     @Query('error') error?: string,
-    @Query('error_description') errorDescription?: string,
+    @Query('error_description') _errorDescription?: string,
+    @Query('redirect') _redirectIgnored?: string,
   ): Promise<string> {
+    // Client-supplied redirect is never honored (Plan 02 I6).
+    void _redirectIgnored;
+
     if (error) {
-      return this.htmlPage('Facebook connection failed', errorDescription || error, false);
+      return this.interstitialHtml(
+        buildDellaliOAuthCallbackUri({
+          status: 'error',
+          reason: this.mapMetaErrorToReason(error),
+        }),
+      );
     }
     if (!code || !state) {
-      return this.htmlPage('Facebook connection failed', 'Missing code or state.', false);
+      return this.interstitialHtml(
+        buildDellaliOAuthCallbackUri({ status: 'error', reason: 'missing_params' }),
+      );
     }
 
     const result = await this.handleCallback.execute({ code, state });
     if (!result.ok) {
-      return this.htmlPage('Facebook connection failed', result.error.message, false);
+      return this.interstitialHtml(
+        buildDellaliOAuthCallbackUri({
+          status: 'error',
+          reason: this.mapCallbackFailureToReason(result.error.message),
+        }),
+      );
     }
 
-    return this.htmlPage(
-      'Facebook connected',
-      'Return to Dellali and tap Connect Facebook Page to choose your Page.',
-      true,
-    );
+    return this.interstitialHtml(buildDellaliOAuthCallbackUri({ status: 'success' }));
   }
 
-  private htmlPage(title: string, body: string, success: boolean): string {
-    const color = success ? '#166534' : '#991b1b';
-    const safeTitle = this.escapeHtml(title);
-    const safeBody = this.escapeHtml(body);
+  /** Disposition A — spinner + Open Dellali only; no narrative OAuth copy (Plan 02 I8). */
+  private interstitialHtml(appUri: string): string {
+    const href = this.escapeHtml(appUri);
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${safeTitle} — Dellali</title>
+  <meta http-equiv="refresh" content="0;url=${href}" />
+  <title>Dellali</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 28rem; margin: 3rem auto; padding: 1rem; color: #1c1917; }
-    h1 { color: ${color}; font-size: 1.35rem; }
-    p { line-height: 1.5; }
+    body { font-family: system-ui, sans-serif; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; min-height: 100vh; margin: 0; color: #1c1917; }
+    a { color: #166534; font-size: 1.1rem; }
   </style>
 </head>
 <body>
-  <h1>${safeTitle}</h1>
-  <p>${safeBody}</p>
-  <p>You can close this tab and return to the Dellali app.</p>
+  <p><a href="${href}">Open Dellali</a></p>
 </body>
 </html>`;
+  }
+
+  private mapMetaErrorToReason(error: string): OAuthDeepLinkReason {
+    const normalized = error.toLowerCase();
+    if (normalized.includes('access_denied') || normalized.includes('denied')) {
+      return 'denied';
+    }
+    return 'unknown';
+  }
+
+  private mapCallbackFailureToReason(message: string): OAuthDeepLinkReason {
+    const m = message.toLowerCase();
+    if (m.includes('state')) return 'invalid_state';
+    if (m.includes('exchange') || m.includes('token')) return 'exchange_failed';
+    return 'unknown';
   }
 
   private escapeHtml(value: string): string {
