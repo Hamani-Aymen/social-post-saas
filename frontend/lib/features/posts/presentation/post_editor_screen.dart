@@ -100,7 +100,7 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.saveDraft),
+            child: Text(l10n.clearMedia),
           ),
         ],
       ),
