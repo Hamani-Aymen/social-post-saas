@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/inbox/data/inbox_realtime_service.dart';
 import '../routing/app_router.dart';
 import '../settings/app_preferences_controller.dart';
 import '../storage/session_notifier.dart';
@@ -19,6 +20,8 @@ Future<GoRouter> setupServiceLocator() async {
 
   final sessionNotifier = await resolveSessionNotifier(getIt);
   getIt.registerSingleton<SessionNotifier>(sessionNotifier);
+  registerOAuthDeepLinkService(getIt);
+  getIt<InboxRealtimeService>().bindSession(sessionNotifier);
 
   final router = createAppRouter(sessionNotifier);
   getIt.registerSingleton<GoRouter>(router);
