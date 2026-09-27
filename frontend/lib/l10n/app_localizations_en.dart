@@ -229,4 +229,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorGeneric => 'Something went wrong';
+
+  @override
+  String get videoPublishDisabled =>
+      'Video publishing is temporarily unavailable.';
+
+  @override
+  String get videoProcessingTimeout =>
+      'Video processing timed out. Try again or check Facebook.';
+
+  @override
+  String get videoTooLarge => 'This video is too large to upload.';
+
+  @override
+  String get unsupportedVideo => 'Use an MP4 or MOV video.';
+
+  @override
+  String get videoUploadTimeout =>
+      'Video upload timed out. Check your connection and try again.';
+
+  @override
+  String get videoPublishFailed => 'Video publish failed. Try again.';
+
+  @override
+  String get mediaXorViolation =>
+      'Choose either photos or one video, not both.';
+
+  @override
+  String get publishFailedGeneric => 'Publish failed. Try again.';
+
+  @override
+  String get liveUpdatesUnavailable =>
+      'Live updates unavailable. Pull to refresh.';
+
+  @override
+  String get connectingRealtime => 'Connecting…';
+
+  @override
+  String get oauthReconnectCta => 'Reconnect Facebook';
+
+  @override
+  String get oauthSessionRequired => 'Sign in to finish connecting Facebook.';
+
+  @override
+  String get addVideo => 'Add video';
+
+  @override
+  String get clearMedia => 'Clear media';
+
+  @override
+  String get clearMediaConfirm =>
+      'Replace current media? Photos and video cannot be combined.';
+
+  @override
+  String get connectPageBeforePublish => 'Connect a Page before publishing';
+
+  @override
+  String get publishedSuccess => 'Published';
 }

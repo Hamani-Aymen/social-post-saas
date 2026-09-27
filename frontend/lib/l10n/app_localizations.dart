@@ -501,6 +501,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Une erreur est survenue'**
   String get errorGeneric;
+
+  /// No description provided for @videoPublishDisabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'La publication vidéo est temporairement indisponible.'**
+  String get videoPublishDisabled;
+
+  /// No description provided for @videoProcessingTimeout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le traitement vidéo a expiré. Réessayez ou vérifiez Facebook.'**
+  String get videoProcessingTimeout;
+
+  /// No description provided for @videoTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette vidéo est trop volumineuse pour l’envoi.'**
+  String get videoTooLarge;
+
+  /// No description provided for @unsupportedVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisez une vidéo MP4 ou MOV.'**
+  String get unsupportedVideo;
+
+  /// No description provided for @videoUploadTimeout.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’envoi de la vidéo a expiré. Vérifiez votre connexion.'**
+  String get videoUploadTimeout;
+
+  /// No description provided for @videoPublishFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec de la publication vidéo. Réessayez.'**
+  String get videoPublishFailed;
+
+  /// No description provided for @mediaXorViolation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez des photos ou une vidéo, pas les deux.'**
+  String get mediaXorViolation;
+
+  /// No description provided for @publishFailedGeneric.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec de la publication. Réessayez.'**
+  String get publishFailedGeneric;
+
+  /// No description provided for @liveUpdatesUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mises à jour en direct indisponibles. Tirez pour actualiser.'**
+  String get liveUpdatesUnavailable;
+
+  /// No description provided for @connectingRealtime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion…'**
+  String get connectingRealtime;
+
+  /// No description provided for @oauthReconnectCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reconnecter Facebook'**
+  String get oauthReconnectCta;
+
+  /// No description provided for @oauthSessionRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour terminer la liaison Facebook.'**
+  String get oauthSessionRequired;
+
+  /// No description provided for @addVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une vidéo'**
+  String get addVideo;
+
+  /// No description provided for @clearMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer le média'**
+  String get clearMedia;
+
+  /// No description provided for @clearMediaConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacer le média actuel ? Photos et vidéo ne peuvent pas être combinées.'**
+  String get clearMediaConfirm;
+
+  /// No description provided for @connectPageBeforePublish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez une Page avant de publier'**
+  String get connectPageBeforePublish;
+
+  /// No description provided for @publishedSuccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publié'**
+  String get publishedSuccess;
 }
 
 class _AppLocalizationsDelegate

@@ -231,4 +231,62 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorGeneric => 'Une erreur est survenue';
+
+  @override
+  String get videoPublishDisabled =>
+      'La publication vidéo est temporairement indisponible.';
+
+  @override
+  String get videoProcessingTimeout =>
+      'Le traitement vidéo a expiré. Réessayez ou vérifiez Facebook.';
+
+  @override
+  String get videoTooLarge => 'Cette vidéo est trop volumineuse pour l’envoi.';
+
+  @override
+  String get unsupportedVideo => 'Utilisez une vidéo MP4 ou MOV.';
+
+  @override
+  String get videoUploadTimeout =>
+      'L’envoi de la vidéo a expiré. Vérifiez votre connexion.';
+
+  @override
+  String get videoPublishFailed => 'Échec de la publication vidéo. Réessayez.';
+
+  @override
+  String get mediaXorViolation =>
+      'Choisissez des photos ou une vidéo, pas les deux.';
+
+  @override
+  String get publishFailedGeneric => 'Échec de la publication. Réessayez.';
+
+  @override
+  String get liveUpdatesUnavailable =>
+      'Mises à jour en direct indisponibles. Tirez pour actualiser.';
+
+  @override
+  String get connectingRealtime => 'Connexion…';
+
+  @override
+  String get oauthReconnectCta => 'Reconnecter Facebook';
+
+  @override
+  String get oauthSessionRequired =>
+      'Connectez-vous pour terminer la liaison Facebook.';
+
+  @override
+  String get addVideo => 'Ajouter une vidéo';
+
+  @override
+  String get clearMedia => 'Effacer le média';
+
+  @override
+  String get clearMediaConfirm =>
+      'Remplacer le média actuel ? Photos et vidéo ne peuvent pas être combinées.';
+
+  @override
+  String get connectPageBeforePublish => 'Connectez une Page avant de publier';
+
+  @override
+  String get publishedSuccess => 'Publié';
 }
