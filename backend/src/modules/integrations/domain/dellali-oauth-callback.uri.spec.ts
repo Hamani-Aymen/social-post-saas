@@ -7,7 +7,7 @@ import {
 describe('dellali OAuth callback URI builder', () => {
   it('builds success without reason', () => {
     const uri = buildDellaliOAuthCallbackUri({ status: 'success' });
-    expect(uri.startsWith(DELLALI_OAUTH_APP_CALLBACK)).toBe(true);
+    expect(uri).toBe(`${DELLALI_OAUTH_APP_CALLBACK}?status=success`);
     expect(parseDellaliOAuthCallbackUri(uri)).toEqual({ status: 'success' });
   });
 
@@ -20,6 +20,9 @@ describe('dellali OAuth callback URI builder', () => {
       'unknown',
     ] as const) {
       const uri = buildDellaliOAuthCallbackUri({ status: 'error', reason });
+      expect(uri).toBe(
+        `${DELLALI_OAUTH_APP_CALLBACK}?status=error&reason=${reason}`,
+      );
       expect(parseDellaliOAuthCallbackUri(uri)).toEqual({ status: 'error', reason });
     }
   });
@@ -41,8 +44,9 @@ describe('dellali OAuth callback URI builder', () => {
     ).toBeNull();
   });
 
-  it('percent-encodes reserved characters via URLSearchParams (I7 defense-in-depth)', () => {
-    // Production reasons are enum-finite; still assert the builder stack encodes.
+  it('URLSearchParams encodes reserved characters (platform defense-in-depth; not production-builder input)', () => {
+    // Production `reason` is enum-finite (no reserved chars). This proves the same
+    // URLSearchParams stack `buildDellaliOAuthCallbackUri` uses would encode if needed.
     const rawReason = 'a b&c=d';
     const url = new URL(DELLALI_OAUTH_APP_CALLBACK);
     url.searchParams.set('status', 'error');
@@ -50,7 +54,6 @@ describe('dellali OAuth callback URI builder', () => {
     expect(url.toString()).toBe(
       'dellali://oauth/callback?status=error&reason=a+b%26c%3Dd',
     );
-    // Decoded form round-trips through URLSearchParams.
     expect(url.searchParams.get('reason')).toBe(rawReason);
     // Closed enum: encoded unknown reason still rejects at parser.
     expect(parseDellaliOAuthCallbackUri(url.toString())).toBeNull();
