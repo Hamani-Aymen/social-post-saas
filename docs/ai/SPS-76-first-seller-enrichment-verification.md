@@ -242,7 +242,8 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | CLEAR-MEDIA | Clear disposition | **Create-picker Clear media** = local draft UX only (independent of D-47). **Update/replace same-type** on existing posts = E-MEDIA-011 / D-47 / **10222** — still `PENDING` owner disposition | `PENDING` (create UX shipped; update path awaits 10222) |
 | VIDEO_PUBLISH_DISABLED | Typed code + Flutter map | Nest unit + Flutter map test | `PASS` |
 | APP-FAILURE-CTX | Video timeout/publish failures require caller `DioFailureContext` (not `/media`/`/publish` URL heuristics) | Flutter unit: photo upload timeout ≠ `videoUploadTimeout`; photo publish timeout ≠ `videoPublishFailed` | `PASS` (unit) |
-| APP-FAILURE-MSG | Heuristic Nest message pins (XOR / Video exceeds / unsupported video) | Flutter unit pins exact Nest strings; remaining codes still preferred long-term | `PASS` (pinned strings); full code coverage for all variants = residual |
+| APP-FAILURE-MSG | Nest message literals mapped to ARB | Flutter unit uses **independent** Nest string literals (not `kBackend*` imports); REPO sites: `create-post.use-case.ts` XOR; `publish-post.use-case.ts` XOR; `media-storage.service.ts` `Video exceeds` + unsupported video; `real-facebook.adapter.ts` XOR | `PASS` (unit + REPO cite); residual: prefer stable Nest `code`s for XOR/size/format |
+| APP-FAILURE-EDIT | Edit→`_publishOnly` uses `photoPublish` when media kind unknown | Typed codes still resolve; video-specific timeout copy not shown for edited video posts | `KNOWN LIMITATION` |
 | D-VIDEO-SIZE | No Flutter authoritative max | REPO | `PASS` |
 | Duration/codec | No contract limit | — | `KNOWN LIMITATION` (+ NOT SPECIFIED note) |
 | Memory buffer | Whole-file buffer | E-MEDIA-008 | `KNOWN LIMITATION` |
@@ -313,6 +314,7 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-27 | Batch-01 APPROVED cleanup | CLEAR-MEDIA → `PENDING` (D-47 dep); multi-instance WS Status=`NOT APPLICABLE` + Gate effect; diagram matches deviation |
 | 2026-09-27 | Batch-02 ChatGPT+Claude | **PASS**; ChatGPT P2 encoding evidence cleaned (production builder exact strings + renamed platform I7); Claude DI contract note + G9 `bindSession` co-location note |
 | 2026-09-27 | Batch-03 ChatGPT+Claude | **CHANGES REQUIRED** absorbed: P1 `DioFailureContext` (no URL video inference); P2 remove unreachable switch-confirm; CLEAR-MEDIA create UX ≠ D-47; message pins + timeout unit tests |
+| 2026-09-27 | Batch-03 re-review | Independent Nest message literals in tests; FR/AR `liveUpdatesUnavailable`/`connectingRealtime`; clear-dialog uses `clearMedia`; APP-FAILURE-EDIT + APP-FAILURE-MSG REPO cites |
 | — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `NOT VERIFIED` |
 | — | G6 Flutter full + `build_release.ps1` | `PENDING` |
