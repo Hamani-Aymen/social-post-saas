@@ -220,10 +220,13 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | ID | Claim | Evidence | Status |
 | -- | ----- | -------- | ------ |
 | SPS-50-01 | Cold/warm/adb deep-link smoke | — | `PENDING` |
-| SPS-50-02 | Reconnect CTA | — | `PENDING` |
+| SPS-50-02 | Reconnect CTA | Widget test `connect_screen_oauth_cta_test.dart` | `PASS` (widget) |
 | OAUTH-HTML-A | Nest HTML disposition A | REPO | `PASS` |
 | OAUTH-REPLAY | State replay without jti | REPO | `KNOWN LIMITATION` |
-| OAUTH-URI | Builder round-trip + reject ambiguous | Nest unit | `PASS` |
+| OAUTH-URI | Builder exact query + round-trip + reject ambiguous | Nest unit calls `buildDellaliOAuthCallbackUri` (exact `?status=&reason=` for all enum reasons) | `PASS` |
+| OAUTH-I7 | URLSearchParams reserved-char encoding | Nest unit on same `URL`/`searchParams` stack; **not** production-builder input (enum-finite reasons) — labeled platform defense-in-depth | `PASS` (platform) |
+| OAUTH-I3 | AUTH_LOADING / cold-start gate | Service unit + host starts after `onAuthState`; **REPO:** `setupServiceLocator` awaits `resolveSessionNotifier` then builds router; `AuthCubit` constructed later in route builders and seeds from that singleton. **Contract note:** REPO evidence rests on `resolveSessionNotifier` awaiting `CheckSessionUseCase.execute()` / token fallback (`inject_core.dart`) — call-site `await` alone is not storage proof. | `PASS` (unit + REPO); device smoke still via SPS-50-01 `PENDING` |
+| OAUTH-I9 | In-flight duplicate coalesce ≤1 refetch | Service unit with pending `refresh()` | `PASS` (unit) |
 
 ### Video (SPS-46 / SPS-47)
 
@@ -235,9 +238,11 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | SPS-46-02 | Trim | D-46 | `OWNER-APPROVED SCOPE CHANGE` (`DEFERRED` residual) |
 | SPS-47-MUTATION-DISCOVERY | Classify media-replace path | E-MEDIA-011 → **Gate B** | `PASS` |
 | SPS-47-01 | Same-type on media replace | E-MEDIA-011; required final disposition = `OWNER-APPROVED SCOPE CHANGE` via D-47 **or** `FAIL`; Jira **10222** (await owner) | `PENDING` |
-| CREATE-XOR | Create photos XOR one video | Nest create/publish + Flutter mirror | `PENDING` (tests to cite at G6) |
-| CLEAR-MEDIA | Clear disposition | E-MEDIA-011; disposition dependency = D-47 / comment **10222**; no update-media mutation path — out-of-scope disposition awaits owner scope-change approval; create picker clear is local UX only | `PENDING` |
+| CREATE-XOR | Create photos XOR one video | Nest create/publish + Flutter: opposing pick buttons disabled; Clear media confirm; upload sends one type only | `PENDING` (widget/G6 cite) |
+| CLEAR-MEDIA | Clear disposition | **Create-picker Clear media** = local draft UX only (independent of D-47). **Update/replace same-type** on existing posts = E-MEDIA-011 / D-47 / **10222** — still `PENDING` owner disposition | `PENDING` (create UX shipped; update path awaits 10222) |
 | VIDEO_PUBLISH_DISABLED | Typed code + Flutter map | Nest unit + Flutter map test | `PASS` |
+| APP-FAILURE-CTX | Video timeout/publish failures require caller `DioFailureContext` (not `/media`/`/publish` URL heuristics) | Flutter unit: photo upload timeout ≠ `videoUploadTimeout`; photo publish timeout ≠ `videoPublishFailed` | `PASS` (unit) |
+| APP-FAILURE-MSG | Heuristic Nest message pins (XOR / Video exceeds / unsupported video) | Flutter unit pins exact Nest strings; remaining codes still preferred long-term | `PASS` (pinned strings); full code coverage for all variants = residual |
 | D-VIDEO-SIZE | No Flutter authoritative max | REPO | `PASS` |
 | Duration/codec | No contract limit | — | `KNOWN LIMITATION` (+ NOT SPECIFIED note) |
 | Memory buffer | Whole-file buffer | E-MEDIA-008 | `KNOWN LIMITATION` |
@@ -291,6 +296,8 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 
 Single feature branch / single PR for Plans 01–07. Agents do not git commit; human stages/commits/pushes.
 
+**G9 scope note (Batch 02 export):** `service_locator.dart` also calls `InboxRealtimeService.bindSession(sessionNotifier)` immediately after OAuth DI registration. That line is Plan 04 / SPS-49 realtime wiring sequenced on the same session singleton — intentional co-location under D-PR, not an OAuth behavior change. Confirmed at Batch 02 review; do not treat as Batch 02 scope creep at G9.
+
 ---
 
 ## Evidence log
@@ -304,7 +311,9 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-27 | Batch-01 ChatGPT+Claude | P0/P1 + SPS-47 Gate B / D-47 fix |
 | 2026-09-27 | Batch-01 re-check | SPS-47-01 → `PENDING`; D-47 Decisions↔10222; G1 sequencing deviation recorded |
 | 2026-09-27 | Batch-01 APPROVED cleanup | CLEAR-MEDIA → `PENDING` (D-47 dep); multi-instance WS Status=`NOT APPLICABLE` + Gate effect; diagram matches deviation |
-| — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA final status |
+| 2026-09-27 | Batch-02 ChatGPT+Claude | **PASS**; ChatGPT P2 encoding evidence cleaned (production builder exact strings + renamed platform I7); Claude DI contract note + G9 `bindSession` co-location note |
+| 2026-09-27 | Batch-03 ChatGPT+Claude | **CHANGES REQUIRED** absorbed: P1 `DioFailureContext` (no URL video inference); P2 remove unreachable switch-confirm; CLEAR-MEDIA create UX ≠ D-47; message pins + timeout unit tests |
+| — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `NOT VERIFIED` |
 | — | G6 Flutter full + `build_release.ps1` | `PENDING` |
 | — | G7 smoke SPS-50-01, SPS-48-02, WS-05, video Graph | `NOT VERIFIED` |
