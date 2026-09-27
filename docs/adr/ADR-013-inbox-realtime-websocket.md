@@ -82,7 +82,16 @@ Logout: dispose subscription, disconnect, clear reconnect, no auto-reconnect. Re
 
 ### CORS / TLS
 
-Align with existing `shouldEnableCors` (`APP_ENV !== 'production'`). Production requires WSS. Proxies that block WebSockets → REST + pull-to-refresh residual.
+| Item | Value |
+| ---- | ----- |
+| HTTP gate | `shouldEnableCors(appEnv)` — `backend/src/common/http/cors.policy.ts` |
+| HTTP apply | `main.ts`: enable only when `APP_ENV !== 'production'` via `app.enableCors()` (Nest **default** CORS options — reflects request `Origin`; **no** explicit allow-list array in repo) |
+| Production HTTP | CORS **disabled** by this gate |
+| Socket.IO | `InboxRealtimeGateway`: `cors: { origin: true }`, `transports: ['websocket']` |
+| TLS | Production requires WSS |
+| Residual | Proxies that block WebSockets → REST + pull-to-refresh; explicit origin allow-list = follow-up if required |
+
+Align with existing Nest CORS behavior above (Plan 01 A8 freeze).
 
 ## Rationale
 
