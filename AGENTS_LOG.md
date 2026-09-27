@@ -6,6 +6,67 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-09-27 — SPS-76 batch-01 doc review fixes
+
+### Goal
+
+Absorb ChatGPT P0/P1 + Claude SPS-47 Gate B findings into verification ledger / ADR-013 before Batch 02 code review.
+
+### Done
+
+- G1 → `NOT VERIFIED` + runtime evidence template (repo config ≠ process proof)
+- Vocabulary: Plan 00 statuses only; Evidence vs Status columns; no `REPO PASS` / `PENDING(staging)`
+- SPS-47-MUTATION-DISCOVERY = Gate B; SPS-47-01 → D-47 `OWNER-APPROVED SCOPE CHANGE` path; Jira D-47 instantiation comment
+- Clear-media: out of scope with E-MEDIA-011 reason
+- CORS freeze evidence in ADR-013 + ledger
+
+### Owner
+
+- Confirm D-47 scope change on SPS-76 comment
+- Supply G1 runtime artifact (PM2 / process count) for target environment
+
+---
+
+## Session: 2026-09-26 — SPS-76 first-seller enrichment (execute)
+
+### Goal
+
+Execute SPS-76 Plans 00–07 package after G3 APPROVED: ADR-013 + verification ledger, then Nest + Flutter implementation (D-PR one branch).
+
+### Done
+
+- **Step 0:** ADR-013 Accepted; [`SPS-76-first-seller-enrichment-verification.md`](docs/ai/SPS-76-first-seller-enrichment-verification.md) G0/G1; living doc deltas; R1 tracker note
+- **Backend:** `AuthJwtVerifier`; inbox gateway `/inbox` + port/adapters; emit after `messageRepository.save` with retained `page.userId`; `INBOX_REALTIME_ENABLED`; OAuth URI builder + HTML A; `VIDEO_PUBLISH_DISABLED`; Nest WS packages **10.4.22**
+- **Flutter:** OAuth deep link; video XOR create; Socket.IO client; Cubit generation guard; Architecture A (thread GetMessages→markRead; pop→`InboxCubit.load` only); ARB + Western digits
+- **Tests:** Nest unit (receive emit, OAuth URI, AuthJwtVerifier, kill-switch env); Flutter analyze + test (agent) green
+
+### Pending (owner)
+
+- `npm run verify:backend` green on final tree; device smoke (OAuth adb, live WS, video Graph)
+- Human commit/push (agents do not commit)
+
+---
+
+## Session: 2026-09-26 — SPS-76 Flutter first-seller enrichment
+
+### Goal
+
+Implement frozen Plans 02–06 Flutter client (OAuth deep link, video XOR create, inbox realtime, mark-read nav, i18n).
+
+### Done
+
+- `app_links` + Android intent-filter; `parseDellaliOAuthCallbackUri` mirror; `OAuthDeepLinkService` + `ActivePageCubit.refresh()` (no causal success UX)
+- `socket_io_client` `/inbox` with ADR-013 reconnect; kill switch banner; lifecycle suspend/resume; logout disconnect
+- Post editor: single video pick, photos XOR video, `AppFailure` → ARB publish/upload codes
+- Inbox: generation guard on `InboxCubit.load`; await `push` then reload; Western count badges
+- Tests: OAuth parser, cubit guard, `VIDEO_PUBLISH_DISABLED` mapping; `flutter analyze` + `flutter test` green
+
+### Pending (smoke)
+
+- Device: cold/warm OAuth adb deep link; live WS + `realtime_disabled`; video publish E2E with backend branch
+
+---
+
 ## Session: 2026-09-24 — SPS-42 implement auto subscribed_apps
 
 ### Goal
