@@ -142,5 +142,22 @@
   "loading": "Chargement…",
   "@loading": { "description": "Generic loading" },
   "errorGeneric": "Une erreur est survenue",
-  "@errorGeneric": { "description": "Generic error title" }
+  "@errorGeneric": { "description": "Generic error title" },
+  "videoPublishDisabled": "La publication vidéo est temporairement indisponible.",
+  "videoProcessingTimeout": "Le traitement vidéo a expiré. Réessayez ou vérifiez Facebook.",
+  "videoTooLarge": "Cette vidéo est trop volumineuse pour l’envoi.",
+  "unsupportedVideo": "Utilisez une vidéo MP4 ou MOV.",
+  "videoUploadTimeout": "L’envoi de la vidéo a expiré. Vérifiez votre connexion.",
+  "videoPublishFailed": "Échec de la publication vidéo. Réessayez.",
+  "mediaXorViolation": "Choisissez des photos ou une vidéo, pas les deux.",
+  "publishFailedGeneric": "Échec de la publication. Réessayez.",
+  "liveUpdatesUnavailable": "Live updates unavailable. Pull to refresh.",
+  "connectingRealtime": "Connecting…",
+  "oauthReconnectCta": "Reconnecter Facebook",
+  "oauthSessionRequired": "Connectez-vous pour terminer la liaison Facebook.",
+  "addVideo": "Ajouter une vidéo",
+  "clearMedia": "Effacer le média",
+  "clearMediaConfirm": "Remplacer le média actuel ? Photos et vidéo ne peuvent pas être combinées.",
+  "connectPageBeforePublish": "Connectez une Page avant de publier",
+  "publishedSuccess": "Publié"
 }
