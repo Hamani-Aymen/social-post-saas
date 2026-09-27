@@ -3,7 +3,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_post_saas/l10n/app_localizations.dart';
 
+import '../../../core/deeplink/oauth_deep_link_service.dart';
 import '../../../core/design/app_layout.dart';
+import '../../../core/di/service_locator.dart';
 import '../../../core/design/app_spacing.dart';
 import 'auth_cubit.dart';
 
@@ -34,6 +36,9 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (context, state) {
         final loading = state is AuthLoading;
         final error = state is AuthFailure ? state.message : null;
+        final oauthSessionRequired = getIt.isRegistered<OAuthDeepLinkService>()
+            ? getIt<OAuthDeepLinkService>().sessionRequiredAfterDiscard
+            : false;
 
         Widget form = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,6 +84,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 }
               },
             ),
+            if (oauthSessionRequired) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.oauthSessionRequired,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
             if (error != null) ...[
               const SizedBox(height: AppSpacing.md),
               Text(

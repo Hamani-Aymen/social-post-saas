@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:social_post_saas/l10n/app_localizations.dart';
 
+import 'core/deeplink/oauth_deep_link_service.dart';
 import 'core/di/service_locator.dart';
 import 'core/settings/app_preferences_controller.dart';
 import 'core/theme/app_theme.dart';
@@ -46,5 +47,6 @@ class SocialPostApp extends StatelessWidget {
 Future<void> bootstrapApp() async {
   final router = await setupServiceLocator();
   final preferences = getIt<AppPreferencesController>();
+  await getIt<OAuthDeepLinkService>().start();
   runApp(SocialPostApp(router: router, preferences: preferences));
 }

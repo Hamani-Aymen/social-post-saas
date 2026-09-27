@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_post_saas/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/deeplink/oauth_deep_link_service.dart';
 import '../../../core/design/app_spacing.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/networking/api_client.dart';
@@ -41,6 +42,10 @@ class _ConnectScreenState extends State<ConnectScreen> {
       if (!launched) {
         setState(() => _error = l10n.couldNotOpenBrowser);
         return;
+      }
+      if (getIt.isRegistered<OAuthDeepLinkService>()) {
+        getIt<OAuthDeepLinkService>().clearLastError();
+        getIt<OAuthDeepLinkService>().clearSessionRequiredFlag();
       }
       AppAlerts.showInfo(context, l10n.facebookOAuthOpenedHint);
     } on DioException catch (e) {
@@ -120,12 +125,27 @@ class _ConnectScreenState extends State<ConnectScreen> {
     }
   }
 
+  String? _oauthErrorMessage(AppLocalizations l10n) {
+    if (!getIt.isRegistered<OAuthDeepLinkService>()) return null;
+    final oauth = getIt<OAuthDeepLinkService>();
+    if (oauth.sessionRequiredAfterDiscard) {
+      return l10n.oauthSessionRequired;
+    }
+    final reason = oauth.lastErrorReason;
+    if (reason == null) return null;
+    return l10n.errorGeneric;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<ActivePageCubit, ConnectedPage?>(
-      builder: (context, activePage) {
-        return ListView(
+    final oauthService =
+        getIt.isRegistered<OAuthDeepLinkService>() ? getIt<OAuthDeepLinkService>() : null;
+    Widget child = BlocBuilder<ActivePageCubit, ConnectedPage?>(
+          builder: (context, activePage) {
+            final oauthHint =
+                oauthService != null ? _oauthErrorMessage(l10n) : null;
+            return ListView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -167,6 +187,18 @@ class _ConnectScreenState extends State<ConnectScreen> {
                     : Text(l10n.connectPageButton),
               ),
             ],
+            if (oauthHint != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                oauthHint,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              FilledButton.tonal(
+                onPressed: _loading ? null : _connectWithFacebook,
+                child: Text(l10n.oauthReconnectCta),
+              ),
+            ],
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -190,8 +222,15 @@ class _ConnectScreenState extends State<ConnectScreen> {
               ),
             ],
           ],
+            );
+          },
         );
-      },
-    );
+    if (oauthService != null) {
+      return ListenableBuilder(
+        listenable: oauthService,
+        builder: (context, _) => child,
+      );
+    }
+    return child;
   }
 }
