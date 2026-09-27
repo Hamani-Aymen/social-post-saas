@@ -11,6 +11,7 @@ import '../../../core/widgets/app_feedback.dart';
 import '../domain/entities/conversation.dart';
 import '../domain/use_cases/get_messages_use_case.dart';
 import '../domain/use_cases/reply_to_conversation_use_case.dart';
+import '../data/inbox_realtime_service.dart';
 import '../domain/use_cases/update_conversation_use_case.dart';
 
 class ConversationThreadScreen extends StatefulWidget {
@@ -40,11 +41,17 @@ class _ConversationThreadScreenState extends State<ConversationThreadScreen> {
   @override
   void initState() {
     super.initState();
+    if (getIt.isRegistered<InboxRealtimeService>()) {
+      getIt<InboxRealtimeService>().reloadOpenThread = _load;
+    }
     _load();
   }
 
   @override
   void dispose() {
+    if (getIt.isRegistered<InboxRealtimeService>()) {
+      getIt<InboxRealtimeService>().reloadOpenThread = null;
+    }
     _replyController.dispose();
     _scrollController.dispose();
     super.dispose();

@@ -9,15 +9,45 @@ import '../../../core/design/app_spacing.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/networking/api_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/western_digits.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../integrations/domain/entities/page.dart';
 import '../../integrations/presentation/active_page_cubit.dart';
+import '../data/inbox_realtime_client.dart';
+import '../data/inbox_realtime_service.dart';
 import '../domain/use_cases/list_conversations_use_case.dart';
 import '../domain/use_cases/simulate_incoming_message_use_case.dart';
 import 'inbox_cubit.dart';
 
-class InboxScreen extends StatelessWidget {
+class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
+
+  @override
+  State<InboxScreen> createState() => _InboxScreenState();
+}
+
+class _InboxScreenState extends State<InboxScreen> {
+  InboxRealtimeConnectionState _realtimeState =
+      InboxRealtimeConnectionState.disconnected;
+  @override
+  void initState() {
+    super.initState();
+    if (!getIt.isRegistered<InboxRealtimeService>()) return;
+    final realtime = getIt<InboxRealtimeService>();
+    _realtimeState = realtime.connectionState;
+    realtime.onConnectionStateChanged = (state) {
+      if (!mounted) return;
+      setState(() => _realtimeState = state);
+    };
+  }
+
+  @override
+  void dispose() {
+    if (getIt.isRegistered<InboxRealtimeService>()) {
+      getIt<InboxRealtimeService>().reloadInbox = null;
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,20 +56,28 @@ class InboxScreen extends StatelessWidget {
         final cubit = InboxCubit(getIt<ListConversationsUseCase>());
         final page = context.read<ActivePageCubit>().state;
         cubit.load(pageId: page?.id);
+        if (getIt.isRegistered<InboxRealtimeService>()) {
+          getIt<InboxRealtimeService>().reloadInbox = () async {
+            final activePage = getIt<ActivePageCubit>().state;
+            await cubit.load(pageId: activePage?.id);
+          };
+        }
         return cubit;
       },
       child: BlocListener<ActivePageCubit, ConnectedPage?>(
         listener: (context, page) {
           context.read<InboxCubit>().load(pageId: page?.id);
         },
-        child: const _InboxView(),
+        child: _InboxView(realtimeState: _realtimeState),
       ),
     );
   }
 }
 
 class _InboxView extends StatelessWidget {
-  const _InboxView();
+  const _InboxView({required this.realtimeState});
+
+  final InboxRealtimeConnectionState realtimeState;
 
   Future<void> _simulate(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -64,10 +102,34 @@ class _InboxView extends StatelessWidget {
     }
   }
 
+  Widget? _realtimeBanner(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (realtimeState == InboxRealtimeConnectionState.disabled) {
+      return MaterialBanner(
+        content: Text(l10n.liveUpdatesUnavailable),
+        actions: [
+          TextButton(
+            onPressed: () =>
+                ScaffoldMessenger.of(context).hideCurrentMaterialBanner(),
+            child: Text(l10n.retry),
+          ),
+        ],
+      );
+    }
+    if (realtimeState == InboxRealtimeConnectionState.connecting) {
+      return MaterialBanner(
+        content: Text(l10n.connectingRealtime),
+        actions: const [SizedBox.shrink()],
+      );
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final semantic = AppSemanticColors.of(context);
+    final banner = _realtimeBanner(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -92,7 +154,7 @@ class _InboxView extends StatelessWidget {
           }
           return BlocBuilder<InboxCubit, InboxState>(
             builder: (context, state) {
-              return switch (state) {
+              final listBody = switch (state) {
                 InboxInitial() || InboxLoading() => const AppSkeletonList(),
                 InboxFailure(:final message, :final offline) => AppErrorView(
                     message: offline ? l10n.offlineTitle : message,
@@ -152,19 +214,36 @@ class _InboxView extends StatelessWidget {
                                 subtitle: Text(c.status),
                                 trailing: c.unreadCount > 0
                                     ? Badge(
-                                        label: Text('${c.unreadCount}'),
+                                        label: Text(
+                                          formatWesternCount(c.unreadCount),
+                                        ),
                                         backgroundColor: semantic.unread,
                                       )
                                     : null,
-                                onTap: () => context.push(
-                                  '/inbox/${c.id}',
-                                  extra: c.customerName,
-                                ),
+                                onTap: () async {
+                                  await context.push(
+                                    '/inbox/${c.id}',
+                                    extra: c.customerName,
+                                  );
+                                  if (!context.mounted) return;
+                                  await context
+                                      .read<InboxCubit>()
+                                      .load(pageId: page.id);
+                                },
                               );
                             },
                           ),
                   ),
               };
+
+              if (banner == null) return listBody;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  banner,
+                  Expanded(child: listBody),
+                ],
+              );
             },
           );
         },
