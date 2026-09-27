@@ -14,6 +14,7 @@ describe('ReceiveIncomingMessageUseCase', () => {
   let messages: jest.Mocked<MessageRepository>;
   let pages: jest.Mocked<PageRepository>;
   let facebook: jest.Mocked<FacebookPort>;
+  let inboxRealtime: { publishInboxInvalidation: jest.Mock };
 
   const page = new Page(
     'page-uuid',
@@ -58,10 +59,19 @@ describe('ReceiveIncomingMessageUseCase', () => {
       resolveCustomerName: jest.fn().mockResolvedValue('Amina B.'),
       subscribePageMessages: jest.fn(),
     };
-    useCase = new ReceiveIncomingMessageUseCase(conversations, messages, pages, facebook);
+    inboxRealtime = {
+      publishInboxInvalidation: jest.fn().mockResolvedValue(undefined),
+    };
+    useCase = new ReceiveIncomingMessageUseCase(
+      conversations,
+      messages,
+      pages,
+      facebook,
+      inboxRealtime,
+    );
   });
 
-  it('stores a new inbound message', async () => {
+  it('stores a new inbound message and emits realtime to retained page.userId', async () => {
     const result = await useCase.execute({
       platformPageId: 'platform-page-1',
       customerPsid: 'psid_9',
@@ -75,10 +85,17 @@ describe('ReceiveIncomingMessageUseCase', () => {
       expect(result.value.stored).toBe(true);
       expect(messages.save).toHaveBeenCalledTimes(1);
       expect(conversations.save).toHaveBeenCalledTimes(1);
+      expect(inboxRealtime.publishInboxInvalidation).toHaveBeenCalledWith(
+        expect.objectContaining({
+          recipientUserIds: ['user-1'],
+          conversationId: result.value.conversationId,
+          messageId: result.value.messageId,
+        }),
+      );
     }
   });
 
-  it('dedupes by metaMessageId', async () => {
+  it('does not emit when duplicate', async () => {
     messages.findByMetaMessageId.mockResolvedValue(
       new Message('m1', 'c1', 'IN', 'Bonjour', 'mid_1', new Date(), new Date()),
     );
@@ -97,6 +114,22 @@ describe('ReceiveIncomingMessageUseCase', () => {
       expect(result.value.reason).toBe('duplicate');
     }
     expect(messages.save).not.toHaveBeenCalled();
+    expect(inboxRealtime.publishInboxInvalidation).not.toHaveBeenCalled();
+  });
+
+  it('realtime failure after save does not fail use case', async () => {
+    inboxRealtime.publishInboxInvalidation.mockRejectedValue(new Error('socket down'));
+    const result = await useCase.execute({
+      platformPageId: 'platform-page-1',
+      customerPsid: 'psid_9',
+      text: 'Bonjour',
+      metaMessageId: 'mid_rt',
+      timestamp: new Date(),
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.stored).toBe(true);
+    }
   });
 
   it('always runs dedupe lookup for empty metaMessageId (non-empty text)', async () => {

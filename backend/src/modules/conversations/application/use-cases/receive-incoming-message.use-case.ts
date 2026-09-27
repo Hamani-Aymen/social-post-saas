@@ -15,6 +15,7 @@ import {
   MESSAGE_REPOSITORY,
   MessageRepository,
 } from '../../domain/repositories/conversation.repository';
+import { INBOX_REALTIME_PORT, InboxRealtimePort } from '../ports/inbox-realtime.port';
 
 export interface ReceiveIncomingMessageInput {
   platformPageId: string;
@@ -35,6 +36,8 @@ export interface ReceiveIncomingMessageOutput {
 /**
  * Persist a real Messenger inbound message (webhook path).
  * Always returns ok — Meta retries on non-2xx; callers should still HTTP 200.
+ * Realtime emit (ADR-013): only after messageRepository.save when stored===true;
+ * recipient = retained page.userId (D-R1 — no second Page lookup).
  */
 @Injectable()
 export class ReceiveIncomingMessageUseCase implements UseCase<
@@ -52,6 +55,8 @@ export class ReceiveIncomingMessageUseCase implements UseCase<
     private readonly pageRepository: PageRepository,
     @Inject(FACEBOOK_PORT)
     private readonly facebook: FacebookPort,
+    @Inject(INBOX_REALTIME_PORT)
+    private readonly inboxRealtime: InboxRealtimePort,
   ) {}
 
   async execute(input: ReceiveIncomingMessageInput): Promise<Result<ReceiveIncomingMessageOutput>> {
@@ -75,6 +80,9 @@ export class ReceiveIncomingMessageUseCase implements UseCase<
       this.logger.warn(`Incoming message for unknown page ${input.platformPageId} — ignored`);
       return ok({ stored: false, reason: 'page_not_found' });
     }
+
+    // Retain for emit — do not re-query Page (D-R1 / ADR-013 A5).
+    const recipientUserId = page.userId;
 
     const customerName = await this.facebook.resolveCustomerName(
       page.accessToken,
@@ -114,6 +122,20 @@ export class ReceiveIncomingMessageUseCase implements UseCase<
       sentAt,
     );
     await this.messageRepository.save(message);
+
+    try {
+      await this.inboxRealtime.publishInboxInvalidation({
+        recipientUserIds: [recipientUserId],
+        conversationId: conversation.id,
+        messageId: message.id,
+      });
+    } catch (e) {
+      this.logger.warn(
+        `inbox realtime non-fatal conversationId=${conversation.id}: ${
+          e instanceof Error ? e.message : 'unknown'
+        }`,
+      );
+    }
 
     return ok({
       stored: true,
