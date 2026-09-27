@@ -315,6 +315,8 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-27 | Batch-02 ChatGPT+Claude | **PASS**; ChatGPT P2 encoding evidence cleaned (production builder exact strings + renamed platform I7); Claude DI contract note + G9 `bindSession` co-location note |
 | 2026-09-27 | Batch-03 ChatGPT+Claude | **CHANGES REQUIRED** absorbed: P1 `DioFailureContext` (no URL video inference); P2 remove unreachable switch-confirm; CLEAR-MEDIA create UX ≠ D-47; message pins + timeout unit tests |
 | 2026-09-27 | Batch-03 re-review | Independent Nest message literals in tests; FR/AR `liveUpdatesUnavailable`/`connectingRealtime`; clear-dialog uses `clearMedia`; APP-FAILURE-EDIT + APP-FAILURE-MSG REPO cites |
+| 2026-09-27 | Batch-03 ChatGPT | **APPROVED / PASS** (deferred: D-47/10222, G6 ARB/suite, APP-FAILURE-EDIT KNOWN LIMITATION, Nest codes residual) |
+| 2026-09-27 | Export hygiene | `FILES_TRACKED` = non-empty delta vs `develop...HEAD` (or dirty WT); not merely “in git index” |
 | — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `NOT VERIFIED` |
 | — | G6 Flutter full + `build_release.ps1` | `PENDING` |
