@@ -19,8 +19,10 @@ import '../../features/posts/domain/use_cases/update_post_use_case.dart';
 import '../../features/posts/domain/use_cases/upload_media_use_case.dart';
 import '../../features/posts/presentation/post_editor_screen.dart';
 import '../../features/posts/presentation/post_list_screen.dart';
+import '../deeplink/oauth_deep_link_host.dart';
 import '../di/service_locator.dart';
 import '../storage/session_notifier.dart';
+import '../../features/inbox/presentation/inbox_realtime_lifecycle.dart';
 import 'app_shell.dart';
 
 BlocProvider<AuthCubit> _authCubitProvider({required Widget child}) {
@@ -37,9 +39,13 @@ BlocProvider<AuthCubit> _authCubitProvider({required Widget child}) {
 
 Widget _withShellProviders({required Widget child}) {
   return _authCubitProvider(
-    child: BlocProvider.value(
-      value: getIt<ActivePageCubit>()..refresh(),
-      child: child,
+    child: OAuthDeepLinkHost(
+      child: InboxRealtimeLifecycle(
+        child: BlocProvider.value(
+          value: getIt<ActivePageCubit>()..refresh(),
+          child: child,
+        ),
+      ),
     ),
   );
 }
@@ -66,8 +72,9 @@ GoRouter createAppRouter(SessionNotifier sessionNotifier) {
     routes: [
       GoRoute(
         path: '/login',
-        builder: (context, state) =>
-            _authCubitProvider(child: const LoginScreen()),
+        builder: (context, state) => _authCubitProvider(
+          child: const OAuthDeepLinkHost(child: LoginScreen()),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
