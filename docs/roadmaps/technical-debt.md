@@ -66,6 +66,7 @@ Items here were discovered during code reviews, implementation sessions, or arch
 - **Severity**: Medium (rare in v1 max-1 UI; schema allows it)
 - **Description**: Multiple users may `CONNECTED` the same `platformPageId`. Webhook uses `findFirst` without `orderBy` — arbitrary tenant selection. SPS-42 does not fix.
 - **Owner-acked residual** + **future product:** All CONNECTED local pages for that Meta Page should receive the inbound message and may reply (Messenger-like), not pick one winner. Sketch in [`SPS-42-w1-6-subscribed-apps-verification.md`](../ai/SPS-42-w1-6-subscribed-apps-verification.md) §7 R1.
+- **SPS-76 / D-R1 (2026-09-26):** Realtime emit recipients = retained persist-winner `Page.userId` only (cardinality 0..1). Fan-out tests **NOT APPLICABLE** until this debt is implemented. See [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) and [`SPS-76-first-seller-enrichment-verification.md`](../ai/SPS-76-first-seller-enrichment-verification.md).
 - **When**: Follow-up ticket after SPS-42 ships; may need ADR for dedupe/`metaMessageId` semantics under fan-out.
 - **Files**: [`prisma-page.repository.ts`](../../backend/src/modules/integrations/infrastructure/prisma-page.repository.ts) (`findByPlatformPageId`); [`receive-incoming-message.use-case.ts`](../../backend/src/modules/conversations/application/use-cases/receive-incoming-message.use-case.ts)
 
