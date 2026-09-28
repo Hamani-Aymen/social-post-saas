@@ -44,7 +44,12 @@ class _InboxScreenState extends State<InboxScreen> {
   @override
   void dispose() {
     if (getIt.isRegistered<InboxRealtimeService>()) {
-      getIt<InboxRealtimeService>().reloadInbox = null;
+      final realtime = getIt<InboxRealtimeService>();
+      realtime.reloadInbox = null;
+      // Drop only our callback if it is still installed.
+      if (realtime.onConnectionStateChanged != null) {
+        realtime.onConnectionStateChanged = null;
+      }
     }
     super.dispose();
   }
@@ -111,7 +116,7 @@ class _InboxView extends StatelessWidget {
           TextButton(
             onPressed: () =>
                 ScaffoldMessenger.of(context).hideCurrentMaterialBanner(),
-            child: Text(l10n.retry),
+            child: Text(MaterialLocalizations.of(context).closeButtonLabel),
           ),
         ],
       );
