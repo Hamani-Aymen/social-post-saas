@@ -20,9 +20,7 @@ describe('dellali OAuth callback URI builder', () => {
       'unknown',
     ] as const) {
       const uri = buildDellaliOAuthCallbackUri({ status: 'error', reason });
-      expect(uri).toBe(
-        `${DELLALI_OAUTH_APP_CALLBACK}?status=error&reason=${reason}`,
-      );
+      expect(uri).toBe(`${DELLALI_OAUTH_APP_CALLBACK}?status=error&reason=${reason}`);
       expect(parseDellaliOAuthCallbackUri(uri)).toEqual({ status: 'error', reason });
     }
   });
@@ -51,9 +49,7 @@ describe('dellali OAuth callback URI builder', () => {
     const url = new URL(DELLALI_OAUTH_APP_CALLBACK);
     url.searchParams.set('status', 'error');
     url.searchParams.set('reason', rawReason);
-    expect(url.toString()).toBe(
-      'dellali://oauth/callback?status=error&reason=a+b%26c%3Dd',
-    );
+    expect(url.toString()).toBe('dellali://oauth/callback?status=error&reason=a+b%26c%3Dd');
     expect(url.searchParams.get('reason')).toBe(rawReason);
     // Closed enum: encoded unknown reason still rejects at parser.
     expect(parseDellaliOAuthCallbackUri(url.toString())).toBeNull();
