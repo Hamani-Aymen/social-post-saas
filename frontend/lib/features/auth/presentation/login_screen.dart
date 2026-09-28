@@ -31,14 +31,16 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final oauthService = getIt.isRegistered<OAuthDeepLinkService>()
+        ? getIt<OAuthDeepLinkService>()
+        : null;
 
-    return BlocBuilder<AuthCubit, AuthState>(
+    Widget authBody = BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
         final loading = state is AuthLoading;
         final error = state is AuthFailure ? state.message : null;
-        final oauthSessionRequired = getIt.isRegistered<OAuthDeepLinkService>()
-            ? getIt<OAuthDeepLinkService>().sessionRequiredAfterDiscard
-            : false;
+        final oauthSessionRequired =
+            oauthService?.sessionRequiredAfterDiscard ?? false;
 
         Widget form = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,5 +162,13 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       },
     );
+
+    if (oauthService != null) {
+      return ListenableBuilder(
+        listenable: oauthService,
+        builder: (context, _) => authBody,
+      );
+    }
+    return authBody;
   }
 }
