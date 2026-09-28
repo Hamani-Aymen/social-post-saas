@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../../core/config/api_config.dart';
@@ -13,6 +14,10 @@ enum InboxRealtimeConnectionState {
 }
 
 /// Socket.IO client for `/inbox` namespace (ADR-013).
+///
+/// Library auto-reconnect is **disabled**. Unexpected disconnects notify
+/// [onUnexpectedDisconnect] so [InboxRealtimeService] can reconnect with a
+/// freshly read JWT (ADR: reconnect auth uses current session token).
 class InboxRealtimeClient {
   InboxRealtimeClient();
 
@@ -20,28 +25,43 @@ class InboxRealtimeClient {
   InboxRealtimeConnectionState _state = InboxRealtimeConnectionState.disconnected;
   bool _manualDisconnect = false;
   bool _suspended = false;
+  bool _suppressUnexpectedDisconnect = false;
 
   InboxRealtimeConnectionState get state => _state;
 
   void Function(InboxRealtimeConnectionState state)? onStateChanged;
   RealtimeEventHandler? onInboxMessage;
 
+  /// Fired after a non-manual, non-disabled, non-suspended disconnect so the
+  /// service can reconnect with a current token.
+  void Function()? onUnexpectedDisconnect;
+
+  /// When true, [connect] skips Socket.IO (unit tests only).
+  @visibleForTesting
+  bool debugSkipNetwork = false;
+
+  /// Last token passed to [connect] (unit tests).
+  @visibleForTesting
+  String? debugLastConnectToken;
+
   Future<void> connect({required String token}) async {
     if (_state == InboxRealtimeConnectionState.disabled) return;
     _manualDisconnect = false;
     await disconnect(clearDisabled: false);
 
+    debugLastConnectToken = token;
     _setState(InboxRealtimeConnectionState.connecting);
+
+    if (debugSkipNetwork) {
+      _setState(InboxRealtimeConnectionState.connected);
+      return;
+    }
 
     final socket = io.io(
       '${ApiConfig.wsOrigin}/inbox',
       io.OptionBuilder()
           .setTransports(['websocket'])
-          .enableReconnection()
-          .setReconnectionAttempts(8)
-          .setReconnectionDelay(1000)
-          .setReconnectionDelayMax(5000)
-          .setRandomizationFactor(0.5)
+          .disableReconnection()
           .setTimeout(20000)
           .setAuth({'token': token})
           .build(),
@@ -52,31 +72,22 @@ class InboxRealtimeClient {
       _setState(InboxRealtimeConnectionState.connected);
     });
 
-    socket.onReconnect((_) {
-      logger.d('Inbox WS reconnected');
-      _setState(InboxRealtimeConnectionState.connected);
-    });
+    socket.onDisconnect((_) => _onSocketDisconnect());
 
-    socket.onReconnectAttempt((_) {
-      if (_state != InboxRealtimeConnectionState.disabled) {
-        _setState(InboxRealtimeConnectionState.connecting);
-      }
-    });
-
-    socket.onDisconnect((_) {
-      if (_manualDisconnect || _state == InboxRealtimeConnectionState.disabled) {
-        _setState(InboxRealtimeConnectionState.disconnected);
-      } else if (!_suspended) {
-        _setState(InboxRealtimeConnectionState.connecting);
-      }
-    });
-
+    // Handshake / transport failures (Manager-level).
     socket.onConnectError((data) {
-      if (_isRealtimeDisabled(data)) {
-        _disableAutoReconnect(socket);
-        return;
-      }
+      if (_handleServerSignal(data, socket)) return;
       logger.w('Inbox WS connect_error: $data');
+      if (!_manualDisconnect && !_suspended) {
+        _setState(InboxRealtimeConnectionState.connecting);
+        onUnexpectedDisconnect?.call();
+      }
+    });
+
+    // Nest gateway post-connect signals: client.emit('error', { code }).
+    socket.on('error', (data) {
+      if (_handleServerSignal(data, socket)) return;
+      logger.w('Inbox WS error: $data');
     });
 
     socket.on('inbox.message.v1', (data) {
@@ -89,34 +100,91 @@ class InboxRealtimeClient {
     socket.connect();
   }
 
-  bool _isRealtimeDisabled(Object? data) {
-    if (data is Map && data['code'] == 'realtime_disabled') return true;
-    if (data is String && data.contains('realtime_disabled')) return true;
+  void _onSocketDisconnect() {
+    if (_suppressUnexpectedDisconnect ||
+        _manualDisconnect ||
+        _state == InboxRealtimeConnectionState.disabled) {
+      if (_state != InboxRealtimeConnectionState.disabled) {
+        _setState(InboxRealtimeConnectionState.disconnected);
+      }
+      return;
+    }
+    if (_suspended) {
+      _setState(InboxRealtimeConnectionState.disconnected);
+      return;
+    }
+    _setState(InboxRealtimeConnectionState.connecting);
+    onUnexpectedDisconnect?.call();
+  }
+
+  /// Returns true when the signal was handled (disabled / auth_failed).
+  bool _handleServerSignal(Object? data, io.Socket? socket) {
+    if (_isCode(data, 'realtime_disabled')) {
+      _enterDisabled(socket);
+      return true;
+    }
+    if (_isCode(data, 'auth_failed')) {
+      // Mark intentional tear-down so a late async 'disconnect' does not
+      // fire a second onUnexpectedDisconnect (race vs suppress flag).
+      _manualDisconnect = true;
+      _suppressUnexpectedDisconnect = true;
+      try {
+        if (socket != null) {
+          _tearDownSocket(socket);
+        } else {
+          _socket = null;
+        }
+        _setState(InboxRealtimeConnectionState.disconnected);
+      } finally {
+        _suppressUnexpectedDisconnect = false;
+      }
+      if (!_suspended) {
+        onUnexpectedDisconnect?.call();
+      }
+      return true;
+    }
     return false;
   }
 
-  void _disableAutoReconnect(io.Socket socket) {
+  bool _isCode(Object? data, String code) {
+    if (data is Map && data['code'] == code) return true;
+    if (data is String && data.contains(code)) return true;
+    return false;
+  }
+
+  void _enterDisabled(io.Socket? socket) {
     logger.i('Inbox realtime disabled by server');
+    _manualDisconnect = true;
+    _suppressUnexpectedDisconnect = true;
+    try {
+      if (socket != null) {
+        _tearDownSocket(socket);
+      } else {
+        _socket = null;
+      }
+      _setState(InboxRealtimeConnectionState.disabled);
+    } finally {
+      _suppressUnexpectedDisconnect = false;
+    }
+  }
+
+  void _tearDownSocket(io.Socket socket) {
     socket.io.options?['reconnection'] = false;
     socket.disconnect();
-    _socket = null;
-    _setState(InboxRealtimeConnectionState.disabled);
+    if (identical(_socket, socket)) {
+      _socket = null;
+    }
   }
 
   void suspendReconnect() {
     _suspended = true;
     final socket = _socket;
     if (socket != null) {
-      socket.io.options?['reconnection'] = false;
+      _manualDisconnect = true;
       socket.disconnect();
+      _socket = null;
     }
     _setState(InboxRealtimeConnectionState.disconnected);
-  }
-
-  Future<void> resumeReconnect({required String token}) async {
-    _suspended = false;
-    if (_state == InboxRealtimeConnectionState.disabled) return;
-    await connect(token: token);
   }
 
   Future<void> disconnect({bool clearDisabled = true}) async {
@@ -131,6 +199,16 @@ class InboxRealtimeClient {
       _setState(InboxRealtimeConnectionState.disconnected);
     }
   }
+
+  /// Test seam: run the same handler path as `socket.on('error', …)`.
+  @visibleForTesting
+  void debugEmitServerError(Object data) {
+    _handleServerSignal(data, _socket);
+  }
+
+  /// Test seam: late async disconnect after intentional tear-down.
+  @visibleForTesting
+  void debugSimulateDisconnectEvent() => _onSocketDisconnect();
 
   void _setState(InboxRealtimeConnectionState next) {
     if (_state == next) return;
