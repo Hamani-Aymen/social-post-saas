@@ -203,13 +203,16 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | Mid-session expiry disconnect | Nest timer suite incomplete | `PENDING` |
 | Expiry timer cleared on disconnect | Nest timer suite incomplete | `PENDING` |
 | Shared AuthJwtVerifier HTTP + WS | `AuthJwtVerifier` + `JwtStrategy` delegate; unit tests | `PASS` |
-| Reconnect rejects stale token | — | `PENDING` |
+| Reconnect rejects stale token | Auto-reconnect off; service re-reads `TokenStorage` before each connect (unit: token A→B on unexpected disconnect) | `PASS` (reread path unit); Nest handshake reject still G6 |
 | Room = validated user.id only | — | `PENDING` |
 | User A cannot receive User B event | — | `PENDING` |
 | Token absent from logs / query | Code review: `auth.token` only | `PASS` |
-| Disabled → `realtime_disabled`; REST OK | Gateway + env boot tests partial | `PENDING` |
-| Flutter no reconnect loop when disabled | — | `PENDING` |
-| Logout prevents reconnect | — | `PENDING` |
+| Disabled → `realtime_disabled`; REST OK | Handler unit: `_handleServerSignal` → `disabled` + late disconnect suppressed; **REPO:** `socket.on('error')` wired in `connect()`. Live Socket.IO post-connect delivery | `PASS` (handler unit + REPO wire); event delivery `NOT VERIFIED` until G7 |
+| Flutter no reconnect loop when disabled | Handler unit: unexpected count stays 0 after disabled + simulated late disconnect | `PASS` (handler unit); live loop `NOT VERIFIED` until G7 |
+| Logout prevents reconnect | `_sessionGeneration` after logout; in-flight `readToken` aborted (unit) | `PASS` (unit) |
+| Reconnect uses current token | Library auto-reconnect disabled; service reconnect reads `TokenStorage`; unit proves token B used after storage change | `PASS` (unit reread) |
+| auth_failed late-disconnect race | `_manualDisconnect=true` on auth_failed; unit: second simulated disconnect does not double-fire unexpected | `PASS` (unit) |
+| Reconnect timing (ADR-013) | Manual scheduler: backo2-compatible delay (base 1s, max 5s, factor 2, jitter 0.5), max 8, single pending Timer | `PASS` (unit delay bounds + coalesce) |
 
 ---
 
@@ -317,6 +320,8 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-27 | Batch-03 re-review | Independent Nest message literals in tests; FR/AR `liveUpdatesUnavailable`/`connectingRealtime`; clear-dialog uses `clearMedia`; APP-FAILURE-EDIT + APP-FAILURE-MSG REPO cites |
 | 2026-09-27 | Batch-03 ChatGPT | **APPROVED / PASS** (deferred: D-47/10222, G6 ARB/suite, APP-FAILURE-EDIT KNOWN LIMITATION, Nest codes residual) |
 | 2026-09-27 | Export hygiene | `FILES_TRACKED` = non-empty delta vs `develop...HEAD` (or dirty WT); not merely “in git index” |
+| 2026-09-27 | Batch-04 Claude re-review | auth_failed late-disconnect race fixed (`_manualDisconnect`); disabled/auth handler tests via `_handleServerSignal`; ledger honest (handler PASS, live delivery NOT VERIFIED/G7); ADR-013 reconnect = manual backoff |
+| 2026-09-28 | Batch-04 ChatGPT+Claude | Manual reconnect matches ADR backo2 timing (jitter 0.5); single pending Timer; token A→B reread unit; ledger evidence tightened |
 | — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `NOT VERIFIED` |
 | — | G6 Flutter full + `build_release.ps1` | `PENDING` |

@@ -69,16 +69,23 @@ Same token set/semantics as `VIDEO_PUBLISH_ENABLED` (`true`/`1`/`false`/`0`; uns
 
 ### Client reconnect (finite)
 
+Socket.IO **library** auto-reconnect is **disabled** (`disableReconnection()`)
+so every reconnect re-reads the **current** JWT from `TokenStorage` (stale
+auth-blob fix). Timing is owned by `InboxRealtimeService` and matches the
+frozen Socket.IO Manager / backo2 contract:
+
 ```text
-reconnection: true
-reconnectionAttempts: 8
-reconnectionDelay: 1000
+maxAttempts: 8
+reconnectionDelay (base): 1000
 reconnectionDelayMax: 5000
-randomizationFactor: 0.5
-timeout: 20000
+factor: 2                          // exponential
+randomizationFactor (jitter): 0.5  // backo2 ±deviation
+timeout: 20000                     // Socket.IO connect timeout
 ```
 
-Logout: dispose subscription, disconnect, clear reconnect, no auto-reconnect. Reconnect auth uses **current** session token (forceNew / auth update per package — never assume a new socket object alone refreshes auth).
+At most **one** delayed retry is scheduled per session generation (coalesced).
+`realtime_disabled` → terminal client `disabled` (no further auto reconnect).
+Logout: cancel pending retry, bump session generation, disconnect, clear callbacks.
 
 ### CORS / TLS
 
