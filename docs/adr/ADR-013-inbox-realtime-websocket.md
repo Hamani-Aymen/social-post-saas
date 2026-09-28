@@ -85,7 +85,13 @@ timeout: 20000                     // Socket.IO connect timeout
 
 At most **one** delayed retry is scheduled per session generation (coalesced).
 `realtime_disabled` → terminal client `disabled` (no further auto reconnect).
+After **8 failed** attempts the client leaves `connecting` → `disconnected`
+(`markReconnectExhausted`). `_unexpectedAttempts` resets only on a successful
+`connected` (not on `resumed`) — so each later foreground gets at most one
+more attempt until success, matching this ADR (not a fresh 8-budget per resume).
 Logout: cancel pending retry, bump session generation, disconnect, clear callbacks.
+`AppLifecycleState.resumed` must not call `connect()` when already
+`connected`/`connecting` (avoids tear-down on notification-shade / dialog resume).
 
 ### CORS / TLS
 

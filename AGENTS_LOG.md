@@ -27,6 +27,26 @@ Absorb ChatGPT+Claude Batch 04 CHANGES REQUIRED; fix Prettier on OAuth URI spec.
 
 ---
 
+## Session: 2026-09-28 — SPS-76 Batch 04 APPROVED
+
+### Goal
+
+Record ChatGPT+Claude Batch 04 PASS; absorb Claude non-blocking residuals.
+
+### Done
+
+- Disposition **APPROVED / PASS** (G1/G6/G7 WS live rows remain deferred)
+- Resume: skip `connect()` when already `connected`/`connecting`
+- ADR: exhaustion budget resets only on successful `connected` (not per-resume)
+- Ledger: live drop→reconnect `NOT VERIFIED` until G7
+- Unit: `markReconnectExhausted` only flips `connecting` → `disconnected`
+
+### Next
+
+- Batch 05 mark-read export/review
+
+---
+
 ## Session: 2026-09-27 — SPS-76 Batch 03 video re-review fixes
 
 ### Goal

@@ -160,14 +160,20 @@ class InboxRealtimeService {
         _retryTimer?.cancel();
         _retryTimer = null;
         _client.suspendReconnect();
+        return;
       case AppLifecycleState.resumed:
-        // Only resumed — inactive also fires en route to background (churn).
-        if (_sessionNotifier?.isAuthenticated ?? false) {
-          await _connectIfAuthenticated();
-          // Reload via connected-state callback only (no duplicate REST).
+        // Skip tear-down when already healthy (notification shade / permission
+        // dialogs fire resumed without a prior pause).
+        if (!(_sessionNotifier?.isAuthenticated ?? false)) return;
+        final s = _client.state;
+        if (s == InboxRealtimeConnectionState.connected ||
+            s == InboxRealtimeConnectionState.connecting) {
+          return;
         }
+        await _connectIfAuthenticated();
+        return;
       case AppLifecycleState.inactive:
-        break;
+        return;
     }
   }
 

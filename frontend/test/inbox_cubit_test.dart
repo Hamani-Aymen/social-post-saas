@@ -106,6 +106,19 @@ void main() {
     expect(unexpected, 1);
   });
 
+  test('markReconnectExhausted leaves connecting for disconnected only', () async {
+    final client = InboxRealtimeClient()..debugSkipNetwork = true;
+    await client.connect(token: 'a');
+    expect(client.state, InboxRealtimeConnectionState.connected);
+    client.markReconnectExhausted();
+    expect(client.state, InboxRealtimeConnectionState.connected);
+
+    client.debugSimulateDisconnectEvent();
+    expect(client.state, InboxRealtimeConnectionState.connecting);
+    client.markReconnectExhausted();
+    expect(client.state, InboxRealtimeConnectionState.disconnected);
+  });
+
   test('logout generation blocks in-flight connect after signOut', () async {
     final storage = _MockTokenStorage();
     final client = InboxRealtimeClient()..debugSkipNetwork = true;
