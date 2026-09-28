@@ -6,6 +6,86 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-09-27 — SPS-76 Batch 04 realtime P1/P2 fixes
+
+### Goal
+
+Absorb ChatGPT+Claude Batch 04 CHANGES REQUIRED; fix Prettier on OAuth URI spec.
+
+### Done
+
+- Prettier: single-line `expect(...).toBe(...)` in `dellali-oauth-callback.uri.spec.ts`
+- P1-1: `socket.on('error')` handles `realtime_disabled` / `auth_failed` (not only `connect_error`)
+- P1-2: disable Socket.IO auto-reconnect; service reconnects via `TokenStorage` current token
+- P1-3: `_sessionGeneration` + in-flight guard; logout aborts pending connect
+- P2: banner Close (not Retry); resume only on `resumed`; no double REST reload; clear connection callback on dispose
+- Tests: disabled signal + logout generation race
+
+### Next
+
+- Re-export Batch 04 for re-review
+
+---
+
+## Session: 2026-09-27 — SPS-76 Batch 03 video re-review fixes
+
+### Goal
+
+Absorb ChatGPT P1 (tautological pins) + P2s and Claude ARB/ledger notes.
+
+### Done
+
+- Message tests use independent Nest literals (not `kBackend*`); constants asserted to match those literals
+- FR/AR: `liveUpdatesUnavailable`, `connectingRealtime` translated
+- Clear-media confirm action uses `l10n.clearMedia` (not `saveDraft`)
+- Ledger: APP-FAILURE-MSG REPO cites; APP-FAILURE-EDIT `KNOWN LIMITATION`
+
+### Next
+
+- Batch 03 re-export for approval; then Batch 04
+
+---
+
+## Session: 2026-09-27 — SPS-76 Batch 03 video review fixes
+
+### Goal
+
+Absorb ChatGPT (CHANGES REQUIRED) + Claude Batch 03 findings.
+
+### Done
+
+- **P1:** `DioFailureContext` on `appFailureFromDio` / `userMessageFromDio`; post editor passes video vs photo at upload/publish catch sites — no `/media`/`/publish` URL heuristics for video-specific failures
+- **P2:** Removed unreachable switch-with-confirm branches; XOR = disabled opposing buttons + Clear media confirm
+- Unit tests: timeout context matrix + pinned Nest message strings (XOR / Video exceeds / unsupported video)
+- Ledger: CLEAR-MEDIA create UX independent of D-47; APP-FAILURE-CTX / APP-FAILURE-MSG rows; ARB keys already in EN/FR/AR (parity remains G6)
+
+### Next
+
+- Re-export Batch 03 for re-review
+- Batch 04+ after 03 PASS
+
+---
+
+## Session: 2026-09-27 — SPS-76 Batch 02 OAuth review PASS + P2 evidence
+
+### Goal
+
+Absorb ChatGPT + Claude Batch 02 re-review; close P2 encoding evidence-quality gap; record ledger notes.
+
+### Done
+
+- Batch 02 disposition **PASS** (device smoke stays `SPS-50-01` `PENDING` / G7)
+- Encoding: production `buildDellaliOAuthCallbackUri` exact query asserts; URLSearchParams reserved-char case renamed as platform defense-in-depth (not production-builder input) → ledger `OAUTH-URI` + `OAUTH-I7`
+- Ledger: `OAUTH-I3` contract note on `resolveSessionNotifier` await body; G9 note that `InboxRealtimeService.bindSession` co-locates with OAuth DI under D-PR
+- Export hygiene: `tmp/` gitignored; auto-classify Export-Batch (no manual tracked/untracked swap)
+
+### Next
+
+- Batch 03 video export + LLM review
+- Owner: Jira 10222; G1 runtime; G7 smokes
+
+---
+
 ## Session: 2026-09-27 — SPS-76 batch-01 doc review fixes
 
 ### Goal

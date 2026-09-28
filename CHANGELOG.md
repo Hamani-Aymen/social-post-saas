@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **SPS-76:** First-seller enrichment package — [ADR-013](docs/adr/ADR-013-inbox-realtime-websocket.md) inbox Socket.IO (`inbox.message.v1`, `AuthJwtVerifier`, `INBOX_REALTIME_ENABLED` → `realtime_disabled`), OAuth return deep link (`dellali://oauth/callback` HTML disposition A), `VIDEO_PUBLISH_DISABLED` typed publish code, Flutter `app_links` + video XOR create + realtime client + mark-read Architecture A + FR/AR/EN (D-DIGITS). Verification: [`docs/ai/SPS-76-first-seller-enrichment-verification.md`](docs/ai/SPS-76-first-seller-enrichment-verification.md).
 - **SPS-42:** Auto Page `subscribed_apps` (`messages`) on Facebook Page connect — `FacebookPort.subscribePageMessages`, real/fake adapters, `ConnectPageUseCase` (reconcile read-only + P2002 reload-verify + sanitized `SAVE_ERROR`). Contract: [`docs/ai/SPS-42-w1-6-subscribed-apps-verification.md`](docs/ai/SPS-42-w1-6-subscribed-apps-verification.md). Ops: auto preferred; manual curl fallback.
 
 ### Changed
@@ -19,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **SPS-76 / OAuth evidence (Batch 02):** Nest URI unit now asserts exact `buildDellaliOAuthCallbackUri` query strings; reserved-char encoding case labeled platform defense-in-depth (not production-builder input). `tmp/` gitignored for review dumps.
+- **SPS-76 / inbox realtime (Batch 04):** Flutter listens for Nest `error` (`realtime_disabled` / `auth_failed`); Socket.IO auto-reconnect disabled so reconnect always re-reads JWT; session-generation guard blocks post-logout connect; disabled banner uses Close not Retry; manual reconnect scheduler matches ADR-013 backo2 timing (jitter 0.5, max 8, single pending Timer).
+- **SPS-76 / video failures (Batch 03):** Flutter `AppFailure` timeout mapping uses explicit `DioFailureContext` (video vs photo) instead of `/media`/`/publish` path heuristics; unreachable media-switch confirm branches removed (Clear media = sole switch path); Nest message mapping tests use independent literals; FR/AR realtime banner strings translated; clear-media confirm uses `clearMedia` label.
 - **GraphHttpClient:** Drain timeout cleared/`unref` when in-flight requests settle before the drain window.
 - **graphNetworkError:** Non-Error `cause` values (e.g. `'ECONNRESET'`) formatted via `String(cause)`.
 - **Hygiene:** Removed accidental `backend/20260804_*` smoke media from the tree.
