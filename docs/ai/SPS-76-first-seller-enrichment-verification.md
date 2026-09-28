@@ -210,7 +210,7 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | Disabled → `realtime_disabled`; REST OK | Handler unit: `_handleServerSignal` → `disabled` + late disconnect suppressed; **REPO:** `socket.on('error')` wired in `connect()`. Live Socket.IO post-connect delivery | `PASS` (handler unit + REPO wire); event delivery `NOT VERIFIED` until G7 |
 | Flutter no reconnect loop when disabled | Handler unit: unexpected count stays 0 after disabled + simulated late disconnect | `PASS` (handler unit); live loop `NOT VERIFIED` until G7 |
 | Logout prevents reconnect | `_sessionGeneration` after logout; in-flight `readToken` aborted (unit) | `PASS` (unit) |
-| Reconnect uses current token | Library auto-reconnect disabled; service reconnect reads `TokenStorage`; unit proves token B used after storage change | `PASS` (unit reread) |
+| Reconnect uses current token | Library auto-reconnect disabled; service reconnect reads `TokenStorage`; unit proves token B used after storage change; client drop→unexpected after `connect()` (flags reset) | `PASS` (unit reread + drop path) |
 | auth_failed late-disconnect race | `_manualDisconnect=true` on auth_failed; unit: second simulated disconnect does not double-fire unexpected | `PASS` (unit) |
 | Reconnect timing (ADR-013) | Manual scheduler: backo2-compatible delay (base 1s, max 5s, factor 2, jitter 0.5), max 8, single pending Timer | `PASS` (unit delay bounds + coalesce) |
 

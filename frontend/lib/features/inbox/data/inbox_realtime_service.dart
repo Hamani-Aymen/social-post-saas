@@ -98,7 +98,10 @@ class InboxRealtimeService {
     if (_retryTimer?.isActive ?? false) return;
 
     _unexpectedAttempts++;
-    if (_unexpectedAttempts > 8) return;
+    if (_unexpectedAttempts > 8) {
+      _client.markReconnectExhausted();
+      return;
+    }
 
     final delay = debugFixedRetryDelay ??
         Duration(

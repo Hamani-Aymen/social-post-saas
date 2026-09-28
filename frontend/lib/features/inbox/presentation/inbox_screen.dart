@@ -29,25 +29,37 @@ class InboxScreen extends StatefulWidget {
 class _InboxScreenState extends State<InboxScreen> {
   InboxRealtimeConnectionState _realtimeState =
       InboxRealtimeConnectionState.disconnected;
+  bool _disabledBannerDismissed = false;
+
+  void Function(InboxRealtimeConnectionState state)? _ownedStateCallback;
+  InboxReloadCallback? _ownedReloadCallback;
+
   @override
   void initState() {
     super.initState();
     if (!getIt.isRegistered<InboxRealtimeService>()) return;
     final realtime = getIt<InboxRealtimeService>();
     _realtimeState = realtime.connectionState;
-    realtime.onConnectionStateChanged = (state) {
+    _ownedStateCallback = (state) {
       if (!mounted) return;
-      setState(() => _realtimeState = state);
+      setState(() {
+        _realtimeState = state;
+        if (state != InboxRealtimeConnectionState.disabled) {
+          _disabledBannerDismissed = false;
+        }
+      });
     };
+    realtime.onConnectionStateChanged = _ownedStateCallback;
   }
 
   @override
   void dispose() {
     if (getIt.isRegistered<InboxRealtimeService>()) {
       final realtime = getIt<InboxRealtimeService>();
-      realtime.reloadInbox = null;
-      // Drop only our callback if it is still installed.
-      if (realtime.onConnectionStateChanged != null) {
+      if (identical(realtime.reloadInbox, _ownedReloadCallback)) {
+        realtime.reloadInbox = null;
+      }
+      if (identical(realtime.onConnectionStateChanged, _ownedStateCallback)) {
         realtime.onConnectionStateChanged = null;
       }
     }
@@ -62,10 +74,11 @@ class _InboxScreenState extends State<InboxScreen> {
         final page = context.read<ActivePageCubit>().state;
         cubit.load(pageId: page?.id);
         if (getIt.isRegistered<InboxRealtimeService>()) {
-          getIt<InboxRealtimeService>().reloadInbox = () async {
+          _ownedReloadCallback = () async {
             final activePage = getIt<ActivePageCubit>().state;
             await cubit.load(pageId: activePage?.id);
           };
+          getIt<InboxRealtimeService>().reloadInbox = _ownedReloadCallback;
         }
         return cubit;
       },
@@ -73,16 +86,28 @@ class _InboxScreenState extends State<InboxScreen> {
         listener: (context, page) {
           context.read<InboxCubit>().load(pageId: page?.id);
         },
-        child: _InboxView(realtimeState: _realtimeState),
+        child: _InboxView(
+          realtimeState: _realtimeState,
+          disabledBannerDismissed: _disabledBannerDismissed,
+          onDismissDisabledBanner: () {
+            setState(() => _disabledBannerDismissed = true);
+          },
+        ),
       ),
     );
   }
 }
 
 class _InboxView extends StatelessWidget {
-  const _InboxView({required this.realtimeState});
+  const _InboxView({
+    required this.realtimeState,
+    required this.disabledBannerDismissed,
+    required this.onDismissDisabledBanner,
+  });
 
   final InboxRealtimeConnectionState realtimeState;
+  final bool disabledBannerDismissed;
+  final VoidCallback onDismissDisabledBanner;
 
   Future<void> _simulate(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -109,13 +134,13 @@ class _InboxView extends StatelessWidget {
 
   Widget? _realtimeBanner(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (realtimeState == InboxRealtimeConnectionState.disabled) {
+    if (realtimeState == InboxRealtimeConnectionState.disabled &&
+        !disabledBannerDismissed) {
       return MaterialBanner(
         content: Text(l10n.liveUpdatesUnavailable),
         actions: [
           TextButton(
-            onPressed: () =>
-                ScaffoldMessenger.of(context).hideCurrentMaterialBanner(),
+            onPressed: onDismissDisabledBanner,
             child: Text(MaterialLocalizations.of(context).closeButtonLabel),
           ),
         ],

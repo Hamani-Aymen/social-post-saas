@@ -79,6 +79,33 @@ void main() {
     expect(unexpected, 1);
   });
 
+  test('after connect, network drop schedules unexpected reconnect', () async {
+    final client = InboxRealtimeClient()..debugSkipNetwork = true;
+    var unexpected = 0;
+    client.onUnexpectedDisconnect = () => unexpected++;
+
+    await client.connect(token: 'a');
+    expect(client.state, InboxRealtimeConnectionState.connected);
+
+    client.debugSimulateDisconnectEvent();
+    expect(unexpected, 1);
+    expect(client.state, InboxRealtimeConnectionState.connecting);
+  });
+
+  test('suspend then connect clears suspended; drop still reconnects', () async {
+    final client = InboxRealtimeClient()..debugSkipNetwork = true;
+    var unexpected = 0;
+    client.onUnexpectedDisconnect = () => unexpected++;
+
+    await client.connect(token: 'a');
+    client.suspendReconnect();
+    expect(client.state, InboxRealtimeConnectionState.disconnected);
+
+    await client.connect(token: 'b');
+    client.debugSimulateDisconnectEvent();
+    expect(unexpected, 1);
+  });
+
   test('logout generation blocks in-flight connect after signOut', () async {
     final storage = _MockTokenStorage();
     final client = InboxRealtimeClient()..debugSkipNetwork = true;

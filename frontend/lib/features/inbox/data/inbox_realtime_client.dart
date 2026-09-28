@@ -46,8 +46,11 @@ class InboxRealtimeClient {
 
   Future<void> connect({required String token}) async {
     if (_state == InboxRealtimeConnectionState.disabled) return;
-    _manualDisconnect = false;
+    // disconnect() sets _manualDisconnect=true; clear flags *after* so a later
+    // network drop can still schedule unexpected reconnect.
     await disconnect(clearDisabled: false);
+    _manualDisconnect = false;
+    _suspended = false;
 
     debugLastConnectToken = token;
     _setState(InboxRealtimeConnectionState.connecting);
@@ -185,6 +188,13 @@ class InboxRealtimeClient {
       _socket = null;
     }
     _setState(InboxRealtimeConnectionState.disconnected);
+  }
+
+  /// After max reconnect attempts, leave `connecting` so UI does not spin forever.
+  void markReconnectExhausted() {
+    if (_state == InboxRealtimeConnectionState.connecting) {
+      _setState(InboxRealtimeConnectionState.disconnected);
+    }
   }
 
   Future<void> disconnect({bool clearDisabled = true}) async {
