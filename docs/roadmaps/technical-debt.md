@@ -58,6 +58,43 @@ Items here were discovered during code reviews, implementation sessions, or arch
 
 ---
 
+## Auth / Flutter session
+
+### A1 — No global Dio 401 force-logout
+
+- **Discovered**: 2026-09-29 (SPS-76 G7 smoke — Nest Inbox 401 flood until manual re-login)
+- **Severity**: Medium (friend-beta UX; Nest log noise; looks “stuck”)
+- **Description**: Access JWT only; token cleared on 401 **only** from `/auth/me`. Runtime `GET /conversations` / messages 401s do not clear session or stop retries.
+- **Owner disposition A**: Force-logout now; refresh later. Never silent password login.
+- **When**: [SPS-77](https://hamaniaymen123.atlassian.net/browse/SPS-77) (Bug — implement next). Docs: [`auth.md`](../features/auth.md) § Session expiry / 401.
+- **Files**: [`api_client.dart`](../../frontend/lib/core/networking/api_client.dart); [`auth_repository_impl.dart`](../../frontend/lib/features/auth/data/repositories/auth_repository_impl.dart); AuthCubit / inbox poll paths.
+
+### A2 — Refresh tokens not implemented
+
+- **Discovered**: 2026-09-29 (same session discussion)
+- **Severity**: Low–Medium (sellers re-login every access TTL after SPS-77; no silent renew)
+- **Description**: Nest issues access JWT only (`JWT_ACCESS_EXPIRATION`). `security.md` / `backend-nestjs.md` Phase 2 table recommend access + refresh with rotation.
+- **When**: [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78) (Story — after SPS-77). TTLs owner-TBD at Start work; may need ADR.
+- **Blocked by**: SPS-77 (failure-path floor).
+
+### A3 — No Disconnect Facebook Login (FacebookAuth uncleared)
+
+- **Discovered**: 2026-09-29 (SPS-76 / SPS-50-01 OAuth smoke — owner cleared `FacebookAuth` via Studio to re-test)
+- **Severity**: Medium (least-privilege; leftover long-lived user tokens; no seller UX)
+- **Description**: UI Disconnect only deletes a **Page**. `FacebookAuth` is upserted on OAuth and never deleted by API/client.
+- **When**: [SPS-79](https://hamaniaymen123.atlassian.net/browse/SPS-79) — `DELETE …/facebook/auth`, best-effort Graph revoke, cascade Pages, Flutter CTA EN/FR/AR.
+- **Files**: [`facebook-auth.repository.ts`](../../backend/src/modules/integrations/domain/repositories/facebook-auth.repository.ts); [`disconnect-page.use-case.ts`](../../backend/src/modules/integrations/application/use-cases/disconnect-page.use-case.ts); Connect UI.
+
+### A4 — Video feed `post_id` resolve after Graph finish (ghost)
+
+- **Discovered**: 2026-09-29 (SPS-76 G7 video smoke)
+- **Severity**: High (Meta published; Dellali 400; duplicate risk on retry)
+- **Description**: One-shot `GET /{videoId}?fields=post_id` after finish/poll; hard-coded `VIDEO_UPLOAD_BUDGETS` in adapter.
+- **When**: [SPS-80](https://hamaniaymen123.atlassian.net/browse/SPS-80) — retry + Page-feed fallback; move budgets to env; phase-specific Flutter UX (no “maybe published” primary copy).
+- **Files**: [`real-facebook.adapter.ts`](../../backend/src/modules/integrations/infrastructure/real-facebook.adapter.ts); env validation; Flutter `AppFailure` / ARB.
+
+---
+
 ## Integrations / Messenger
 
 ### R1 — Cross-tenant same Meta Page → fan-out receive (owner direction)

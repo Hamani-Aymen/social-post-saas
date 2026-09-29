@@ -38,9 +38,34 @@ State: Bloc/Cubit ([ADR-004](../adr/ADR-004-flutter-state-management-bloc.md)). 
 
 ---
 
+## Session expiry / 401 (owner disposition A — 2026-09-29)
+
+**Boot (SPS-9, unchanged):** Stored token is cleared only when `GET /auth/me` returns HTTP **401**. Transient network / 5xx failures **preserve** the token and surface an error.
+
+**Runtime (target — [SPS-77](https://hamaniaymen123.atlassian.net/browse/SPS-77)):** Any authenticated HTTP **401** (not only `/auth/me`) must:
+
+1. Clear the secure access token **once** (coalesce concurrent 401s).
+2. Disconnect inbox Socket.IO (`logoutDisconnect`).
+3. Navigate to Login (optional EN/FR/AR “session expired” copy).
+4. **Stop** automatic retries / polling for that session.
+
+| Status | Client behavior |
+| ------ | --------------- |
+| **401** | Force-logout path above |
+| **403** | Do **not** logout — permission / resource error |
+| Offline / 5xx | Do **not** clear token |
+
+**Not chosen:** Silent password re-login; lengthening `JWT_ACCESS_EXPIRATION` alone as the fix.
+
+**Later:** Access + refresh tokens with rotation = [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78). Refresh failure still uses the SPS-77 force-logout floor. Do not rewrite the v1.0 JWT model bullet below until SPS-78 is owner-scoped at Start work.
+
+**Gap today:** Dio has no global 401 handler; only `/auth/me` clears the session → Inbox can 401-flood Nest until manual logout (SPS-76 G7 residual).
+
+---
+
 ## v1.0+
 
-- No change to JWT model for app login.
+- No change to JWT model for app login (access token only) until [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78) is owner-scoped.
 - Social OAuth is separate under [`integrations.md`](./integrations.md) (platform tokens stored per user, not mixed with app JWT).
 
 ---
@@ -49,3 +74,5 @@ State: Bloc/Cubit ([ADR-004](../adr/ADR-004-flutter-state-management-bloc.md)). 
 
 - [`reference/security.md`](../reference/security.md)
 - Rate limiting on login/register (Phase 2)
+- Force-logout on 401: [SPS-77](https://hamaniaymen123.atlassian.net/browse/SPS-77)
+- Refresh tokens (later): [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78)
