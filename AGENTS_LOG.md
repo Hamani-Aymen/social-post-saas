@@ -27,6 +27,43 @@ Absorb ChatGPT+Claude Batch 04 CHANGES REQUIRED; fix Prettier on OAuth URI spec.
 
 ---
 
+## Session: 2026-09-29 — SPS-76 Batch 05 APPROVED + gen-guard widget test
+
+### Goal
+
+Record Batch 05 PASS; close Claude “fixed without evidence” gap for thread load generation.
+
+### Done
+
+- Disposition **APPROVED / PASS** (`SPS-49-01` remains `PENDING` for G6 full AC)
+- Widget: `conversation_thread_load_generation_test.dart` — slow then fast via `reloadOpenThread`
+- Ledger: `THREAD-LOAD-GEN` = `PASS` (widget)
+
+### Next
+
+- Batch 06 i18n/RTL
+
+---
+
+## Session: 2026-09-29 — SPS-76 Batch 05 mark-read review fixes
+
+### Goal
+
+Absorb ChatGPT P1 + Claude findings for SPS-49 Architecture A.
+
+### Done
+
+- P1: `PrismaConversationRepository.markRead` clears `unreadCount` only (no force `OPEN` / un-archive)
+- Thread `_load` generation guard (parity with InboxCubit WS-04h)
+- `reloadOpenThread` dispose uses `identical` ownership
+- Ledger Architecture A sequence: markRead before messages (intentional); DTO/Swagger text updated
+
+### Next
+
+- Re-export Batch 05 when owner asks; G6 widget coverage for SPS-49-01
+
+---
+
 ## Session: 2026-09-28 — SPS-76 Batch 04 APPROVED
 
 ### Goal
