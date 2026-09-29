@@ -55,10 +55,10 @@ void main() {
       });
 
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const ConversationThreadScreen(
+          home: ConversationThreadScreen(
             conversationId: 'c1',
             customerName: 'Buyer',
           ),

@@ -95,8 +95,9 @@ class OAuthDeepLinkService extends ChangeNotifier {
 
     if (!_initialLinkConsumed) {
       _initialLinkConsumed = true;
-      final initial = await (_getInitialLinkOverride != null
-          ? _getInitialLinkOverride!()
+      final getInitial = _getInitialLinkOverride;
+      final initial = await (getInitial != null
+          ? getInitial()
           : _appLinks.getInitialLink());
       if (initial != null) {
         await _enqueueOrHandle(initial.toString());
