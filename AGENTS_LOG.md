@@ -16,13 +16,14 @@ Absorb ChatGPT+Claude Batch 07 CHANGES REQUIRED (evidence integrity; no silent P
 
 - P1: Realtime matrix `G1 dependency` → Status `NOT VERIFIED` (no PASS-shaped wording)
 - Gate position: keep dated Batch-01 historical block; add **Current snapshot** (Nest 148; Flutter unit/widget list; full Flutter gate still PENDING; PR body NOT REVIEWED)
-- Claude ADR overclaim: REPO already had `resumed` skip when `connected`/`connecting`; closed Batch-04 residual with unit `WS-RESUME-SKIP`; ADR sentence kept
+- Claude ADR overclaim: REPO already had `resumed` skip when `connected`/`connecting` (`d1c59861` / lines 164–172); closed Batch-04 residual with unit `WS-RESUME-SKIP`; ADR sentence kept
 - P2: `backend-nestjs.md` documents actual `infrastructure/` / `presentation/` (+ deferred rename note)
 - P2: `frontend-flutter.md` cites `test/arb_parity_test.dart` (+ optional CLI tool)
+- Re-review: ChatGPT **APPROVED / PASS**; Claude cite request → ledger pins `inbox_realtime_service.dart:164-172` + commit `d1c59861`
 
 ### Next
 
-- Owner re-reviews Batch 07 for APPROVED; human commits when ready; G1/G6/G7/D-47 unchanged
+- Human commit / G6–G11 when owner ready; G1/G6/G7/D-47 unchanged
 
 ---
 

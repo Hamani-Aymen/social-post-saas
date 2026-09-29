@@ -239,7 +239,7 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | Reconnect uses current token | Library auto-reconnect disabled; service re-reads `TokenStorage`; unit: token A→B + connect→drop→unexpected (flags reset). **Live** `socket.onDisconnect` delivery | `PASS` (unit reread + drop path); live drop→reconnect `NOT VERIFIED` until G7 |
 | auth_failed late-disconnect race | `_manualDisconnect=true` on auth_failed; unit: second simulated disconnect does not double-fire unexpected | `PASS` (unit) |
 | Reconnect timing (ADR-013) | Manual scheduler: backo2-compatible delay (base 1s, max 5s, factor 2, jitter 0.5), max 8, single pending Timer; exhaustion → `disconnected` | `PASS` (unit delay + coalesce + exhaustion) |
-| WS-RESUME-SKIP | `resumed` must not `connect()` when already `connected`/`connecting` | `onAppLifecycle` early return; unit: `resumed while connected does not tear down socket` | `PASS` (unit) |
+| WS-RESUME-SKIP | `resumed` must not `connect()` when already `connected`/`connecting` | REPO: `inbox_realtime_service.dart` `onAppLifecycle` resumed case (lines 164–172) early-return on `connected`/`connecting` — landed `d1c59861` (2026-09-28, Batch 04 reconnect absorb); unit: `resumed while connected does not tear down socket` | `PASS` (REPO + unit) |
 
 ---
 
@@ -286,7 +286,7 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | WS-04h | Cubit generation guard | Flutter unit | `PASS` |
 | Emit after save + retained userId | Nest receive unit | `PASS` |
 | WS-05 | Smoke T2&lt;T3&lt;T5&lt;T6 | Needs G1 + live Meta | `NOT VERIFIED` |
-| WS-RESUME-SKIP | `resumed` skips `connect()` when already `connected`/`connecting` | REPO `onAppLifecycle` + unit in `inbox_cubit_test.dart` | `PASS` (unit) |
+| WS-RESUME-SKIP | `resumed` skips `connect()` when already `connected`/`connecting` | REPO `inbox_realtime_service.dart:164-172` (`d1c59861`); unit in `inbox_cubit_test.dart` | `PASS` (REPO + unit) |
 | Coalesce | Not implemented | Plan freeze | `KNOWN LIMITATION` |
 | G1 dependency | Single-instance topology proven | Runtime process evidence missing | `NOT VERIFIED` |
 
@@ -360,6 +360,7 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-29 | Batch-06 ChatGPT+Claude | **APPROVED / PASS** after absorb: `AppFailure` comment (no OAuth); wire `unreadCount` Semantics; `western_digits_test` + `arb_parity_test`; `D-DIGITS`/`UNREAD-A11Y` PASS; `SPS-48 keys/parity` + `SPS-48-02` stay PENDING (G6/G7) |
 | 2026-09-29 | Batch-06 Claude follow-up | `western_digits_test` sets `Intl.defaultLocale = 'ar'` (tearDown restore) so D-DIGITS proves locale override, not ambient-en coincidence |
 | 2026-09-29 | Batch-07 ChatGPT+Claude | **CHANGES REQUIRED** absorbed: G1 matrix row → `NOT VERIFIED`; gate-position current snapshot (Nest 148); `WS-RESUME-SKIP` unit evidence (REPO already had guard; evidence log residual closed); `backend-nestjs.md` folder names match repo; `frontend-flutter.md` cites `arb_parity_test`; PR body **NOT REVIEWED** |
+| 2026-09-29 | Batch-07 ChatGPT+Claude re-review | **APPROVED / PASS**; G1 remains `NOT VERIFIED`; G6/G7/D-47 boundaries unchanged; PR body remains NOT REVIEWED; `WS-RESUME-SKIP` REPO cite = `inbox_realtime_service.dart:164-172` (`d1c59861`, 2026-09-28) |
 | — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `NOT VERIFIED` |
 | — | G6 Flutter full + `build_release.ps1` | `PENDING` |
