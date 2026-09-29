@@ -40,12 +40,14 @@ G7  NOT VERIFIED — smoke: SPS-50-01, SPS-48-02, WS-05 (+ video Graph E2E)
 G8–G11  NOT VERIFIED
 ```
 
-### Current snapshot (Batch 07 absorb — 2026-09-29)
+### Current snapshot (Batch 07 absorb — 2026-09-29; commit gate updated after human push)
 
 ```text
 G3  PASS  (Jira 10181–10189 + ADR-013 Accepted)
  ↓
-Implementation  in working tree (agents have NOT committed; human commit gate)
+Implementation  committed + pushed on
+  feature/SPS-76-w1-enrich-first-seller-product-enrichment-oauth
+  tip SHA: 0bb93fc (synced with origin; working tree clean)
   ⚠ G1 sequencing deviation unchanged (Plan 04 before runtime topology proof)
  ↓
 G1  NOT VERIFIED  — runtime single-instance evidence still required
@@ -361,6 +363,7 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-29 | Batch-06 Claude follow-up | `western_digits_test` sets `Intl.defaultLocale = 'ar'` (tearDown restore) so D-DIGITS proves locale override, not ambient-en coincidence |
 | 2026-09-29 | Batch-07 ChatGPT+Claude | **CHANGES REQUIRED** absorbed: G1 matrix row → `NOT VERIFIED`; gate-position current snapshot (Nest 148); `WS-RESUME-SKIP` unit evidence (REPO already had guard; evidence log residual closed); `backend-nestjs.md` folder names match repo; `frontend-flutter.md` cites `arb_parity_test`; PR body **NOT REVIEWED** |
 | 2026-09-29 | Batch-07 ChatGPT+Claude re-review | **APPROVED / PASS**; G1 remains `NOT VERIFIED`; G6/G7/D-47 boundaries unchanged; PR body remains NOT REVIEWED; `WS-RESUME-SKIP` REPO cite = `inbox_realtime_service.dart:164-172` (`d1c59861`, 2026-09-28) |
+| 2026-09-29 | Human commit + push | Branch tip `0bb93fc` on `origin/feature/SPS-76-w1-enrich-first-seller-product-enrichment-oauth`; working tree clean. G6/G7 still need reconfirm against this SHA if gates run later. |
 | — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `NOT VERIFIED` |
 | — | G6 Flutter full + `build_release.ps1` | `PENDING` |

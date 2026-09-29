@@ -27,6 +27,23 @@ Absorb ChatGPT+Claude Batch 07 CHANGES REQUIRED (evidence integrity; no silent P
 
 ---
 
+## Session: 2026-09-29 — SPS-76 human commit + push recorded
+
+### Goal
+
+Record that Batches 02–07 land on remote after owner commit/push.
+
+### Done
+
+- Confirmed clean tree; tip `0bb93fc` synced with `origin/feature/SPS-76-w1-enrich-first-seller-product-enrichment-oauth`
+- Ledger current snapshot + evidence log updated (no longer “agents have NOT committed”)
+
+### Next
+
+- PR / G6 full Flutter / G1 / G7 / D-47 as owner chooses
+
+---
+
 ## Session: 2026-09-29 — SPS-76 Batch 06 i18n review absorb
 
 ### Goal
