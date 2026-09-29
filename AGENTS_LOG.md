@@ -6,6 +6,26 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-09-29 — SPS-76 Batch 07 evidence review absorb
+
+### Goal
+
+Absorb ChatGPT+Claude Batch 07 CHANGES REQUIRED (evidence integrity; no silent PASS).
+
+### Done
+
+- P1: Realtime matrix `G1 dependency` → Status `NOT VERIFIED` (no PASS-shaped wording)
+- Gate position: keep dated Batch-01 historical block; add **Current snapshot** (Nest 148; Flutter unit/widget list; full Flutter gate still PENDING; PR body NOT REVIEWED)
+- Claude ADR overclaim: REPO already had `resumed` skip when `connected`/`connecting`; closed Batch-04 residual with unit `WS-RESUME-SKIP`; ADR sentence kept
+- P2: `backend-nestjs.md` documents actual `infrastructure/` / `presentation/` (+ deferred rename note)
+- P2: `frontend-flutter.md` cites `test/arb_parity_test.dart` (+ optional CLI tool)
+
+### Next
+
+- Owner re-reviews Batch 07 for APPROVED; human commits when ready; G1/G6/G7/D-47 unchanged
+
+---
+
 ## Session: 2026-09-29 — SPS-76 Batch 06 i18n review absorb
 
 ### Goal
