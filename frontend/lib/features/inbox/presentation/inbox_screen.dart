@@ -243,11 +243,15 @@ class _InboxView extends StatelessWidget {
                                 ),
                                 subtitle: Text(c.status),
                                 trailing: c.unreadCount > 0
-                                    ? Badge(
-                                        label: Text(
-                                          formatWesternCount(c.unreadCount),
+                                    ? Semantics(
+                                        label: l10n.unreadCount(c.unreadCount),
+                                        excludeSemantics: true,
+                                        child: Badge(
+                                          label: Text(
+                                            formatWesternCount(c.unreadCount),
+                                          ),
+                                          backgroundColor: semantic.unread,
                                         ),
-                                        backgroundColor: semantic.unread,
                                       )
                                     : null,
                                 onTap: () async {
