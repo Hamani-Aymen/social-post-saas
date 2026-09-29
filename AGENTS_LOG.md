@@ -17,12 +17,13 @@ Absorb ChatGPT+Claude Batch 06 reviews; close unused-`unreadCount` a11y gap and 
 - Disposition **APPROVED / PASS** (boundaries: `SPS-48 keys/parity` → G6; `SPS-48-02` → G7)
 - P2: `AppFailure` doc comment — publish/media only (no OAuth variants)
 - Wire `Semantics(label: l10n.unreadCount(...), excludeSemantics: true)` on unread `Badge`
-- Tests: `western_digits_test.dart`, `arb_parity_test.dart`
+- Tests: `western_digits_test.dart` (`Intl.defaultLocale = 'ar'`), `arb_parity_test.dart`
 - Ledger: `D-DIGITS` + `UNREAD-A11Y` PASS; copy polish / FR NBSP noted non-blocking
+- ChatGPT: no Batch 06 re-export; proceed Batch 07
 
 ### Next
 
-- Re-export Batch 06 for confirmation paste if owner wants; then Batch 07
+- Batch 07 evidence/PR file list (no export until asked)
 
 ---
 

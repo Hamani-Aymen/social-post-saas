@@ -278,7 +278,7 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | ID | Claim | Evidence | Status |
 | -- | ----- | -------- | ------ |
 | SPS-48 keys/parity | EN/FR/AR message-key set + non-empty translations | `arb_parity_test.dart` (REPO); full `flutter gen-l10n` / suite | `PENDING` (G6) |
-| D-DIGITS | Arabic UI Western digits 0–9 for count badges | `western_digits.dart` + `western_digits_test.dart` | `PASS` (unit) |
+| D-DIGITS | Arabic UI Western digits 0–9 for count badges | `western_digits.dart` + `western_digits_test.dart` (`Intl.defaultLocale = 'ar'` then ASCII asserts) | `PASS` (unit) |
 | UNREAD-A11Y | Unread badge exposes `l10n.unreadCount` to screen readers | `inbox_screen.dart` `Semantics(label: …, excludeSemantics: true)` | `PASS` (REPO) |
 | SPS-48-02 | Arabic RTL device matrix | — | `PENDING` |
 | Golden screenshots | ADR-011 | — | `DEFERRED` |
@@ -332,6 +332,7 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-29 | Batch-05 ChatGPT+Claude | **CHANGES REQUIRED** absorbed: `markRead` no longer forces `OPEN`; thread `_load` generation guard; `reloadOpenThread` ownership; Architecture A ledger order corrected |
 | 2026-09-29 | Batch-05 ChatGPT+Claude | **APPROVED / PASS**; `SPS-49-01` stays `PENDING` until G6; `THREAD-LOAD-GEN` widget evidence added |
 | 2026-09-29 | Batch-06 ChatGPT+Claude | **APPROVED / PASS** after absorb: `AppFailure` comment (no OAuth); wire `unreadCount` Semantics; `western_digits_test` + `arb_parity_test`; `D-DIGITS`/`UNREAD-A11Y` PASS; `SPS-48 keys/parity` + `SPS-48-02` stay PENDING (G6/G7) |
+| 2026-09-29 | Batch-06 Claude follow-up | `western_digits_test` sets `Intl.defaultLocale = 'ar'` (tearDown restore) so D-DIGITS proves locale override, not ambient-en coincidence |
 | — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `NOT VERIFIED` |
 | — | G6 Flutter full + `build_release.ps1` | `PENDING` |
