@@ -41,7 +41,8 @@ export class UpdateConversationUseCase implements UseCase<
       return err(new Error('Conversation not found'));
     }
 
-    // markRead forces status OPEN and clears unread — conflicts with ARCHIVED intent.
+    // ARCHIVED + markRead in one request is rejected (conflicting intents).
+    // markRead alone clears unreadCount only — it does not change status.
     if (input.status === 'ARCHIVED' && input.markRead) {
       return err(new Error('Cannot archive and mark read in the same request'));
     }
