@@ -36,11 +36,11 @@ Expected backend layout (aligned with DDD + hexagonal principles):
   - Each module should follow a strict internal layout enforcing Clean Architecture (see ADR-003):
     - `domain/` – entities, value objects, domain errors, repository **interfaces**. Zero external imports here.
     - `application/` – use cases, orchestration logic, using `Result` + `AppError` from `common/domain/`.
-    - `secondary-adapters/` – repository implementations (Prisma), external API clients, OAuth adapters.
-    - `primary-adapters/` – controllers, DTOs, HTTP entrypoints. Thin layer that delegates to use cases.
+    - `infrastructure/` – repository implementations (Prisma), external API clients, OAuth adapters, Socket.IO adapters. *(Target rename: `secondary-adapters/` when modules multiply — deferred; do not rename preemptively.)*
+    - `presentation/` – controllers, DTOs, HTTP/WS gateways. Thin layer that delegates to use cases. *(Target rename: `primary-adapters/` — same deferral.)*
     - `[module].module.ts` – NestJS wiring for this bounded context.
 
-  **The Dependency Rule:** Inner layers (domain, application) must never import from outer layers (infrastructure, presentation). No NestJS decorators in `domain/`.
+  **The Dependency Rule:** Inner layers (domain, application) must never import from outer layers (`infrastructure` / `presentation`). No NestJS decorators in `domain/`.
 
 - `backend/src/common/` (Migrated from `core/` to align with NestJS conventions)
   - `dto/` – shared DTOs.

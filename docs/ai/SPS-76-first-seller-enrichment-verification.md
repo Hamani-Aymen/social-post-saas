@@ -22,7 +22,9 @@ Evidence source (`REPO-EVIDENCE`, `TEST`, `SMOKE`, `JIRA`, …) is recorded in a
 
 ---
 
-## Gate position (batch-01 LLM review reconciliation — 2026-09-27)
+## Gate position
+
+### Historical snapshot (batch-01 LLM review reconciliation — 2026-09-27)
 
 ```text
 G3  PASS  (Jira 10181–10189 + ADR-013 Accepted)
@@ -36,6 +38,28 @@ G1  NOT VERIFIED  — runtime single-instance evidence still required
 G6  PARTIAL — Nest verify:backend PASS (146); Flutter full gate incomplete
 G7  NOT VERIFIED — smoke: SPS-50-01, SPS-48-02, WS-05 (+ video Graph E2E)
 G8–G11  NOT VERIFIED
+```
+
+### Current snapshot (Batch 07 absorb — 2026-09-29)
+
+```text
+G3  PASS  (Jira 10181–10189 + ADR-013 Accepted)
+ ↓
+Implementation  in working tree (agents have NOT committed; human commit gate)
+  ⚠ G1 sequencing deviation unchanged (Plan 04 before runtime topology proof)
+ ↓
+G1  NOT VERIFIED  — runtime single-instance evidence still required
+ ↓
+G6  PARTIAL —
+    Nest: verify:backend PASS (148 tests / 26 suites, 2026-09-29)
+    Flutter: unit/widget evidence across Batches 02–06
+      (inbox_cubit_test, connect_screen_oauth_cta_test, app_failure_l10n_test,
+       arb_parity_test, western_digits_test, conversation_thread_load_generation_test,
+       oauth_deep_link_service_test, dellali_oauth_callback_uri_test, …)
+    Full Flutter gate still PENDING: flutter analyze + flutter test + build_release.ps1
+G7  NOT VERIFIED — smoke: SPS-50-01, SPS-48-02, WS-05 (+ video Graph E2E)
+G8–G11  NOT VERIFIED
+PR body / draft PR sections  — NOT REVIEWED this batch (no PR text in export)
 ```
 
 **G3 = PASS. ADR-013 Accepted.**  
@@ -215,6 +239,7 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | Reconnect uses current token | Library auto-reconnect disabled; service re-reads `TokenStorage`; unit: token A→B + connect→drop→unexpected (flags reset). **Live** `socket.onDisconnect` delivery | `PASS` (unit reread + drop path); live drop→reconnect `NOT VERIFIED` until G7 |
 | auth_failed late-disconnect race | `_manualDisconnect=true` on auth_failed; unit: second simulated disconnect does not double-fire unexpected | `PASS` (unit) |
 | Reconnect timing (ADR-013) | Manual scheduler: backo2-compatible delay (base 1s, max 5s, factor 2, jitter 0.5), max 8, single pending Timer; exhaustion → `disconnected` | `PASS` (unit delay + coalesce + exhaustion) |
+| WS-RESUME-SKIP | `resumed` must not `connect()` when already `connected`/`connecting` | `onAppLifecycle` early return; unit: `resumed while connected does not tear down socket` | `PASS` (unit) |
 
 ---
 
@@ -261,8 +286,9 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | WS-04h | Cubit generation guard | Flutter unit | `PASS` |
 | Emit after save + retained userId | Nest receive unit | `PASS` |
 | WS-05 | Smoke T2&lt;T3&lt;T5&lt;T6 | Needs G1 + live Meta | `NOT VERIFIED` |
+| WS-RESUME-SKIP | `resumed` skips `connect()` when already `connected`/`connecting` | REPO `onAppLifecycle` + unit in `inbox_cubit_test.dart` | `PASS` (unit) |
 | Coalesce | Not implemented | Plan freeze | `KNOWN LIMITATION` |
-| G1 dependency | Single-instance proven | Runtime missing | Blocks final WS topology `PASS` |
+| G1 dependency | Single-instance topology proven | Runtime process evidence missing | `NOT VERIFIED` |
 
 ### Mark-read (SPS-49)
 
@@ -328,11 +354,12 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-27 | Export hygiene | `FILES_TRACKED` = non-empty delta vs `develop...HEAD` (or dirty WT); not merely “in git index” |
 | 2026-09-27 | Batch-04 Claude re-review | auth_failed late-disconnect race fixed (`_manualDisconnect`); disabled/auth handler tests via `_handleServerSignal`; ledger honest (handler PASS, live delivery NOT VERIFIED/G7); ADR-013 reconnect = manual backoff |
 | 2026-09-28 | Batch-04 ChatGPT+Claude | Manual reconnect matches ADR backo2 timing (jitter 0.5); single pending Timer; token A→B reread unit; ledger evidence tightened |
-| 2026-09-28 | Batch-04 ChatGPT+Claude | **APPROVED / PASS**; residuals: resume skip if already connected; ADR exhaustion budget stated; live drop/delivery stays G7; Nest gateway suite still G6 |
+| 2026-09-28 | Batch-04 ChatGPT+Claude | **APPROVED / PASS**; ADR exhaustion budget stated; live drop/delivery stays G7; Nest gateway suite still G6. *(Resume-skip residual later closed — see WS-RESUME-SKIP / Batch-07.)* |
 | 2026-09-29 | Batch-05 ChatGPT+Claude | **CHANGES REQUIRED** absorbed: `markRead` no longer forces `OPEN`; thread `_load` generation guard; `reloadOpenThread` ownership; Architecture A ledger order corrected |
 | 2026-09-29 | Batch-05 ChatGPT+Claude | **APPROVED / PASS**; `SPS-49-01` stays `PENDING` until G6; `THREAD-LOAD-GEN` widget evidence added |
 | 2026-09-29 | Batch-06 ChatGPT+Claude | **APPROVED / PASS** after absorb: `AppFailure` comment (no OAuth); wire `unreadCount` Semantics; `western_digits_test` + `arb_parity_test`; `D-DIGITS`/`UNREAD-A11Y` PASS; `SPS-48 keys/parity` + `SPS-48-02` stay PENDING (G6/G7) |
 | 2026-09-29 | Batch-06 Claude follow-up | `western_digits_test` sets `Intl.defaultLocale = 'ar'` (tearDown restore) so D-DIGITS proves locale override, not ambient-en coincidence |
+| 2026-09-29 | Batch-07 ChatGPT+Claude | **CHANGES REQUIRED** absorbed: G1 matrix row → `NOT VERIFIED`; gate-position current snapshot (Nest 148); `WS-RESUME-SKIP` unit evidence (REPO already had guard; evidence log residual closed); `backend-nestjs.md` folder names match repo; `frontend-flutter.md` cites `arb_parity_test`; PR body **NOT REVIEWED** |
 | — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `NOT VERIFIED` |
 | — | G6 Flutter full + `build_release.ps1` | `PENDING` |
