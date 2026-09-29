@@ -139,8 +139,10 @@ Conclusion:
 ```text
 Thread opens
   → GetMessagesUseCase
-  → server markRead (existing Nest path)
-  → messages returned
+  → server markRead (unreadCount=0 only; status unchanged — does not un-archive)
+  → then findByConversationId → messages returned
+  (mark-before-fetch is intentional: early pop while fetch in flight still
+   usually sees cleared unread on Inbox reload; residual: fetch fail after mark)
 
 Return to Inbox (route pop after await push)
   → InboxCubit.load()
@@ -266,8 +268,10 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 
 | ID | Claim | Evidence | Status |
 | -- | ----- | -------- | ------ |
-| SPS-49-01 | Local read + badge Architecture A | REPO: open→GetMessages→markRead; pop→`InboxCubit.load` | `PENDING` (widget/G6 reconciliation still required) |
+| SPS-49-01 | Local read + badge Architecture A | REPO Architecture A + thread gen-guard widget test; full AC matrix (badge sync, failure modes, nav races) | `PENDING` (G6); gen-guard evidence landed |
 | SPS-49-02 | Graph customer read/seen | D-49 | `OWNER-APPROVED SCOPE CHANGE` |
+| MARKREAD-STATUS | `markRead` must not force `OPEN` / un-archive | Nest `PrismaConversationRepository.markRead` clears `unreadCount` only | `PASS` (REPO) |
+| THREAD-LOAD-GEN | Thread `_load` rejects stale overlapping loads | Widget: `conversation_thread_load_generation_test.dart` (slow then fast via `reloadOpenThread`) | `PASS` (widget) |
 
 ### i18n (SPS-48)
 
@@ -323,6 +327,8 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-27 | Batch-04 Claude re-review | auth_failed late-disconnect race fixed (`_manualDisconnect`); disabled/auth handler tests via `_handleServerSignal`; ledger honest (handler PASS, live delivery NOT VERIFIED/G7); ADR-013 reconnect = manual backoff |
 | 2026-09-28 | Batch-04 ChatGPT+Claude | Manual reconnect matches ADR backo2 timing (jitter 0.5); single pending Timer; token A→B reread unit; ledger evidence tightened |
 | 2026-09-28 | Batch-04 ChatGPT+Claude | **APPROVED / PASS**; residuals: resume skip if already connected; ADR exhaustion budget stated; live drop/delivery stays G7; Nest gateway suite still G6 |
+| 2026-09-29 | Batch-05 ChatGPT+Claude | **CHANGES REQUIRED** absorbed: `markRead` no longer forces `OPEN`; thread `_load` generation guard; `reloadOpenThread` ownership; Architecture A ledger order corrected |
+| 2026-09-29 | Batch-05 ChatGPT+Claude | **APPROVED / PASS**; `SPS-49-01` stays `PENDING` until G6; `THREAD-LOAD-GEN` widget evidence added |
 | — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `NOT VERIFIED` |
 | — | G6 Flutter full + `build_release.ps1` | `PENDING` |
