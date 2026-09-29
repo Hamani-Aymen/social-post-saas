@@ -6,6 +6,98 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-09-29 — SPS-80 AC rewrite (post_id + ENV + UX)
+
+### Goal
+
+Owner rejected “maybe published” UX; rewrite SPS-80 to fix underlying feed `post_id` resolve, env budgets, phase UX.
+
+### Done
+
+- [SPS-80](https://hamaniaymen123.atlassian.net/browse/SPS-80) summary + description/AC rewritten; comment 10261
+- `technical-debt.md` A4; SPS-76 residual #15
+
+### Next
+
+- Implement on Start work / own branch (not this pass)
+
+---
+
+## Session: 2026-09-29 — SPS-79 Facebook Login disconnect ticket
+
+### Goal
+
+Jira + debt for missing Disconnect Facebook Login (`FacebookAuth`), distinct from Page disconnect.
+
+### Done
+
+- Created [SPS-79](https://hamaniaymen123.atlassian.net/browse/SPS-79) (Story, To Do): revoke + clear `FacebookAuth` + cascade Pages + Flutter CTA
+- Relates SPS-76 ↔ SPS-79; SPS-76 comment 10260
+- `technical-debt.md` A3; SPS-76 residual #14
+
+### Next
+
+- Implement on Start work / own branch; no `src/` this pass
+
+---
+
+## Session: 2026-09-29 — Pre-commit review absorb (ChatGPT+Claude)
+
+### Goal
+
+Absorb CHANGES REQUIRED before commit/PR: stale G6 SHA wording, OAUTH-I3 drift, SPS-46-C ghost honesty, CHANGELOG Batch 07 restore, scope router recovery to `dellali://` only.
+
+### Done
+
+- `errorBuilder` + `routerRecoveryLocation` → `String?` (dellali only; else visible page-not-found)
+- Ledger: G6 last-verified vs WT; OAUTH-I3 cites SPS-50-01 PASS; SPS-46-C + SPS-80 ghost clause; evidence log
+- CHANGELOG: restore Batch 07; keep Android toolchain bullet; OAuth fix wording
+- `frontend-flutter.md` OAuth note aligned
+- G6 Flutter reconfirm: `flutter analyze` clean; `flutter test` **55 passed**
+
+### Next
+
+- Human commit/push of WT; optional APK rebuild if friend-beta needs this binary; G8–G11 PR gate
+
+---
+
+## Session: 2026-09-29 — SPS-50-01 A1 go_router deep-link fix
+
+### Goal
+
+adb OAuth deep link showed go_router "no routes for location: dellali://…". Prefer `flutter run` for DX (not release rebuild).
+
+### Done
+
+- `GoRouter.errorBuilder` → `routerRecoveryLocation` (`dellali` → `/account` or `/login`; non-dellali visible error)
+- Unit: `test/oauth_router_recovery_test.dart`
+- Docs: `frontend-flutter.md`, SPS-76 ledger SPS-50-01 evidence
+
+### Next
+
+- Human: `flutter run` on device → re-run A1 adb; continue A2+
+
+---
+
+## Session: 2026-09-29 — Session 401 disposition A (docs + Jira)
+
+### Goal
+
+Owner locked disposition **A**: force-logout on authenticated HTTP 401 now; access/refresh tokens later. Document + open Jira; no `src/` this pass. Resume SPS-50-01 smoke after.
+
+### Done
+
+- Docs: `docs/features/auth.md` § Session expiry / 401; `technical-debt.md` A1/A2; SPS-76 residual #13 + evidence log
+- Jira (To Do): [SPS-77](https://hamaniaymen123.atlassian.net/browse/SPS-77) Bug (force-logout); [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78) Story (refresh); link **Blocks** (77 → 78); SPS-76 comment 10255
+- CHANGELOG `[Unreleased]` decision note
+
+### Next
+
+- Human commit docs; implement SPS-77 on its own branch when Start work
+- Resume G7 SPS-50-01 at A0 (Connect state)
+
+---
+
 ## Session: 2026-09-29 — SPS-76 Batch 07 evidence review absorb
 
 ### Goal
@@ -41,6 +133,58 @@ Record that Batches 02–07 land on remote after owner commit/push.
 ### Next
 
 - PR / G6 full Flutter / G1 / G7 / D-47 as owner chooses
+
+---
+
+## Session: 2026-09-29 — SPS-76 G6 PASS (human)
+
+### Goal
+
+Record human G6 evidence after Nest + Flutter + release APK.
+
+### Done
+
+- tip `6f9cb386…`: Nest 148 PASS; analyze clean; Flutter 52 PASS; `app-release.apk` 56.0MB
+- Ledger: G6 automated → **PASS**; G1/G7 still open; PR still deferred
+
+### Next
+
+- G1 runtime topology; G7 smokes; then PR
+
+---
+
+## Session: 2026-09-29 — SPS-76 G1 PASS (local)
+
+### Goal
+
+Record local single-instance Nest topology + health evidence.
+
+### Done
+
+- Sole `dist/src/main` PID 19148; health `ok` on `APP_PORT=3001`
+- Ledger: G1 → **PASS** (local); G7 still open
+
+### Next
+
+- G7 smokes (SPS-50-01, SPS-48-02, WS-05, video Graph)
+
+---
+
+## Session: 2026-09-29 — SPS-76 G7 WS-05 smoke PASS
+
+### Goal
+
+Record live inbox realtime after tunnel; note mark_seen residual.
+
+### Done
+
+- Correct local tunnel entrypoint: `cd backend && npm run start:dev:tunnel` (wraps Nest + ngrok)
+- WS-05: live Messenger DM → Inbox instant update → **PASS**; screenshots `flutter_01/02.png`
+- Residual #12: Facebook/Messenger customer “seen” not set — D-49 / SPS-49-02 (intentional this pass)
+
+### Next
+
+- Remaining G7: SPS-48-02 RTL, SPS-50-01 OAuth, video Graph (optional)
 
 ---
 
@@ -281,7 +425,9 @@ Implement W1-6 auto `subscribed_apps` on Page connect per locked verification co
 ### Next (owner)
 
 - ~~Real smoke §9~~ **PASS 2026-09-24** — connect + auto-subscribe; inbound DM without manual curl; Dellali reply → Messenger OK. Reconcile/token-unchanged deferred (R5). Local disconnect optional when finished testing.
+
 - Commit remaining docs (verification §9 + this log) when ready: `docs(ai): record SPS-42 smoke PASS`
+
 ---
 
 ## Session: 2026-08-09 — SPS-42 Step 0 (R1/R5 ack + verification docs)
@@ -931,7 +1077,7 @@ Implemented full v0.2 path on `feature/SPS-9-apk-demo-auth-posts-crud-end-to-end
 
 ### Key Context for Future Agents
 
-- **Register flow**: `RegisterUseCase` chains register → login; partial failure → _"Account created — please log in"_
+- **Register flow**: `RegisterUseCase` chains register → login; partial failure → *"Account created — please log in"*
 - **Cold launch**: `await setupServiceLocator()` resolves session via `/auth/me` before `runApp`; offline = clear token (v0.2 accepted limitation)
 - **api_client**: hand-maintained until Java or build_runner codegen works; keep in sync with `openapi.json`
 - **APK exit criteria**: implementation done; owner runs manual script in verification doc
