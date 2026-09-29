@@ -6,6 +6,26 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-09-29 — SPS-76 Batch 06 i18n review absorb
+
+### Goal
+
+Absorb ChatGPT+Claude Batch 06 reviews; close unused-`unreadCount` a11y gap and P2 comment drift.
+
+### Done
+
+- Disposition **APPROVED / PASS** (boundaries: `SPS-48 keys/parity` → G6; `SPS-48-02` → G7)
+- P2: `AppFailure` doc comment — publish/media only (no OAuth variants)
+- Wire `Semantics(label: l10n.unreadCount(...), excludeSemantics: true)` on unread `Badge`
+- Tests: `western_digits_test.dart`, `arb_parity_test.dart`
+- Ledger: `D-DIGITS` + `UNREAD-A11Y` PASS; copy polish / FR NBSP noted non-blocking
+
+### Next
+
+- Re-export Batch 06 for confirmation paste if owner wants; then Batch 07
+
+---
+
 ## Session: 2026-09-27 — SPS-76 Batch 04 realtime P1/P2 fixes
 
 ### Goal
