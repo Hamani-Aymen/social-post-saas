@@ -14,7 +14,7 @@ export class UpdateConversationDto {
   @IsIn(['NEW', 'OPEN', 'ARCHIVED'])
   status?: 'NEW' | 'OPEN' | 'ARCHIVED';
 
-  @ApiPropertyOptional({ description: 'Clear unread count and mark as OPEN' })
+  @ApiPropertyOptional({ description: 'Clear unread count (does not change status)' })
   @IsOptional()
   @IsBoolean()
   markRead?: boolean;

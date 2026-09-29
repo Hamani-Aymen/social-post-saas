@@ -69,9 +69,10 @@ export class PrismaConversationRepository implements ConversationRepository {
   }
 
   async markRead(id: string): Promise<void> {
+    // Clear unread only — do not force status OPEN (opening must not un-archive).
     await this.prisma.conversation.update({
       where: { id },
-      data: { unreadCount: 0, status: 'OPEN', updatedAt: new Date() },
+      data: { unreadCount: 0, updatedAt: new Date() },
     });
   }
 
