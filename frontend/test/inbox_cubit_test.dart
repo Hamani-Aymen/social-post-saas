@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:social_post_saas/core/storage/session_notifier.dart';
@@ -187,6 +188,26 @@ void main() {
     expect(service.retryScheduled, isTrue);
 
     await Future<void>.delayed(const Duration(milliseconds: 80));
+    await service.dispose();
+  });
+
+  test('resumed while connected does not tear down socket', () async {
+    final storage = _MockTokenStorage();
+    final client = InboxRealtimeClient()..debugSkipNetwork = true;
+    final session = SessionNotifier(isAuthenticated: true);
+    final service = InboxRealtimeService(storage, client);
+
+    when(() => storage.readToken()).thenAnswer((_) async => 'tok');
+    service.bindSession(session);
+    await Future<void>.delayed(Duration.zero);
+    expect(client.state, InboxRealtimeConnectionState.connected);
+    expect(client.debugLastConnectToken, 'tok');
+
+    when(() => storage.readToken()).thenAnswer((_) async => 'tok-2');
+    await service.onAppLifecycle(AppLifecycleState.resumed);
+    expect(client.state, InboxRealtimeConnectionState.connected);
+    expect(client.debugLastConnectToken, 'tok');
+
     await service.dispose();
   });
 
