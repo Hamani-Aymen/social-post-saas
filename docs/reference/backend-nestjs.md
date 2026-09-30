@@ -68,7 +68,7 @@ Expected backend layout (aligned with DDD + hexagonal principles):
 - Required at boot: `APP_PORT` (integer **1–65535**, strict digit strings only), `APP_ENV` (`development` \| `production` \| `test`), `DATABASE_URL`, `JWT_SECRET`, `JWT_ACCESS_EXPIRATION`.
 - When `FACEBOOK_ADAPTER=real`, `FACEBOOK_APP_SECRET` is **required at boot** (and webhook receive still fail-closes at runtime if missing).
 - Other Meta/OAuth vars (`FACEBOOK_PAGE_*`, `FACEBOOK_USER_ACCESS_TOKEN`, `FACEBOOK_APP_ID`, `FACEBOOK_OAUTH_REDIRECT_URI`, `MESSENGER_VERIFY_TOKEN`, `NGROK_DOMAIN`) may be empty so `FACEBOOK_ADAPTER=fake` still starts. **`FACEBOOK_APP_SECRET` is not in this “may be empty” set** when adapter is `real`.
-- Defaults: `FACEBOOK_ADAPTER` unset → treated as `fake`; `VIDEO_PUBLISH_ENABLED` and `INBOX_REALTIME_ENABLED` unset/`''`/`true`/`1` → enabled; `false`/`0` → off; other strings **fail boot**. Same token set for both kill switches; restart required. See [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) (SPS-76 plans).
+- Defaults: `FACEBOOK_ADAPTER` unset → treated as `fake`; `VIDEO_PUBLISH_ENABLED` and `INBOX_REALTIME_ENABLED` unset/`''`/`true`/`1` → enabled; `false`/`0` → off; other strings **fail boot**. Same token set for both kill switches; restart required. See [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) (SPS-76 implemented).
 - `validate()` merges the validated schema onto the original config object so undeclared env keys remain available via `ConfigService`.
 - Template: [`backend/.env.example`](../../backend/.env.example) (never commit real secrets).
 

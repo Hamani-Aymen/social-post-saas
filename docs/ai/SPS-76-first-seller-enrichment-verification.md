@@ -281,7 +281,7 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | VIDEO_PUBLISH_DISABLED | Typed code + Flutter map | Nest unit + Flutter map test | `PASS` |
 | APP-FAILURE-CTX | Video timeout/publish failures require caller `DioFailureContext` (not `/media`/`/publish` URL heuristics) | Flutter unit: photo upload timeout ≠ `videoUploadTimeout`; photo publish timeout ≠ `videoPublishFailed` | `PASS` (unit) |
 | APP-FAILURE-MSG | Nest message literals mapped to ARB | Flutter unit uses **independent** Nest string literals (not `kBackend*` imports); REPO sites: `create-post.use-case.ts` XOR; `publish-post.use-case.ts` XOR; `media-storage.service.ts` `Video exceeds` + unsupported video; `real-facebook.adapter.ts` XOR | `PASS` (unit + REPO cite); residual: prefer stable Nest `code`s for XOR/size/format |
-| APP-FAILURE-EDIT | Edit→`_publishOnly` uses `photoPublish` when media kind unknown | Typed codes still resolve; video-specific timeout copy not shown for edited video posts | `KNOWN LIMITATION` |
+| APP-FAILURE-EDIT | Edit→`_publishOnly` uses tracked `_postIsVideo` from create/load (not `/publish` URL) | REPO: `post_editor_screen.dart` sets `_postIsVideo` on create + load; `_publishOnly` selects `videoPublish` vs `photoPublish` | `PASS` (REPO) |
 | D-VIDEO-SIZE | No Flutter authoritative max | REPO | `PASS` |
 | Duration/codec | No contract limit | — | `KNOWN LIMITATION` (+ NOT SPECIFIED note) |
 | Memory buffer | Whole-file buffer | E-MEDIA-008 | `KNOWN LIMITATION` |
