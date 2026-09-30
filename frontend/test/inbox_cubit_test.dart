@@ -148,6 +148,37 @@ void main() {
     await service.dispose();
   });
 
+  test('connect request during in-flight is retried after first completes', () async {
+    final storage = _MockTokenStorage();
+    final client = InboxRealtimeClient()..debugSkipNetwork = true;
+    final session = SessionNotifier(isAuthenticated: true);
+    final service = InboxRealtimeService(storage, client);
+
+    final gate = Completer<void>();
+    var reads = 0;
+    when(() => storage.readToken()).thenAnswer((_) async {
+      reads++;
+      if (reads == 1) {
+        await gate.future;
+      }
+      return 'tok-$reads';
+    });
+
+    service.bindSession(session);
+    await Future<void>.delayed(Duration.zero);
+    // Second request while first readToken is still gated.
+    final pending = service.connectIfAuthenticatedForTest();
+    await Future<void>.delayed(Duration.zero);
+
+    gate.complete();
+    await pending;
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+
+    expect(reads, greaterThanOrEqualTo(2));
+    expect(client.debugLastConnectToken, 'tok-2');
+    await service.dispose();
+  });
+
   test('unexpected reconnect rereads TokenStorage (token A → B)', () async {
     final storage = _MockTokenStorage();
     final client = InboxRealtimeClient()..debugSkipNetwork = true;

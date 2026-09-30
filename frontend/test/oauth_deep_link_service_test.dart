@@ -72,7 +72,7 @@ void main() {
   });
 
   test(
-    'duplicate callbacks while refresh in-flight coalesce to one refetch',
+    'duplicate callbacks while refresh in-flight queue one follow-up refetch',
     () async {
       session.authenticate();
       final gate = Completer<void>();
@@ -99,11 +99,13 @@ void main() {
 
       gate.complete();
       await Future.wait([first, second]);
+      // Allow pending follow-up (ignoreThrottle) to finish.
+      await Future<void>.delayed(Duration.zero);
 
       expect(service.lastErrorReason, 'denied');
-      expect(service.refetchCount, 1);
+      expect(service.refetchCount, 2);
       expect(service.refetchInFlight, isFalse);
-      verify(() => listPages.execute()).called(1);
+      verify(() => listPages.execute()).called(2);
     },
   );
 

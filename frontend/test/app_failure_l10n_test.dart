@@ -132,6 +132,38 @@ void main() {
     );
   });
 
+  test('videoPublish non-timeout without body maps to videoPublishFailed', () {
+    final e = _dio(
+      path: '/posts/x/publish',
+      type: DioExceptionType.badResponse,
+      data: null,
+      statusCode: 500,
+    );
+    expect(
+      appFailureFromDio(e, context: DioFailureContext.videoPublish),
+      AppFailure.videoPublishFailed,
+    );
+    expect(
+      appFailureFromDio(e, context: DioFailureContext.photoPublish),
+      AppFailure.publishFailedGeneric,
+    );
+  });
+
+  test('unmatched badResponse server message is preserved (null AppFailure)', () {
+    final e = _dio(
+      path: '/posts/x/publish',
+      data: {'message': 'Meta said something specific'},
+    );
+    expect(
+      appFailureFromDio(e, context: DioFailureContext.videoPublish),
+      isNull,
+    );
+    expect(
+      appFailureFromDio(e, context: DioFailureContext.photoPublish),
+      isNull,
+    );
+  });
+
   test('URL alone never selects video-specific timeout failures', () {
     final mediaTimeout = _dio(
       path: '/api/v1/media',
