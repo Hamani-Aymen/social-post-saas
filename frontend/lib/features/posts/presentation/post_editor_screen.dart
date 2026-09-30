@@ -52,6 +52,8 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
   List<PostTarget> _targets = const [];
   String? _status;
   String? _editingPostId;
+  /// Media kind of the post created (or loaded) in this editor — for publish retry copy.
+  bool? _postIsVideo;
   bool _loading = false;
   String? _loadError;
 
@@ -73,6 +75,7 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
       _status = post.status;
       _existingMedia = post.media;
       _targets = post.targets;
+      _postIsVideo = post.media.any((m) => m.type.toUpperCase() == 'VIDEO');
     } catch (e) {
       _loadError = e is DioException ? messageFromDioError(e) : e.toString();
     } finally {
@@ -197,6 +200,7 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
           postId = created.id;
           _editingPostId = created.id;
           _status = created.status;
+          _postIsVideo = uploadingVideo;
           _pickedPhotos.clear();
           _pickedVideo = null;
         } on DioException catch (e) {
@@ -269,9 +273,11 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
       context.go('/posts');
     } on DioException catch (e) {
       if (!mounted) return;
-      // Edit→publish: media kind unknown client-side; typed codes still map.
-      // Do not infer video from `/publish` URL.
-      _showDioSnack(e, l10n, DioFailureContext.photoPublish);
+      // Prefer tracked create/load media kind; never infer video from `/publish` URL.
+      final ctx = _postIsVideo == true
+          ? DioFailureContext.videoPublish
+          : DioFailureContext.photoPublish;
+      _showDioSnack(e, l10n, ctx);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
