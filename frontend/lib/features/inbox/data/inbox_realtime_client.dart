@@ -184,7 +184,9 @@ class InboxRealtimeClient {
     final socket = _socket;
     if (socket != null) {
       _manualDisconnect = true;
-      socket.disconnect();
+      // Dispose (not only disconnect) so listeners are released — mirrors [disconnect].
+      socket.io.options?['reconnection'] = false;
+      socket.dispose();
       _socket = null;
     }
     _setState(InboxRealtimeConnectionState.disconnected);

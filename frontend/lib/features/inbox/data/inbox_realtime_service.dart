@@ -54,6 +54,8 @@ class InboxRealtimeService {
   /// Bumped on logout / dispose so in-flight `readToken` cannot connect after logout.
   int _sessionGeneration = 0;
   bool _connectInFlight = false;
+  /// Set when connect is requested while another connect is in flight.
+  bool _connectPending = false;
   int _unexpectedAttempts = 0;
   Timer? _retryTimer;
 
@@ -118,8 +120,15 @@ class InboxRealtimeService {
     });
   }
 
+  /// Test seam: request connect (exercises in-flight `_connectPending` coalescing).
+  @visibleForTesting
+  Future<void> connectIfAuthenticatedForTest() => _connectIfAuthenticated();
+
   Future<void> _connectIfAuthenticated() async {
-    if (_connectInFlight) return;
+    if (_connectInFlight) {
+      _connectPending = true;
+      return;
+    }
     if (!(_sessionNotifier?.isAuthenticated ?? false)) return;
     if (_client.state == InboxRealtimeConnectionState.disabled) return;
 
@@ -144,6 +153,14 @@ class InboxRealtimeService {
       await _client.connect(token: token);
     } finally {
       _connectInFlight = false;
+      if (_connectPending) {
+        _connectPending = false;
+        if ((_sessionNotifier?.isAuthenticated ?? false) &&
+            _client.state != InboxRealtimeConnectionState.disabled &&
+            gen == _sessionGeneration) {
+          unawaited(_connectIfAuthenticated());
+        }
+      }
     }
   }
 
@@ -180,6 +197,7 @@ class InboxRealtimeService {
   Future<void> logoutDisconnect() async {
     _sessionGeneration++;
     _unexpectedAttempts = 0;
+    _connectPending = false;
     _retryTimer?.cancel();
     _retryTimer = null;
     reloadInbox = null;
@@ -190,6 +208,7 @@ class InboxRealtimeService {
 
   Future<void> dispose() async {
     _sessionGeneration++;
+    _connectPending = false;
     _retryTimer?.cancel();
     _retryTimer = null;
     _sessionNotifier?.removeListener(_onSessionChanged);
