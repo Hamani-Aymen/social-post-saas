@@ -6,6 +6,24 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-09-30 — SPS-76 G8 evidence reconciliation
+
+### Goal
+
+Run Plan 00/07 **G8** — reconcile canonical matrix, residual trackers, draft G9 PR body. No `src/` changes.
+
+### Done
+
+- Ledger: G8 `PASS` @ tip `c365841`; SPS-46-A/B, CREATE-XOR, CLEAR-MEDIA create → honest PASS; SPS-49-01 → `NOT VERIFIED`; WS suite → `NOT VERIFIED`; residual keys (SPS-77–80, R1, 10222)
+- § G9 PR draft ready for human open
+- CHANGELOG `[Unreleased]` evidence note
+
+### Next
+
+- Human: commit this docs delta → open PR (G9) → CI (G10) → G11 Jira Done rules
+
+---
+
 ## Session: 2026-09-29 — SPS-80 AC rewrite (post_id + ENV + UX)
 
 ### Goal

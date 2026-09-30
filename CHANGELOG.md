@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **SPS-76 / G8 evidence:** Ledger reconciled (SPS-46-A/B + CREATE-XOR PASS cites; SPS-49-01 `NOT VERIFIED`; residual tracker keys; G9 PR draft). See [`docs/ai/SPS-76-first-seller-enrichment-verification.md`](docs/ai/SPS-76-first-seller-enrichment-verification.md) § G8.
 - **SPS-76 / OAuth deep link:** go_router `errorBuilder` recovers only `dellali://…` → `/account` or `/login`; other unmatched routes keep a visible “Page not found” (not a blanket redirect). `OAuthDeepLinkService` remains SoT for refetch. Unit: `oauth_router_recovery_test.dart`.
 - **SPS-76 / OAuth evidence (Batch 02):** Nest URI unit now asserts exact `buildDellaliOAuthCallbackUri` query strings; reserved-char encoding case labeled platform defense-in-depth (not production-builder input). `tmp/` gitignored for review dumps.
 - **SPS-76 / inbox realtime (Batch 04):** Flutter listens for Nest `error` (`realtime_disabled` / `auth_failed`); Socket.IO auto-reconnect disabled so reconnect always re-reads JWT; session-generation guard blocks post-logout connect; disabled banner uses Close not Retry; manual reconnect scheduler matches ADR-013 backo2 timing (jitter 0.5, max 8, single pending Timer).

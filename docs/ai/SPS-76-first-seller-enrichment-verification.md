@@ -40,24 +40,27 @@ G7  NOT VERIFIED — smoke: SPS-50-01, SPS-48-02, WS-05 (+ video Graph E2E)
 G8–G11  NOT VERIFIED
 ```
 
-### Current snapshot (G1 PASS — 2026-09-29; tip `fbfc752`; G6 Nest+APK @ `6f9cb386`)
+### Current snapshot (G8 PASS — 2026-09-30; tip `c365841`)
 
 ```text
 G3  PASS  (Jira 10181–10189 + ADR-013 Accepted)
  ↓
-Implementation  committed + pushed (tip: fbfc752…; includes router + OAuth smoke docs)
+Implementation  committed + pushed (tip: c365841…)
  ↓
 G1  PASS — local single Nest app instance (see § G1)
  ↓
 G6  Nest verify:backend PASS (148) + APK @ 6f9cb386
-    Flutter analyze + flutter test (55) reconfirmed 2026-09-29 on router tree
-      (now committed as e959a6a… / tip fbfc752…)
-    Optional: rebuild friend-beta APK if binary must include dellali errorBuilder fix
+    Flutter analyze + flutter test (55) @ router tree → tip c365841
+ ↓
 G7  PASS (functional smoke) — WS-05, SPS-48-02, SPS-50-01, video Graph (SPS-46-C)
-    SPS-46-C = functional smoke PASS once; same-day ghost post_id → residual #15 / SPS-80
-    (does not claim reliable post_id resolution)
-G8–G11  NOT VERIFIED
-PR  deferred until G8–G11 / owner (or open PR now with G7 PASS recorded)
+    SPS-46-C = functional smoke PASS once; ghost post_id → residual #15 / SPS-80
+ ↓
+G8  PASS — evidence reconciled 2026-09-30 (see § G8)
+    Open (honest, not silent PASS): SPS-47-01/10222 PENDING; SPS-49-01 NOT VERIFIED
+    (full badge AC); Nest JWT handshake suite NOT VERIFIED; residuals #13–15 ticketed
+ ↓
+G9  NOT VERIFIED — human PR review (draft below)
+G10–G11  NOT VERIFIED
 ```
 
 **G3 = PASS. ADR-013 Accepted.**  
@@ -238,10 +241,10 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 | Room = validated user.id only | — | `PENDING` |
 | User A cannot receive User B event | — | `PENDING` |
 | Token absent from logs / query | Code review: `auth.token` only | `PASS` |
-| Disabled → `realtime_disabled`; REST OK | Handler unit: `_handleServerSignal` → `disabled` + late disconnect suppressed; **REPO:** `socket.on('error')` wired in `connect()`. Live Socket.IO post-connect delivery | `PASS` (handler unit + REPO wire); event delivery `NOT VERIFIED` until G7 |
-| Flutter no reconnect loop when disabled | Handler unit: unexpected count stays 0 after disabled + simulated late disconnect | `PASS` (handler unit); live loop `NOT VERIFIED` until G7 |
+| Disabled → `realtime_disabled`; REST OK | Handler unit: `_handleServerSignal` → `disabled` + late disconnect suppressed; **REPO:** `socket.on('error')` wired in `connect()`. Live inbound delivery: **WS-05 PASS** (G7) | `PASS` (handler + REPO + WS-05) |
+| Flutter no reconnect loop when disabled | Handler unit: unexpected count stays 0 after disabled + simulated late disconnect | `PASS` (handler unit); live disabled-loop on device `NOT VERIFIED` |
 | Logout prevents reconnect | `_sessionGeneration` after logout; in-flight `readToken` aborted (unit) | `PASS` (unit) |
-| Reconnect uses current token | Library auto-reconnect disabled; service re-reads `TokenStorage`; unit: token A→B + connect→drop→unexpected (flags reset). **Live** `socket.onDisconnect` delivery | `PASS` (unit reread + drop path); live drop→reconnect `NOT VERIFIED` until G7 |
+| Reconnect uses current token | Library auto-reconnect disabled; service re-reads `TokenStorage`; unit: token A→B + connect→drop→unexpected (flags reset) | `PASS` (unit reread + drop path); live drop→reconnect on device `NOT VERIFIED` |
 | auth_failed late-disconnect race | `_manualDisconnect=true` on auth_failed; unit: second simulated disconnect does not double-fire unexpected | `PASS` (unit) |
 | Reconnect timing (ADR-013) | Manual scheduler: backo2-compatible delay (base 1s, max 5s, factor 2, jitter 0.5), max 8, single pending Timer; exhaustion → `disconnected` | `PASS` (unit delay + coalesce + exhaustion) |
 | WS-RESUME-SKIP — `resumed` must not `connect()` when already `connected`/`connecting` | REPO: `inbox_realtime_service.dart:164-172` (`d1c59861`); unit: `resumed while connected does not tear down socket` | `PASS` (REPO + unit) |
@@ -267,14 +270,14 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 
 | ID | Claim | Evidence | Status |
 | -- | ----- | -------- | ------ |
-| SPS-46-A | Flutter picker + upload | — | `PENDING` |
-| SPS-46-B | Backend video publish path | — | `PENDING` |
+| SPS-46-A | Flutter picker + upload | REPO: `post_editor_screen.dart` ImagePicker + `_pickVideo` / photo pick; G7 SPS-46-C exercised real device pick→upload | `PASS` (REPO + SMOKE via SPS-46-C) |
+| SPS-46-B | Backend video publish path | SPS-41 path + Nest `publish-post.use-case.spec` video publish; G7 SPS-46-C live Graph | `PASS` (REPO + TEST + SMOKE) |
 | SPS-46-C | Live Graph E2E | Local 2026-09-29 Android: chunked `videoTransfer` → finish → `videoPoll` → `read` success (Nest logs ~16:41–16:42). Prior attempt same day hit 60s `transferFinishMs` (`VIDEO_PROCESSING_TIMEOUT`) — uplink/size vs duration. Same-day retry later: finish/poll OK but one-shot feed `post_id` GET failed (Meta still published video; Dellali 400) — tracked residual #15 / [SPS-80](https://hamaniaymen123.atlassian.net/browse/SPS-80); **not** reliable `post_id` resolution. | `PASS` (SMOKE local; functional once — see SPS-80) |
 | SPS-46-02 | Trim | D-46 | `OWNER-APPROVED SCOPE CHANGE` (`DEFERRED` residual) |
 | SPS-47-MUTATION-DISCOVERY | Classify media-replace path | E-MEDIA-011 → **Gate B** | `PASS` |
 | SPS-47-01 | Same-type on media replace | E-MEDIA-011; required final disposition = `OWNER-APPROVED SCOPE CHANGE` via D-47 **or** `FAIL`; Jira **10222** (await owner) | `PENDING` |
-| CREATE-XOR | Create photos XOR one video | Nest create/publish + Flutter: opposing pick buttons disabled; Clear media confirm; upload sends one type only | `PENDING` (widget/G6 cite) |
-| CLEAR-MEDIA | Clear disposition | **Create-picker Clear media** = local draft UX only (independent of D-47). **Update/replace same-type** on existing posts = E-MEDIA-011 / D-47 / **10222** — still `PENDING` owner disposition | `PENDING` (create UX shipped; update path awaits 10222) |
+| CREATE-XOR | Create photos XOR one video | Nest `create-post.use-case.spec` rejects mixed paths; publish XOR REPO; Flutter opposing pick buttons disabled (`post_editor_screen.dart`); ARB/AppFailure XOR message unit | `PASS` (TEST + REPO) |
+| CLEAR-MEDIA | Clear disposition | **Create-picker Clear media** = local draft UX only — REPO shipped (independent of D-47). **Update/replace same-type** on existing posts = E-MEDIA-011 / D-47 / **10222** — still `PENDING` owner disposition | `PASS` (create UX); update path `PENDING` via SPS-47-01 |
 | VIDEO_PUBLISH_DISABLED | Typed code + Flutter map | Nest unit + Flutter map test | `PASS` |
 | APP-FAILURE-CTX | Video timeout/publish failures require caller `DioFailureContext` (not `/media`/`/publish` URL heuristics) | Flutter unit: photo upload timeout ≠ `videoUploadTimeout`; photo publish timeout ≠ `videoPublishFailed` | `PASS` (unit) |
 | APP-FAILURE-MSG | Nest message literals mapped to ARB | Flutter unit uses **independent** Nest string literals (not `kBackend*` imports); REPO sites: `create-post.use-case.ts` XOR; `publish-post.use-case.ts` XOR; `media-storage.service.ts` `Video exceeds` + unsupported video; `real-facebook.adapter.ts` XOR | `PASS` (unit + REPO cite); residual: prefer stable Nest `code`s for XOR/size/format |
@@ -287,7 +290,7 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 
 | ID | Claim | Evidence | Status |
 | -- | ----- | -------- | ------ |
-| WS-01.. | Auth / emit / kill / reconnect suite | Partial units | `PENDING` |
+| WS-01.. | Auth / emit / kill / reconnect suite | Partial Flutter/Nest units in security matrix; Nest handshake suite incomplete | `NOT VERIFIED` (suite) |
 | WS-04h | Cubit generation guard | Flutter unit | `PASS` |
 | EMIT-SAVE | Emit after save + retained userId | Nest receive unit | `PASS` |
 | WS-05 | Smoke T2&lt;T3&lt;T5&lt;T6 | Local 2026-09-29: `npm run start:dev:tunnel` + live Messenger DM → Nest receive + Inbox **instant/auto update** (TECNO KL4; screenshots `frontend/flutter_01.png`, `flutter_02.png`) | `PASS` (SMOKE local) |
@@ -299,7 +302,7 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 
 | ID | Claim | Evidence | Status |
 | -- | ----- | -------- | ------ |
-| SPS-49-01 | Local read + badge Architecture A | REPO Architecture A + thread gen-guard widget test; G6 Flutter suite PASS — full AC matrix (badge sync, failure modes, nav races) still thin | `PENDING` (device/G7 for badge sync; gen-guard PASS) |
+| SPS-49-01 | Local read + badge Architecture A | REPO Architecture A sequence + `MARKREAD-STATUS` + `THREAD-LOAD-GEN` widget PASS. Full AC matrix (badge unread 1→0 without pull, multi-conversation isolation, failure modes) **not** device-proven in G7 | `NOT VERIFIED` (Architecture A REPO + gen-guard PASS; badge AC incomplete) |
 | SPS-49-02 | Graph customer read/seen (`mark_seen`) | D-49 — **out of this pass**. Confirmed 2026-09-29 smoke: opening thread in Dellali does **not** mark read on Facebook/Messenger; customer still sees unread until Meta-side read. Future ticket if product wants Graph `mark_seen`. | `OWNER-APPROVED SCOPE CHANGE` |
 | MARKREAD-STATUS | `markRead` must not force `OPEN` / un-archive | Nest `PrismaConversationRepository.markRead` clears `unreadCount` only | `PASS` (REPO) |
 | THREAD-LOAD-GEN | Thread `_load` rejects stale overlapping loads | Widget: `conversation_thread_load_generation_test.dart` (slow then fast via `reloadOpenThread`) | `PASS` (widget) |
@@ -308,7 +311,7 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 
 | ID | Claim | Evidence | Status |
 | -- | ----- | -------- | ------ |
-| SPS-48 keys/parity | EN/FR/AR message-key set + non-empty translations | `arb_parity_test.dart` in G6 `flutter test` (52); analyze clean (gen-l10n) | `PASS` (G6) |
+| SPS-48 keys/parity | EN/FR/AR message-key set + non-empty translations | `arb_parity_test.dart` in G6 `flutter test` (55); analyze clean (gen-l10n) | `PASS` (G6) |
 | D-DIGITS | Arabic UI Western digits 0–9 for count badges | `western_digits.dart` + `western_digits_test.dart` (`Intl.defaultLocale = 'ar'` then ASCII asserts) | `PASS` (unit) |
 | UNREAD-A11Y | Unread badge exposes `l10n.unreadCount` to screen readers | `inbox_screen.dart` `Semantics(label: …, excludeSemantics: true)` | `PASS` (REPO) |
 | SPS-48-02 | Arabic RTL device matrix | Owner smoke 2026-09-29: TECNO KL4 (Android 14); locale `ar`; default textScaler; RTL + Western digits on day-1 screens (Login/Posts/Inbox/Thread/Connect). Screenshots `frontend/flutter_01.png`, `flutter_02.png` | `PASS` (SMOKE) |
@@ -334,6 +337,85 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 13. **Stale access JWT → Inbox Nest 401 flood** until manual logout. Owner disposition **A** (2026-09-29): force-logout now = [SPS-77](https://hamaniaymen123.atlassian.net/browse/SPS-77); refresh later = [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78). **Does not** fail G7 OAuth / SPS-50-01 AC. Comment on SPS-76: **10255**.  
 14. **No Disconnect Facebook Login** — Page disconnect only; `FacebookAuth` uncleared by client. Follow-up [SPS-79](https://hamaniaymen123.atlassian.net/browse/SPS-79) (revoke + cascade Pages). SPS-76 comment **10260**.  
 15. **Video ghost / `post_id`:** finish OK then one-shot `post_id` GET failed; Meta still showed video. Follow-up [SPS-80](https://hamaniaymen123.atlassian.net/browse/SPS-80) (retry + feed fallback + ENV budgets + phase UX). Not closed by “maybe published” copy.
+
+---
+
+## G8 — Evidence reconciliation (2026-09-30)
+
+**Result:** `PASS`  
+**Tip reconciled:** `c3658417e4d347373077833a20422cb8450a546c`  
+**Base:** `dbb6141306e3193b6cfe5bfe93d437efccdf41d8` (G0 / `origin/develop` merge-base)
+
+### Closure checklist
+
+| Check | Result |
+| ----- | ------ |
+| Plans 01–07 package APPROVED; G3 D-* Jira 10181–10189 | `PASS` |
+| No unresolved product OR in PASS rows | `PASS` |
+| Every PASS cites evidence (REPO / TEST / SMOKE / JIRA) | `PASS` |
+| Stale PENDING cleaned (SPS-46-A/B, CREATE-XOR, CLEAR-MEDIA create) | `PASS` |
+| Stale “until G7” security wording vs WS-05 | `PASS` |
+| Open rows honest (`PENDING` / `NOT VERIFIED` / residuals) | `PASS` — listed below |
+| Exact residual tracker keys | `PASS` — see § Residual trackers |
+
+### Explicitly not PASS (do not Done without disposition)
+
+| ID | Status | Blocks G11 Done for |
+| -- | ------ | ------------------- |
+| SPS-47-01 | `PENDING` (10222) | SPS-47 |
+| SPS-49-01 | `NOT VERIFIED` (badge AC) | SPS-49 overall (local AC incomplete) |
+| SPS-49-02 | `OWNER-APPROVED SCOPE CHANGE` | — (Graph out) |
+| Nest JWT handshake / room isolation suite | `PENDING` / `NOT VERIFIED` | Full WS security claim |
+| Live drop→reconnect / disabled-loop on device | `NOT VERIFIED` | Optional hardening; WS-05 inbound PASS |
+
+### Residual trackers (exact keys)
+
+| Residual | Tracker |
+| -------- | ------- |
+| R1 fan-out | [`technical-debt.md` § R1](../roadmaps/technical-debt.md) + D-R1 comment 10186 |
+| Graph mark_seen | D-49 / SPS-49-02; reopen only with new ticket |
+| SPS-47 / D-47 | Jira comment **10222** |
+| Session 401 force-logout | [SPS-77](https://hamaniaymen123.atlassian.net/browse/SPS-77) |
+| Access/refresh tokens | [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78) |
+| Disconnect Facebook Login | [SPS-79](https://hamaniaymen123.atlassian.net/browse/SPS-79) |
+| Video post_id / budgets / UX | [SPS-80](https://hamaniaymen123.atlassian.net/browse/SPS-80) |
+| RTL goldens | ADR-011 deferred — **no Jira yet** (create before G11 if SPS-48 Done requires it) |
+| App Links | D-SCHEME KNOWN LIMITATION — follow-up when production-hardening |
+
+---
+
+## G9 — PR draft (agent; human opens PR)
+
+```markdown
+## Summary
+- SPS-76 first-seller enrichment: OAuth `dellali://` return, video XOR create + Graph smoke,
+  inbox Socket.IO (ADR-013), mark-read Architecture A, FR/AR/EN + D-DIGITS.
+- go_router `errorBuilder` recovers only `dellali://` (visible page-not-found otherwise).
+- Follow-ups ticketed: SPS-77/78 (401), SPS-79 (FB Login disconnect), SPS-80 (video post_id).
+
+## Evidence
+- Ledger: `docs/ai/SPS-76-first-seller-enrichment-verification.md` (G0–G8)
+- G6: Nest `verify:backend` 148 @ `6f9cb386`; Flutter analyze + **55** tests; APK @ `6f9cb386`
+- G7 smoke (local): SPS-50-01, SPS-48-02, WS-05, SPS-46-C (functional once; SPS-80 residual)
+- Tip: `c365841…` on `feature/SPS-76-w1-enrich-first-seller-product-enrichment-oauth`
+
+## Rollback
+- Video-only: `VIDEO_PUBLISH_ENABLED=false`
+- WS-only: `INBOX_REALTIME_ENABLED=false`
+- OAuth / coupled: revert PR (D-PR)
+
+## Not Done / open
+- SPS-47-01 awaits owner on comment 10222
+- SPS-49-01 badge AC `NOT VERIFIED`; SPS-49-02 Graph out (D-49)
+- Nest JWT handshake suite incomplete
+- RTL goldens: no Jira yet (ADR-011 deferred)
+
+## Test plan
+- [ ] CI green on PR SHA (G10)
+- [ ] Spot-check OAuth deep link + Inbox live on friend-beta APK if shipping that binary
+```
+
+**Human:** open PR from this branch → `develop`; attach CI URLs at G10; G11 Done only per Plan 00 AC rules.
 
 ---
 
@@ -382,7 +464,10 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-29 | Pre-commit review absorb | ChatGPT+Claude: G6 snapshot distinguishes last verified `6f9cb386` vs `71669c3`+WT router; OAUTH-I3 PENDING drift fixed; SPS-46-C ghost clause; CHANGELOG Batch 07 restored (+ toolchain bullet); `onException` blanket → dellali-scoped `errorBuilder`. |
 | 2026-09-29 | G6 Flutter reconfirm (post-router) | WT on `71669c3` + router fix: `flutter analyze` clean; `flutter test` **55 passed** (oauth_router_recovery ×3). Nest verify + APK still cited @ `6f9cb386` (no backend change this window). |
 | 2026-09-29 | Human commit + push | Tip `fbfc752…` on origin (router `e959a6a…` + docs). Working tree clean. G8–G11 still open for PR. |
+| 2026-09-30 | G8 evidence reconciliation | Tip `c365841…`: matrix honesty (SPS-46-A/B, CREATE-XOR, CLEAR-MEDIA create → PASS; SPS-49-01 → NOT VERIFIED; WS-01 suite → NOT VERIFIED); residual tracker keys; PR draft for G9. **G8 → PASS**. |
 | — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `PASS` (local 2026-09-29) |
-| — | G6 Flutter full + `build_release.ps1` | Nest+APK `PASS` @ `6f9cb386`; Flutter analyze+test reconfirmed then committed tip `fbfc752` (55 passed). |
+| — | G6 Flutter full + `build_release.ps1` | Nest+APK `PASS` @ `6f9cb386`; Flutter analyze+test @ tip `c365841` (55 passed). |
 | — | G7 smoke SPS-50-01, SPS-48-02, WS-05, video Graph | All pinned G7 smokes `PASS` (SPS-46-C functional once; post_id reliability = SPS-80) |
+| — | G8 evidence reconciliation | `PASS` (2026-09-30) |
+| — | G9 human PR review | `NOT VERIFIED` — draft in § G9 |
