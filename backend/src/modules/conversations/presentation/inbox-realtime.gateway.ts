@@ -48,8 +48,15 @@ export class InboxRealtimeGateway implements OnGatewayConnection, OnGatewayDisco
 
     try {
       const user = await this.authJwtVerifier.verifyAccessToken(token);
+      // Client may have closed while verify awaited — never arm expiry on a dead socket.
+      if (!client.connected) {
+        return;
+      }
       const room = `user:${user.id}`;
       await client.join(room);
+      if (!client.connected) {
+        return;
+      }
       client.data.userId = user.id;
       this.scheduleExpiryDisconnect(client, user.exp);
       this.logger.debug(`socket connected room=${room}`);
