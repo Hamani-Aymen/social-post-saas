@@ -73,8 +73,17 @@ AppFailure? appFailureFromDio(
     }
   }
   if (isOfflineDioError(e)) return null;
+  // Preserve unmatched badResponse server messages (messageFromDioError).
+  if (e.type == DioExceptionType.badResponse) {
+    final dataMap = data is Map ? data : null;
+    final message = dataMap != null ? _messageFromData(dataMap) : null;
+    if (message != null && message.isNotEmpty) {
+      return null;
+    }
+  }
   switch (context) {
     case DioFailureContext.videoPublish:
+      return AppFailure.videoPublishFailed;
     case DioFailureContext.photoPublish:
       return AppFailure.publishFailedGeneric;
     case DioFailureContext.videoUpload:
