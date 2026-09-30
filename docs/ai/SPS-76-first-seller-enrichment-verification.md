@@ -40,25 +40,19 @@ G7  NOT VERIFIED — smoke: SPS-50-01, SPS-48-02, WS-05 (+ video Graph E2E)
 G8–G11  NOT VERIFIED
 ```
 
-### Current snapshot (G1 PASS — 2026-09-29; G6 last verified @ `6f9cb386`)
+### Current snapshot (G1 PASS — 2026-09-29; tip `fbfc752`; G6 Nest+APK @ `6f9cb386`)
 
 ```text
 G3  PASS  (Jira 10181–10189 + ADR-013 Accepted)
  ↓
-Implementation  origin tip: 6f9cb386…  |  local ahead: 71669c3…  |  WT: router + docs
+Implementation  committed + pushed (tip: fbfc752…; includes router + OAuth smoke docs)
  ↓
 G1  PASS — local single Nest app instance (see § G1)
  ↓
-G6  PASS at last verified SHA 6f9cb3868af6a622e6609a5230ca52fe4c9c3a94
-    Nest: verify:backend PASS (148 tests / 26 suites) @ 6f9cb386
-    Android APK: tool/build_release.ps1 → app-release.apk (56.0MB) @ 6f9cb386
-    Flutter reconfirm (2026-09-29, WT router + oauth_router_recovery_test on top of 71669c3):
-      flutter analyze — No issues found
-      flutter test — 55 passed (incl. oauth_router_recovery_test ×3)
-    Still before PR: human commit of WT; optional APK rebuild if friend-beta binary must include this fix
-    Since then vs origin:
-      local commit 71669c3 ahead of origin (OAuthDeepLinkService + tests)
-      uncommitted until human commit: app_router.dart (dellali-scoped errorBuilder) + oauth_router_recovery_test.dart + docs
+G6  Nest verify:backend PASS (148) + APK @ 6f9cb386
+    Flutter analyze + flutter test (55) reconfirmed 2026-09-29 on router tree
+      (now committed as e959a6a… / tip fbfc752…)
+    Optional: rebuild friend-beta APK if binary must include dellali errorBuilder fix
 G7  PASS (functional smoke) — WS-05, SPS-48-02, SPS-50-01, video Graph (SPS-46-C)
     SPS-46-C = functional smoke PASS once; same-day ghost post_id → residual #15 / SPS-80
     (does not claim reliable post_id resolution)
@@ -387,7 +381,8 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-29 | G7 / SPS-46-C video | First try: transfer timeout @ 60s budget. Retry: start→transfer→finish→poll→read **success** (~11s clip) — functional smoke **PASS**. Later same day: finish OK + `post_id` GET fail while Meta published (ghost) → residual #15 / SPS-80. Limit = wall-clock upload budget, not video duration. |
 | 2026-09-29 | Pre-commit review absorb | ChatGPT+Claude: G6 snapshot distinguishes last verified `6f9cb386` vs `71669c3`+WT router; OAUTH-I3 PENDING drift fixed; SPS-46-C ghost clause; CHANGELOG Batch 07 restored (+ toolchain bullet); `onException` blanket → dellali-scoped `errorBuilder`. |
 | 2026-09-29 | G6 Flutter reconfirm (post-router) | WT on `71669c3` + router fix: `flutter analyze` clean; `flutter test` **55 passed** (oauth_router_recovery ×3). Nest verify + APK still cited @ `6f9cb386` (no backend change this window). |
+| 2026-09-29 | Human commit + push | Tip `fbfc752…` on origin (router `e959a6a…` + docs). Working tree clean. G8–G11 still open for PR. |
 | — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
 | — | G1 runtime topology artifact | `PASS` (local 2026-09-29) |
-| — | G6 Flutter full + `build_release.ps1` | Nest+APK `PASS` @ `6f9cb386`; Flutter analyze+test reconfirmed 2026-09-29 on WT router (55 passed). Commit WT then PR. |
+| — | G6 Flutter full + `build_release.ps1` | Nest+APK `PASS` @ `6f9cb386`; Flutter analyze+test reconfirmed then committed tip `fbfc752` (55 passed). |
 | — | G7 smoke SPS-50-01, SPS-48-02, WS-05, video Graph | All pinned G7 smokes `PASS` (SPS-46-C functional once; post_id reliability = SPS-80) |

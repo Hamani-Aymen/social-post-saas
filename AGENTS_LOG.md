@@ -41,6 +41,23 @@ Jira + debt for missing Disconnect Facebook Login (`FacebookAuth`), distinct fro
 
 ---
 
+## Session: 2026-09-29 — Human commit + push (router + G7 evidence)
+
+### Goal
+
+Record tip after human committed and pushed pre-commit absorb (dellali-scoped router + ledger/docs).
+
+### Done
+
+- Origin tip `fbfc752…` (router in `e959a6a…`); working tree clean
+- Ledger current snapshot + evidence log updated
+
+### Next
+
+- G8–G11 / open PR when owner ready; optional friend-beta APK rebuild for router fix
+
+---
+
 ## Session: 2026-09-29 — Pre-commit review absorb (ChatGPT+Claude)
 
 ### Goal
