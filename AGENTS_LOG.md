@@ -6,6 +6,26 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-09-30 — CodeRabbit SPS-76 review absorb
+
+### Goal
+
+Absorb CodeRabbit PR findings: gateway disconnect race, docs “plans”→implemented, OAuth pending refetch, videoPublish failure mapping, suspend dispose, connect-pending, `_postIsVideo` publish context.
+
+### Done
+
+- Nest `InboxRealtimeGateway`: `client.connected` checks after verify + join
+- Flutter: OAuth pending refetch; `appFailure` videoPublish + preserve badResponse messages; suspend `dispose`; `_connectPending`; post editor `_postIsVideo`
+- Docs: integrations / backend-nestjs / frontend-flutter SPS-76 wording
+- Tests: oauth coalesce→follow-up; app_failure videoPublish + server message preserve
+- Ledger APP-FAILURE-EDIT → PASS; CHANGELOG
+
+### Next
+
+- Human: commit; re-run G6 Flutter slice if opening PR
+
+---
+
 ## Session: 2026-09-30 — SPS-76 G8 evidence reconciliation
 
 ### Goal
