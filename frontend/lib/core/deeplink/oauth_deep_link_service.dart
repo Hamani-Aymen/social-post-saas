@@ -36,6 +36,8 @@ class OAuthDeepLinkService extends ChangeNotifier {
   bool _authLoading = true;
   bool _authStateKnown = false;
   bool _refetchInFlight = false;
+  /// Set when a callback arrives while a refetch is already running — one follow-up.
+  bool _refetchPending = false;
   DateTime? _lastRefetchAt;
   int _refetchCount = 0;
 
@@ -143,10 +145,14 @@ class OAuthDeepLinkService extends ChangeNotifier {
     await _refetchConnectionStateOnce();
   }
 
-  Future<void> _refetchConnectionStateOnce() async {
+  Future<void> _refetchConnectionStateOnce({bool ignoreThrottle = false}) async {
+    if (_refetchInFlight) {
+      _refetchPending = true;
+      return;
+    }
     final now = DateTime.now();
-    if (_refetchInFlight) return;
-    if (_lastRefetchAt != null &&
+    if (!ignoreThrottle &&
+        _lastRefetchAt != null &&
         now.difference(_lastRefetchAt!) < const Duration(milliseconds: 400)) {
       return;
     }
@@ -157,6 +163,11 @@ class OAuthDeepLinkService extends ChangeNotifier {
       _refetchCount++;
     } finally {
       _refetchInFlight = false;
+      if (_refetchPending) {
+        _refetchPending = false;
+        // Pending follow-up must not be dropped by the 400 ms throttle.
+        await _refetchConnectionStateOnce(ignoreThrottle: true);
+      }
     }
   }
 
