@@ -72,12 +72,14 @@ If candidate A fails eligibility → candidate B same type, same Page/auth → c
 
 ## 4. Per-post matrix (redacted)
 
-| # | type | platformPostId | pagePlatformId | pageName | appRole | created_time / age | application | is_published | is_eligible_for_promotion | promotable_id | allowed_advertising_objectives | error | probe UTC |
-|---|------|----------------|----------------|----------|---------|-------------------|-------------|--------------|---------------------------|---------------|--------------------------------|-------|-----------|
-| 1 | text | | | | | | | | | | | | |
-| 2 | multi-photo | | | | | | | | | | | | |
-| 3 | video | | | | | | | | | | | | |
-| 4 | _(B reproduction)_ | | | | | | | | | | | | |
+| # | type | platformPostId | pagePlatformId | pageName | appRole | publication path | created_time / age | application | is_published | is_eligible_for_promotion | promotable_id | allowed_advertising_objectives | error | probe UTC |
+|---|------|----------------|----------------|----------|---------|------------------|-------------------|-------------|--------------|---------------------------|---------------|--------------------------------|-------|-----------|
+| 1 | text | | | | | Dellali real adapter | | | | | | | | |
+| 2 | multi-photo | | | | | Dellali real adapter | | | | | | | | |
+| 3 | video | | | | | Dellali real adapter | | | | | | | | |
+| 4 | _(B reproduction)_ | | | | | Dellali real adapter | | | | | | | | |
+
+`publication path` must be **Dellali real adapter** (or documented equivalent) — not a random organic Page post.
 
 ---
 
