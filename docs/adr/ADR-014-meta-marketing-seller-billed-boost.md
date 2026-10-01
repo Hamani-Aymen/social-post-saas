@@ -172,6 +172,8 @@ Complete match requires: `act_` + campaign + adset + ad + Page + `promotionObjec
 | 1 complete | reconcile |
 | >1 | **CLEANUP_REQUIRED + alert log** (duplicate-creation risk) |
 
+**Reconcile is read-only w.r.t. activation:** Name-tag reconcile must **never** “finish the job” by activating remaining objects. If it finds a half-activated hierarchy (e.g. campaign `ACTIVE`, ad set `PAUSED`), it **records** observed state and moves the row to **`CLEANUP_REQUIRED` or `UNKNOWN`** — **zero** activate / configure-ACTIVE calls. Otherwise the component meant to clean up after a race could itself cause premature spend. Unit/fake-adapter: reconcile over a partially activated hierarchy performs **zero** activate calls.
+
 **Slot-freeing:**
 
 | Path | When | Effect |
@@ -227,6 +229,7 @@ Product `REJECTED` **occupies** until auto/manual non-delivery proof. C1 has no 
 | Pre-Meta errors → FAILED | Occupies slot / false Meta lifecycle |
 | Leave stale PENDING/CREATING forever | Crash leaves stuck slot + unknown Meta objects |
 | Unconditional provisioningStatus overwrite | Late handler after stale→UNKNOWN can activate / spend |
+| Reconcile finishes half-activated hierarchy | Cleanup path could itself cause premature spend |
 
 ## References
 

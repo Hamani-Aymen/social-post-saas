@@ -75,6 +75,8 @@ G8–G11 Evidence / PR / CI / Jira
 - [ ] **CAS precedes every Meta mutation** and bumps `updatedAt` (incl. each of campaign / ad set / ad activation)  
 - [ ] Fake-adapter / unit: flip between campaign and ad-set activation → ad set never activates  
 - [ ] R-CAS-WINDOW documented (CAS→HTTP gap; reconcile owns residual)  
+- [ ] Name-tag reconcile is **read-only w.r.t. activation** (half-activated → CLEANUP_REQUIRED/UNKNOWN; never activate remainder)  
+- [ ] Fake-adapter / unit: reconcile over partially activated hierarchy → **zero** activate calls  
 - [ ] P-NO-HARD-CAP explicit  
 - [ ] P-REOCCUPY residual documented (not “normally resumable”)  
 - [ ] object_story_spec non-fallback  
@@ -155,6 +157,7 @@ Derive UI chip from `(provisioningStatus, deliveryStatus)`. Impossible pairs mar
 | R-C2 | DZD display UX |
 | R-FUNDED | C1 useless without funded Meta ad account (PRODUCT_DEFINITION §1.3 pain) |
 | R-CAS-WINDOW | Flip can land between successful CAS and Meta HTTP call; name-tag reconcile compares configured/effective status |
+| R-RECONCILE-RO | Reconcile never activates; half-activated hierarchies → CLEANUP_REQUIRED/UNKNOWN only |
 
 ---
 

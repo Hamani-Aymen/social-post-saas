@@ -23,12 +23,13 @@ Owner approved plan pack + decision owner: **Approve plan / start docs**; Aymen 
 - Stale `PENDING`/`CREATING` → `UNKNOWN` + name-tag reconcile (crash/restart); G3 ticks + crash mid-chain test requirement
 - CAS on all `provisioningStatus` transitions; late handler after stale flip must not activate (Claude)
 - CAS before every Meta mutation + `updatedAt` progress bump; per-step activation CAS; R-CAS-WINDOW residual (Claude)
+- Reconcile read-only w.r.t. activation (R-RECONCILE-RO); zero activate calls on half-activated hierarchy (Claude)
 
 ### Next
 
-- **Human:** Commit this absorb, then Docs Step 0 is complete
+- **Human:** Commit this absorb — then Docs Step 0 is complete
 - **Human:** OV-7 early ask (funded ad account) **or** explicit R-FUNDED accept before G3 (parallel with probe)
-- **Human:** Run OV-0/OV-5 probe from committed probe doc; paste redacted §4 + §5
+- **Human:** Run OV-0/OV-5 probe; paste **redacted §2 test assets** (app role, token expiry, cleanup policy — no secrets) + **§4 matrix + §5 verdicts**
 - **No `src/`** until ADR-014 Accepted
 
 ---
