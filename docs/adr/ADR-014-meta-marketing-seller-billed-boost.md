@@ -9,7 +9,8 @@
 **Probe evidence:** [`docs/ai/SPS-81-ov0-probe-evidence.md`](../ai/SPS-81-ov0-probe-evidence.md)
 
 > **G3 Accept blocked** until OV-0a probe matrix is filled and P-TYPES has no UNRESOLVED types.  
-> **No `src/`** until Status = Accepted.
+> **No `src/`** until Status = Accepted.  
+> **SoT:** This ADR owns `P-*`, `V-*`, `deliveryStatus` list, and reconciliation rules. The ledger **links** here (does not fork divergent tables).
 
 ---
 
@@ -17,7 +18,7 @@
 
 Owner ordered Package **C → B → A** after SPS-76. Package C friend-beta slice is **C1**: seller-billed Meta Marketing boost of an **existing published Facebook Page post**. Full DZD/USDT publicisation proxy remains **C3 / [SPS-63](https://hamaniaymen123.atlassian.net/browse/SPS-63)** (legal gate). Learning roadmap is Phase 2 — no Redis/BullMQ.
 
-Current Graph pin in-repo is **`v25.0`**. Marketing C1 retains that pin intentionally; **v26.0** (newer) is a paired residual, not a C1 migrate prerequisite. Claims about Meta Access Tier Limited/Full (May 2026 rename) and version dates must cite **dated sources** in the ledger — treat summary lines as unverified until cited.
+Current Graph pin in-repo is **`v25.0`**. Marketing C1 retains that pin intentionally; **v26.0** (newer) is a paired residual, not a C1 migrate prerequisite. Meta Access Tier Limited/Full (May 2026 rename) and version-date claims must cite **dated sources** in the ledger — treat undated summary lines as unverified.
 
 ---
 
@@ -33,17 +34,19 @@ Current Graph pin in-repo is **`v25.0`**. Marketing C1 retains that pin intentio
 | P-SEQ | Package order C→B→A; no B/A on this branch |
 | P-SYNC | Synchronous Nest orchestration; no Redis/BullMQ |
 | P-UX-BUDGET | Input: `dailySpendTargetMinor` + `durationDays` (planning; not exact daily Meta spend) |
-| P-UX-CONFIRM | Confirm sheet: daily target, duration, derived lifetime; copy = **configured budget** unless spend_cap proven; format by currency exponent (incl. zero-decimal) |
+| P-UX-CONFIRM | Confirm sheet: daily target, duration, derived lifetime; copy = **configured budget** unless spend_cap proven; format by currency exponent (incl. zero-decimal); unit-tested |
 | P-UX-CTA | Boost CTA on published list/history (not create-mode editor primary) |
 | P-TARGET | Friend-beta: Algeria (`DZ`), age 18–65, Facebook feed only (product intent) |
 | P-1ACCT | Max one selected Meta ad account |
 | P-1BOOST | One occupying boost slot per post |
 | P-NO-HARD-CAP | **No hard seller spending guarantee** unless Ad Set `lifetime_spend_cap` verified and applied |
 | P-CREATE-FLAG | `ADS_BOOST_CREATE_ENABLED` default `false`; enable only after **G7 PASS** (not ACCEPTED_RESIDUAL) |
-| P-RESOLVE | Ambiguous UNKNOWN/UNMAPPED → manual runbook + `PostBoostResolutionAudit`; clear terminal → auto-refresh may free slot |
-| P-REOCCUPY | Once slot is freed, seller creates a **new** C1 boost; old Meta hierarchy is **not reused**. If seller resumes the old ad in Ads Manager after free → **accepted residual**: two delivering ads possible; friend-beta accepts residual (document in ledger). Optional later: watch freed hierarchy (out of C1 MVP) |
+| P-PREMETA | Domain validation **before any Meta create** (budget, selection, published, platformPostId, eligibility, kill switch, idempotency conflict) returns stable domain errors and **creates no `PostBoost` lifecycle** — does **not** set `FAILED` / `REJECTED` and **does not occupy** the boost slot |
+| P-RESOLVE | Ambiguous UNKNOWN/UNMAPPED/>1 match → manual runbook + audit; clear terminal → auto-refresh may free slot (`V-TERMINAL`) |
+| P-REOCCUPY | Once slot is freed (auto `V-TERMINAL` proof or **audited** resolve), seller creates a **new** C1 boost; old hierarchy is **not reused**. Residual: if seller later resumes the **old** ad in Ads Manager, two delivering ads on one post are possible — **accepted friend-beta residual** (primarily an external/manual-resolution scenario; do not imply a terminal Meta state is normally resumable in-app). Watching freed hierarchies is out of C1 MVP |
 | P-NO-FALLBACK | All-types fail / redesign → owner decision; **never** automatic `object_story_spec` |
 | P-OWNER | Decision owner for all-fail / UNRESOLVED: **Aymen Hamani** |
+| P-SPS-34 | Owner accepts plaintext token blast-radius increase with `ads_management` until [SPS-34](https://hamaniaymen123.atlassian.net/browse/SPS-34) encrypts at rest — sign-off at G3 |
 
 ### Provider contract (`V-*`) — PROPOSED until G7a/G7b
 
@@ -61,9 +64,10 @@ Current Graph pin in-repo is **`v25.0`**. Marketing C1 retains that pin intentio
 | V-START | Account-TZ calendar days; start offset if past-start rejected | G7a |
 | V-FLAGS | Explicit targeting/placement (no “Meta defaults”) | G7a |
 | V-CREATIVE | Exact creative field for `promotionObjectId` | G7a — **not assumed** |
-| V-OBJ-MAP | `allowed_advertising_objectives` → C1 enums evidence table | OV-0a + G7a |
+| V-OBJ-MAP | `allowed_advertising_objectives` → C1 enums evidence table (no string equality) | OV-0a + G7a |
 | V-ELIG | Preflight fields on `v25.0` | OV-0a; runtime always |
 | V-TERMINAL | Ad (+ parents) statuses that auto-prove non-delivery for slot-free | G7b |
+| V-PRECEDENCE | Parent Campaign/Ad Set blocking states override Ad delivery mapping | G7a/G7b |
 
 **Rule:** Docs-only review cannot mark any `V-*` VERIFIED.
 
@@ -96,46 +100,109 @@ Never assert `promotable_id == object_story_id` without G7a.
 lifetimeBudgetMinor = dailySpendTargetMinor × durationDays
 ```
 
-Integer mul; overflow reject; no FX. Meta: **Ad Set** `lifetime_budget`. Caps: per-currency map; boot-fail if empty. Currency re-read at create.
+Integer mul; overflow reject; no FX; no rounding. Meta: **Ad Set** `lifetime_budget`. Caps: per-currency map of max lifetime minor + max durationDays; boot-fail if empty/malformed. Launch currencies + **minor-unit exponents** (incl. zero-decimal) locked in ADR/env when chosen. Currency re-read at create (`accountCurrencyAtCreate`).
 
-### Dual status
+DTO names: `dailySpendTargetMinor`, `durationDays` — never pretend Meta received a daily budget field when using lifetime.
 
-- `provisioningStatus`: PENDING | CREATING | SUCCEEDED | FAILED | UNKNOWN | CLEANUP_REQUIRED  
-- `deliveryStatus`: closed list + **UNMAPPED** (fail-closed; occupies slot). SoT list in this ADR; ledger links.
+### Dual status (SoT)
 
-**Authoritative delivery signal:** Meta **Ad.`effective_status`**. Campaign/Ad Set statuses are parent constraints. Precedence table verified G7a/G7b.
+**`provisioningStatus`:**
 
-**FAILED:** only definitive Meta rejection of **first** create with zero Meta IDs. Persist/timeout ambiguity → UNKNOWN (never downgrade potential Meta success to FAILED).
+`PENDING` | `CREATING` | `SUCCEEDED` | `FAILED` | `UNKNOWN` | `CLEANUP_REQUIRED`
 
-**Create:** all PAUSED → persist IDs → configure ACTIVE (campaign → adset → ad). **No-premature-activation** invariant. 120s = create+configure acceptance, not review→effective ACTIVE.
+**`deliveryStatus` (closed + fail-safe):**
 
-**REJECTED / DISAPPROVED:** occupies slot until auto-refresh proves non-delivery (`V-TERMINAL` + parents) writing `PostBoostResolutionAudit` (`resolvedBy=system_reconcile`), or manual audit for ambiguous cases.
+`NONE` | `UNKNOWN` | `IN_REVIEW` | `ACTIVE` | `PAUSED` | `REJECTED` | `ENDED` | `WITH_ISSUES` | `CAMPAIGN_PAUSED` | `ADSET_PAUSED` | `ARCHIVED` | `DELETED` | **`UNMAPPED`**
+
+- Trim at G3 to **v25 evidence-backed** subset if needed; always keep **`UNMAPPED`**.
+- Meta `DISAPPROVED` → product `REJECTED`; Meta `PENDING_REVIEW` → `IN_REVIEW`.
+- Mapping is **total and deterministic**: each known Meta **Ad.`effective_status`** → exactly one value; unknown → `UNMAPPED`.
+- **Unit tests** cover every mapped value + `UNMAPPED`.
+- Ledger holds the **chip matrix** (provisioning × delivery) linking to this list — not a second enum SoT.
+
+**Authoritative delivery signal:** Meta **Ad.`effective_status`**. Campaign / Ad Set configured + effective statuses are **parent constraints** (`V-PRECEDENCE`).
+
+**`SUCCEEDED` does not imply `ACTIVE`.**
+
+**`UNMAPPED` (fail-closed):** occupies slot; blocks new boost; no auto-activation; UI checking/unavailable; alert; refresh under 60s policy.
+
+### Pre-Meta vs Meta lifecycle (P-PREMETA)
+
+| Failure class | Creates PostBoost? | Occupies slot? | Status |
+|---------------|--------------------|----------------|--------|
+| Invalid budget / missing selection / unpublished / missing platformPostId / kill switch / idempotency conflict / ineligible | **No** | **No** | Domain error only |
+| Definitive Meta rejection of **first** create, zero Meta IDs persisted | Yes | Terminal free when FAILED (zero IDs) | `FAILED` |
+| Timeout / persist fail / mid-chain ambiguity | Yes | Yes | `UNKNOWN` or `CLEANUP_REQUIRED` |
+
+**Rule:** No DB persistence failure may downgrade a potentially successful Meta mutation to `FAILED`.
+
+### Create / activate
+
+```text
+Name-tag all supported objects: dellali_boost_<PostBoost.id>
+CREATE campaign PAUSED → persist metaCampaignId
+CREATE ad set PAUSED (+ promoted_object) → persist metaAdSetId
+CREATE creative → persist metaAdCreativeId
+CREATE ad PAUSED → persist metaAdId
+UPDATE configured_status ACTIVE: campaign → adset → ad
+provisioningStatus = SUCCEEDED on accepted configure responses
+READ Ad.effective_status (+ parents) → deliveryStatus
+```
+
+**No-premature-activation** invariant. **120s** = create + configure acceptance — **not** review→effective ACTIVE.
+
+**CLEANUP_REQUIRED:** any Meta ID persisted without full success. Not proof of non-delivery — reconcile delivery independently.
+
+### UNKNOWN reconciliation
+
+Complete match requires: `act_` + campaign + adset + ad + Page + `promotionObjectId` + PostBoost UUID + configured_status + effective_status. Full pagination. Name-tag correlation.
+
+| Matches | Action |
+|---------|--------|
+| 0 (successful empty list) | remain UNKNOWN; human resolve only with audit |
+| 1 incomplete | UNKNOWN or CLEANUP_REQUIRED |
+| 1 complete | reconcile |
+| >1 | **CLEANUP_REQUIRED + alert log** (duplicate-creation risk) |
+
+**Slot-freeing:**
+
+| Path | When | Effect |
+|------|------|--------|
+| Auto GET/reconcile | Ad `effective_status` ∈ `V-TERMINAL` **and** parents show no delivery path | Free slot; append `PostBoostResolutionAudit` (`resolvedBy=system_reconcile`) |
+| Manual runbook | UNKNOWN / UNMAPPED / >1 / ambiguous | Human audit only |
+| zero-ID `FAILED` | Definitive first-create reject | Slot free |
+| `ENDED` | Lifecycle ended with non-delivery proof | Slot free |
+
+Product `REJECTED` **occupies** until auto/manual non-delivery proof. C1 has no in-app appeal.
 
 ### Uniqueness / audit / DB
 
-- Slot free: zero-ID FAILED | ENDED | audited/auto non-delivery proof.  
-- Raw SQL partial unique indexes; CHECK `FAILED ⇒ all Meta IDs NULL`.  
-- **`PostBoostResolutionAudit`** append-only (trigger or revoke UPDATE/DELETE); G6 asserts.
+- Raw SQL partial unique: one occupying boost per post; one selected ad account per user.  
+- CHECK: `provisioningStatus = FAILED` ⇒ all Meta object IDs NULL.  
+- **`PostBoostResolutionAudit`**: append-only (DB trigger rejecting UPDATE/DELETE **or** revoke those privileges from app role); G6 asserts.
 
 ### Idempotency / kill switch / refresh
 
-- Idempotency-Key required; fingerprint includes lifetime budget + account + duration + contractVersion; TTL ≥24h; after TTL, slot still blocks duplicates.  
-- Dio receive ≥150s; timeout → same key + GET + checking UI.  
+- Scope: **`(userId, postId, key)`**.  
+- Fingerprint: postId + selectedAdAccountId + lifetimeBudgetMinor + durationDays + contractVersion.  
+- TTL ≥24h; after TTL, **slot** still blocks duplicates (`BOOST_ALREADY_IN_PROGRESS`).  
+- Flutter: one key per intent; reuse on retry; Dio receive ≥150s; timeout → GET + checking UI; new key only after definitive FAILED.  
 - `ADS_BOOST_CREATE_ENABLED` creation-only (default false). Manual delivery stop = Ads Manager.  
-- GET refresh min interval: **60s** per boost.
+- GET refresh: **exactly 60s** min per boost (incl. explicit pull).
 
 ### Flutter / API surfaces (post-G3)
 
-- Endpoints: list/select ad accounts; `POST /posts/:id/boost`; `GET /posts/:id/boosts`.  
-- Boost CTA: published list/history.
+- `GET/POST` ad-accounts; `POST /posts/:id/boost`; `GET /posts/:id/boosts`.  
+- Boost CTA: published list/history.  
+- Post-G7a DTO/state churn encoding newly VERIFIED `V-*` fields is **expected** and does **not** reopen G3 (product `P-*` changes would).
 
 ---
 
 ## Consequences
 
-- **Positive:** Financial/safety semantics explicit; provider assumptions gated; C1 ≠ C3.  
-- **Negative:** Friend-beta residual if old Meta ads resumed after slot free (P-REOCCUPY). Probe + G7a required before enablement. Token encryption still SPS-34.  
-- **Learning:** Meta Marketing API authorization; Page post promotion fields; Ad Set budget fields; ADR-010/012.
+- **Positive:** Financial/safety semantics explicit; provider assumptions gated; C1 ≠ C3; pre-Meta errors do not create reconciliation debt.  
+- **Negative:** P-REOCCUPY residual; probe + G7a required; SPS-34 plaintext + ads scopes until encrypt.  
+- **Learning:** Meta Marketing authorization; Page post promotion fields; Ad Set budget/status fields; ADR-010/012.
 
 ## Alternatives rejected
 
@@ -144,15 +211,16 @@ Integer mul; overflow reject; no FX. Meta: **Ad Set** `lifetime_budget`. Caps: p
 | C0 deep-link only | Owner: too thin |
 | C2 DZD display | Deferred |
 | C3 proxy | SPS-63 legal |
-| Extend FacebookPort | ISP violation |
+| Extend FacebookPort | ISP |
 | BullMQ status poller | Phase 2 |
 | Force Graph v26 for C1 | Intentional v25 pin |
-| Automatic object_story_spec | New product decision required |
+| Automatic object_story_spec | New owner product decision |
 | ACCEPTED_RESIDUAL enables CREATE | Evidence semantics |
+| Pre-Meta errors → FAILED | Occupies slot / false Meta lifecycle |
 
 ## References
 
 - Probe: [`SPS-81-ov0-probe-evidence.md`](../ai/SPS-81-ov0-probe-evidence.md)  
 - Ledger: [`SPS-81-ads-publicisation-verification.md`](../ai/SPS-81-ads-publicisation-verification.md)  
-- Related: ADR-010, ADR-012, SPS-63, learning-roadmap Phase 2  
-- Meta citations: add **retrieval dates** in ledger when locking Access Tier / version claims
+- Related: ADR-010, ADR-012, SPS-63, SPS-34, learning-roadmap Phase 2  
+- Meta citations: retrieval dates in ledger when locking Access Tier / version claims
