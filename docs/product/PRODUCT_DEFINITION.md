@@ -204,4 +204,5 @@ See Gate 9 in [`DISCOVERY_CHECKLIST.md`](./DISCOVERY_CHECKLIST.md).
 | Date | Change |
 |------|--------|
 | 2026-06-10 | Workshop capture; MVP wedge A locked; LinkedIn rejected |
+| 2026-06-10 | MVP tightened to Facebook-only v1.0; added `DISCOVERY_CHECKLIST.md` |
 | 2026-10-01 | Package C / C1 seller-billed boost (SPS-81); C3 proxy remains SPS-63; cite §1.3 / §8 for informal publicisation |
