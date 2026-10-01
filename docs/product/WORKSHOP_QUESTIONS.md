@@ -107,14 +107,14 @@
 
 | # | Question | Answer |
 |---|----------|--------|
-| Q47 | Boost from your app without publicizer — realistic for v1? | |
-| Q48 | Show boost budget in DZD in app? | |
-| Q49 | Partner with publicizers as B2B channel? | |
-| Q50 | Track which posts were boosted and spend? | |
-| Q51 | Minimum boost amount sellers use (DZD)? | |
-| Q52 | Seller creates ad in Meta or publicizer does everything? | |
-| Q53 | Payment to you: DZD transfer, cash, USDT? | |
-| Q54 | Legal concern level (1–10) for handling ad money? | |
+| Q47 | Boost from your app without publicizer — realistic for v1? | **C1 (2026-10-01):** Yes — seller-billed Marketing boost of published Page posts (SPS-81). Not DZD proxy. |
+| Q48 | Show boost budget in DZD in app? | **Not C1** — C2 later. C1 uses ad-account currency + derived lifetime total. |
+| Q49 | Partner with publicizers as B2B channel? | Deferred (C3 / ops). |
+| Q50 | Track which posts were boosted and spend? | C1: `PostBoost` ledger + on-demand status; no insights poller. |
+| Q51 | Minimum boost amount sellers use (DZD)? | N/A for C1 (account currency; Meta mins). |
+| Q52 | Seller creates ad in Meta or publicizer does everything? | **C1:** Dellali creates Marketing hierarchy; seller Meta billing. Publicizer = C3. |
+| Q53 | Payment to you: DZD transfer, cash, USDT? | **C1:** No — seller pays Meta. C3/SPS-63 for proxy money. |
+| Q54 | Legal concern level (1–10) for handling ad money? | C1 avoids custody; C3 remains legal-gated (Discovery 5.5). |
 
 ---
 

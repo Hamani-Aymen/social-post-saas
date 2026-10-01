@@ -119,7 +119,7 @@ flowchart TD
 | 5.2 | When to register RC / SARL?                                   | —                          | ❌                                 |
 | 5.3 | Meta Platform Terms / Developer Policy compliance             | —                          | ❌ — need review before production |
 | 5.4 | User data (OAuth tokens) — storage, retention, deletion       | —                          | ❌                                 |
-| 5.5 | USDT / ads proxy legality (future wedge C)                    | `PRODUCT_DEFINITION.md` §7 | 🟡 — acknowledged, not reviewed    |
+| 5.5 | USDT / ads **proxy** legality (**C3**, not C1)              | `PRODUCT_DEFINITION.md` §8; SPS-63 | 🟡 — acknowledged, not reviewed; **C1 does not greenlight USDT** |
 | 5.6 | Consumer protection / refund policy (if handling money later) | —                          | ⏭                                 |
 | 5.7 | Privacy policy + terms of service (app store)                 | —                          | ❌                                 |
 

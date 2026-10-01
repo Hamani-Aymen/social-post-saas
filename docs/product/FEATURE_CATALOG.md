@@ -52,7 +52,8 @@ Legend: **Must** (required for version) · **Should** · **Could** · **Won't** 
 | Multi-page UI switcher         | Won't in v1.0 | —             | Schema supports N; UI max 1                                                       |
 | Unified inbox (IG/WA)          | Won't         | —             | v1.2 wedge B                                                                      |
 | WhatsApp / Viber               | Won't         | —             | v1.2+                                                                             |
-| Ad boosting proxy              | Won't         | —             | v2+ wedge C                                                                       |
+| Ad boosting proxy (DZD/USDT)   | Won't         | —             | **C3** — SPS-63 legal; not C1                                                             |
+| Seller-billed Page post boost  | Must (Pkg C)  | Docs Step 0   | **C1** — SPS-81; ADR-014 Proposed; types pending OV-0a                                    |
 | AI features                    | Won't         | —             | Long-term                                                                         |
 | LinkedIn                       | Won't         | —             | Wrong prior assumption                                                            |
 | Idempotency on publish (Redis) | Could         | Won't in v1.0 | Phase 3 / v1.1                                                                    |
@@ -81,7 +82,8 @@ Use this section to capture ideas without committing to a version. Move rows to 
 | Idea                                      | Value hypothesis                               | Complexity | Notes                                       |
 | ----------------------------------------- | ---------------------------------------------- | ---------- | ------------------------------------------- |
 | Colis + COD money dashboard               | Sellers lose track of colis/payments at volume | High       | Yalidine/ZR integration; owner Sétif pain   |
-| Ad boosting proxy (DZD/USDT → Meta ads)   | High demand in Algeria                         | High       | Legal/ops; Volz-style bridge                |
+| Ad boosting proxy (DZD/USDT → Meta ads)   | High demand in Algeria                         | High       | **C3** — SPS-63 legal/ops; Volz-style bridge        |
+| Seller-billed boost (Marketing API C1)    | Boost from Dellali without publicizer          | High       | **Package C** — SPS-81; seller Meta billing; ADR-014 |
 | `ecommerce-store-api` integration         | Catalog + orders + delivery                    | High       | Sister repo at `c:\dev\ecommerce-store-api` |
 | Teams / workspaces                        | B2B SaaS revenue                               | High       | Multi-tenant data model                     |
 | AI caption / auto-reply                   | Differentiation                                | Medium     | Owner: not MVP                              |

@@ -4,8 +4,8 @@
 >
 > Companions: [`PRODUCT_DEFINITION.md`](./PRODUCT_DEFINITION.md) · [`DISCOVERY_CHECKLIST.md`](./DISCOVERY_CHECKLIST.md)
 
-**Last updated:** 2026-08-08  
-**Status:** MVP wedge **present + receive** — **Facebook Page + Messenger** for v1.0 (owner 2026-07-20; video XOR photos re-confirmed owner Step 0 / SPS-41 2026-08-04)
+**Last updated:** 2026-10-01  
+**Status:** MVP wedge **present + receive** (v1.0 Facebook Page + Messenger) **plus** owner-ordered **Package C (C1)** seller-billed ads boost on branch [SPS-81](https://hamaniaymen123.atlassian.net/browse/SPS-81) — types gated on OV-0a probe
 
 ---
 
@@ -70,15 +70,27 @@ Instagram / WhatsApp / TikTok are **v1.0.1 / v1.0.2** — not v1.0. See platform
 | FR / AR / EN UI                                       | v1.0 product commitment; scaffolding **shipped** ([ADR-011](../adr/ADR-011-dellali-branding-design-system-i18n.md))                                                         |
 | Dev message simulator                                 | Backend registered only when `APP_ENV=development`; Flutter button when **debug build or `SIMULATOR_ENABLED` dart-define** ([frontend/README.md](../../frontend/README.md)) |
 
+### Package sequencing (owner 2026-10-01)
+
+After SPS-76 friend-beta path, owner order is **C → B → A** (do not mix packages on one PR):
+
+| Package | Ticket | Theme |
+| ------- | ------ | ----- |
+| **C** | [SPS-81](https://hamaniaymen123.atlassian.net/browse/SPS-81) | Ads / publicisation — **C1 seller-billed** Marketing boost of existing published Page posts |
+| **B** | [SPS-82](https://hamaniaymen123.atlassian.net/browse/SPS-82) | Dellali Facebook Login identity |
+| **A** | [SPS-83](https://hamaniaymen123.atlassian.net/browse/SPS-83) | Seller Facebook ops (multi-page UI, hub depth, disconnect) |
+
+**C1 (Package C friend-beta):** Seller boosts an **existing published** Page post via Meta Marketing API; billing on the **seller’s own** Meta ad account. **Not** DZD/USDT custody. ADR: [`ADR-014`](../adr/ADR-014-meta-marketing-seller-billed-boost.md) (Proposed). Probe: [`SPS-81-ov0-probe-evidence.md`](../ai/SPS-81-ov0-probe-evidence.md). **Supported post types = OV-0a VERIFIED only** (text / multi-photo / video claims pending probe).
+
 ### Out of scope (v1.0)
 
 | Item                                               | Deferred to                               |
 | -------------------------------------------------- | ----------------------------------------- |
-| Multi-page switcher UI                             | v1.0.1 (schema already supports N)        |
+| Multi-page switcher UI                             | Package A / v1.0.1 (schema already supports N) |
 | Instagram, TikTok                                  | v1.0.1 / v1.0.2                           |
 | WhatsApp Business                                  | v1.0.1+                                   |
 | Full order-state machine on conversations          | Later — keep NEW/OPEN/ARCHIVED            |
-| Ad boosting / publicisation proxy (DZD → Meta ads) | v2+                                       |
+| Ad boosting / **publicisation proxy** (DZD → Meta) | **C3** — [SPS-63](https://hamaniaymen123.atlassian.net/browse/SPS-63) legal gate; **not** C1 |
 | AI auto-reply, order extraction                    | Long-term vision                          |
 | Colis tracking + COD money dashboard               | v2+                                       |
 | Mini-store / catalog / delivery                    | `ecommerce-store-api` — v2+               |
@@ -97,17 +109,21 @@ Instagram / WhatsApp / TikTok are **v1.0.1 / v1.0.2** — not v1.0. See platform
 
 ---
 
-## Platform phasing (owner 2026-06-10)
+## Platform phasing (owner 2026-06-10; Package C 2026-10-01)
 
-| Version  | Platform                      | Notes                                      |
-| -------- | ----------------------------- | ------------------------------------------ |
+| Version / package | Platform / capability | Notes |
+| ----------------- | --------------------- | ----- |
 | **v1.0** | **Facebook Page + Messenger** | Publish + inbox; N-page schema / 1-page UI |
-| v1.0.1   | Instagram (+ multi-page UI)   | Same Meta family; messaging pattern reuse  |
-| v1.0.2   | TikTok                        | Separate API                               |
-| v1.0.1+  | WhatsApp Business             | Same Messenger Platform pattern            |
-| —        | LinkedIn                      | Not planned                                |
+| **Package C (C1)** | Seller-billed Meta boost of published Page posts | SPS-81; before Packages B/A; types gated on OV-0a |
+| Package B | Dellali Facebook Login identity | SPS-82; after C |
+| Package A | Multi-page UI + hub depth | SPS-83; after B |
+| v1.0.1 | Instagram (+ multi-page UI) | Same Meta family |
+| v1.0.2 | TikTok | Separate API |
+| v1.0.1+ | WhatsApp Business | Messenger Platform pattern |
+| — | LinkedIn | Not planned |
+| C3 / v2+ | Publicisation proxy (DZD/USDT) | SPS-63 legal — not C1 |
 
-No platform moves into v1.0 without updating this table.
+No platform or package moves without updating this table + owner decision.
 
 ---
 

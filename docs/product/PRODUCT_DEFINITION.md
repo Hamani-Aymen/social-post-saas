@@ -11,7 +11,7 @@ Algerian e-commerce merchants sell through **Facebook, Instagram, WhatsApp, Vibe
 
 1. **Cross-posting** — the same product must be posted manually on each platform; formats differ (single image vs carousel vs Reels/video).
 2. **Fragmented inbox** — comments and buyer DMs are scattered across apps (deferred from MVP; see §8).
-3. **Ad boosting ("publicisation")** — Meta ads require USD-compatible payment; Algeria has no easy legal USD path, so sellers pay informal **publicizers** a markup in DZD/USDT (deferred from MVP; see §8).
+3. **Ad boosting ("publicisation")** — Meta ads require USD-compatible payment; Algeria has no easy legal USD path, so sellers pay informal **publicizers** a markup in DZD/USDT. **C3 / SPS-63** (legal-gated). Separately, **Package C / C1** (SPS-81, 2026-10-01) is **seller-billed** Marketing boost of existing Page posts (no DZD custody) — see [`SCOPE.md`](./SCOPE.md) and [`ADR-014`](../adr/ADR-014-meta-marketing-seller-billed-boost.md).
 4. **Repetitive buyer questions** — price, size, color, wilaya, delivery (addressed long-term via store integration or AI; not MVP).
 
 ---
@@ -71,7 +71,8 @@ Page (per product family) → post (video / multi-photo) → sponsor/boost
 | "I filmed one product video; publish it to my Facebook Page without the native app flow" | **Yes (v1.0)** |
 | "I filmed one video; put it on FB, IG, and TikTok without opening three apps" | v1.0.1+ |
 | "I want all customer messages in one place" | No (v1.2+) |
-| "I want to boost my post but I have no Visa/USDT setup" | No (v2+) |
+| "I want to boost my post but I have no Visa/USDT setup" | **C3** (proxy) — not C1; C1 needs seller Meta billing |
+| "I want to boost a published Page post from Dellali (seller pays Meta)" | **C1 / Package C** (SPS-81) — types pending OV-0a |
 | "Buyers ask the same questions; I want a simple product page" | No (`ecommerce-store-api` later) |
 
 ---
@@ -128,7 +129,8 @@ PostPlanify, Postmixr — multi-platform scheduling and format adaptation. Usefu
 | A1 | + Instagram | v1.0.1 |
 | A2 | + TikTok | v1.0.2 |
 | B | Post + unified inbox | v1.2+ |
-| C | Ads proxy (DZD/USDT → Meta boost) | v2+ |
+| C1 | Seller-billed Marketing boost of existing Page posts | **Package C — SPS-81** (in progress; ADR-014 Proposed) |
+| C | Ads proxy (DZD/USDT → Meta boost) | **C3** — SPS-63 legal; not C1 |
 | D | Store lite + delivery info | Partner `ecommerce-store-api` later |
 
 **Rationale:** Smallest provable slice; Facebook is most used in Algeria per owner; one OAuth family (Meta) before TikTok; inbox and ads require more APIs and ops.
@@ -202,4 +204,4 @@ See Gate 9 in [`DISCOVERY_CHECKLIST.md`](./DISCOVERY_CHECKLIST.md).
 | Date | Change |
 |------|--------|
 | 2026-06-10 | Workshop capture; MVP wedge A locked; LinkedIn rejected |
-| 2026-06-10 | MVP tightened to Facebook-only v1.0; added `DISCOVERY_CHECKLIST.md` |
+| 2026-10-01 | Package C / C1 seller-billed boost (SPS-81); C3 proxy remains SPS-63; cite §1.3 / §8 for informal publicisation |

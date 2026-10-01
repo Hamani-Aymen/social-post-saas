@@ -118,8 +118,8 @@ This document is the **product track**: what we ship in each version so API and 
 
 ### Explicitly out of v1.0
 
-- Multi-page switcher UI (schema ready; UI in v1.0.1)
-- Ad boosting / publicisation proxy
+- Multi-page switcher UI (schema ready; UI Package A / v1.0.1)
+- Ad boosting / **publicisation proxy** (C3 / SPS-63 — not C1)
 - AI features / order-state machine
 - `ecommerce-store-api` integration
 - BullMQ / scheduled publish (Phase 3 → v1.1)
@@ -131,6 +131,20 @@ This document is the **product track**: what we ship in each version so API and 
 - [x] Demo: login → connect Page → multiple photos or a single video → publish → real Messenger receive → reply _(owner-verified 2026-07-22; video live smoke 2026-08-08; simulate remains for offline)_
 - [ ] [`SCOPE.md`](./SCOPE.md) success criteria met (friend/App Review path still open)
 
+### Package C — C1 seller-billed boost ([SPS-81](https://hamaniaymen123.atlassian.net/browse/SPS-81))
+
+**Goal:** Boost an existing published Facebook Page post via Marketing API; seller’s Meta ad account billed.
+
+- [ ] SCOPE / ADR-014 / OV-0a probe (docs Step 0)
+- [ ] ADR-014 Accepted (G3)
+- [ ] Backend MetaMarketingPort + boost APIs (`ADS_BOOST_CREATE_ENABLED` default false)
+- [ ] Flutter list/history Boost CTA + confirm sheet
+- [ ] G7a creative mapping + G7b smoke; enable create only on G7 PASS
+
+**Out of Package C:** C2 DZD display; C3 proxy; Packages B/A; BullMQ.
+
+ADR: [`ADR-014`](../adr/ADR-014-meta-marketing-seller-billed-boost.md) · Ledger: [`SPS-81-ads-publicisation-verification.md`](../ai/SPS-81-ads-publicisation-verification.md)
+
 ---
 
 ## v1.1+ — Future product milestones (planned)
@@ -140,7 +154,7 @@ This document is the **product track**: what we ship in each version so API and 
 | v1.1    | Schedule post for later (background worker)             | Phase 3, [`background-jobs-roadmap.md`](../roadmaps/background-jobs-roadmap.md) |
 | v1.2    | Expanded messaging channels; richer conversation tags   | WhatsApp / IG DM patterns from ADR-010                                          |
 | v1.3    | Media format adaptation (resize/transcode per platform) | Storage + processing decision                                                   |
-| v2.0    | Ad boosting proxy; `ecommerce-store-api` link; billing  | Product + legal review                                                          |
+| C3 / v2.0 | Publicisation proxy; `ecommerce-store-api`; billing   | SPS-63 legal + product review                                                   |
 
 Details in [`FEATURE_CATALOG.md`](./FEATURE_CATALOG.md).
 
