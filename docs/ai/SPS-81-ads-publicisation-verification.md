@@ -72,6 +72,9 @@ G8–G11 Evidence / PR / CI / Jira
 - [ ] Fake-adapter / unit: **crash mid-chain** → stale in-flight → `UNKNOWN` path  
 - [ ] All `provisioningStatus` writes are **CAS**; late handler after stale→`UNKNOWN` stops (no Meta / no activate / no overwrite)  
 - [ ] Fake-adapter / unit: **late handler after stale flip does not activate**  
+- [ ] **CAS precedes every Meta mutation** and bumps `updatedAt` (incl. each of campaign / ad set / ad activation)  
+- [ ] Fake-adapter / unit: flip between campaign and ad-set activation → ad set never activates  
+- [ ] R-CAS-WINDOW documented (CAS→HTTP gap; reconcile owns residual)  
 - [ ] P-NO-HARD-CAP explicit  
 - [ ] P-REOCCUPY residual documented (not “normally resumable”)  
 - [ ] object_story_spec non-fallback  
@@ -151,6 +154,7 @@ Derive UI chip from `(provisioningStatus, deliveryStatus)`. Impossible pairs mar
 | R-v26 | Paired Graph/Marketing upgrade |
 | R-C2 | DZD display UX |
 | R-FUNDED | C1 useless without funded Meta ad account (PRODUCT_DEFINITION §1.3 pain) |
+| R-CAS-WINDOW | Flip can land between successful CAS and Meta HTTP call; name-tag reconcile compares configured/effective status |
 
 ---
 
