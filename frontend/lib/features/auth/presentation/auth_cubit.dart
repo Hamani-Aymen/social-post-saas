@@ -1,10 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/di/service_locator.dart';
 import '../../../core/networking/api_client.dart';
 import '../../../core/storage/session_notifier.dart';
-import '../../inbox/data/inbox_realtime_service.dart';
 import '../domain/errors/auth_errors.dart';
 import '../domain/use_cases/login_use_case.dart';
 import '../domain/use_cases/logout_use_case.dart';
@@ -55,9 +53,8 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> logout() async {
     try {
-      if (getIt.isRegistered<InboxRealtimeService>()) {
-        await getIt<InboxRealtimeService>().logoutDisconnect();
-      }
+      // InboxRealtimeService.bindSession listens to SessionNotifier — signOut
+      // triggers logoutDisconnect(); do not resolve getIt from this Cubit.
       await _logoutUseCase.execute();
       _sessionNotifier.signOut();
       emit(const AuthUnauthenticated());
