@@ -138,6 +138,8 @@ DTO names: `dailySpendTargetMinor`, `durationDays` — never pretend Meta receiv
 
 **Stale in-flight → UNKNOWN (crash / restart):** A process crash or restart after the `PENDING` insert (or while `CREATING`) can leave a row with no live deadline enforcer — the **120s** create+configure acceptance bound only helps if the process is still alive. **Rule:** on the next **GET** of that boost **or** the next **POST** boost attempt for the same post, if `provisioningStatus` ∈ {`PENDING`, `CREATING`} and `updatedAt` (or equivalent in-flight clock) is older than **120s + margin** (margin default **60s**; document the chosen constant in code), transition the row to **`UNKNOWN`** (do **not** invent `FAILED`), then run the existing **name-tag** UNKNOWN reconcile. This covers Meta objects that may already exist with no local IDs. Unit/fake-adapter: **crash mid-chain** leaves stale `PENDING`/`CREATING` → next read/attempt yields `UNKNOWN` + reconcile path (not a permanent stuck slot).
 
+**CAS on all `provisioningStatus` transitions:** Every status write is a **conditional update** (compare-and-set on the expected current status). The stale flip can race with a slow but still-alive original handler: if a second request flips the row to `UNKNOWN`, a late finish must not write `SUCCEEDED` or continue activation. **Rule:** a handler whose CAS fails because the row is now `UNKNOWN` (or otherwise not the expected status) **must stop immediately** — no further Meta mutations, no activation, no overwrite. The name-tag reconcile owns the row from then on. Unit/fake-adapter: **late handler after stale flip does not activate** (protects the no-premature-activation / spend-safety invariant).
+
 **Rule:** No DB persistence failure may downgrade a potentially successful Meta mutation to `FAILED`.
 
 ### Create / activate
@@ -222,6 +224,7 @@ Product `REJECTED` **occupies** until auto/manual non-delivery proof. C1 has no 
 | ACCEPTED_RESIDUAL enables CREATE | Evidence semantics |
 | Pre-Meta errors → FAILED | Occupies slot / false Meta lifecycle |
 | Leave stale PENDING/CREATING forever | Crash leaves stuck slot + unknown Meta objects |
+| Unconditional provisioningStatus overwrite | Late handler after stale→UNKNOWN can activate / spend |
 
 ## References
 
