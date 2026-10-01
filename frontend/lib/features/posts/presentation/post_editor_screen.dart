@@ -393,9 +393,11 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
-                onPressed: _loading || _pickedPhotos.isNotEmpty
+                onPressed: _loading ||
+                        _pickedPhotos.isNotEmpty ||
+                        _pickedVideo != null
                     ? null
-                    : (_pickedVideo != null ? null : _pickVideo),
+                    : _pickVideo,
                 icon: const Icon(Icons.videocam_outlined),
                 label: Text(
                   _pickedVideo == null ? l10n.addVideo : _pickedVideo!.name,
