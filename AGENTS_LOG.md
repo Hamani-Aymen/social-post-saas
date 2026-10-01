@@ -15,15 +15,17 @@ Owner approved plan pack + decision owner: **Approve plan / start docs**; Aymen 
 ### Done
 
 - Probe evidence template + runbook: [`docs/ai/SPS-81-ov0-probe-evidence.md`](docs/ai/SPS-81-ov0-probe-evidence.md) (G0 SHA `199f750…`)
-- ADR-014 **Proposed**: [`docs/adr/ADR-014-meta-marketing-seller-billed-boost.md`](docs/adr/ADR-014-meta-marketing-seller-billed-boost.md) (`P-*` incl. P-REOCCUPY; `V-*` PROPOSED)
-- Verification ledger: [`docs/ai/SPS-81-ads-publicisation-verification.md`](docs/ai/SPS-81-ads-publicisation-verification.md)
-- Product deltas: SCOPE (C→B→A, C1 vs C3), PRODUCT_DEFINITION, PRODUCT_ROADMAP, FEATURE_CATALOG, WORKSHOP Q47–54, DISCOVERY 5.5, integrations.md C1 API draft
+- ADR-014 **Proposed** (expanded): [`docs/adr/ADR-014-meta-marketing-seller-billed-boost.md`](docs/adr/ADR-014-meta-marketing-seller-billed-boost.md) — `P-PREMETA`, `P-REOCCUPY`, full `deliveryStatus`, UNKNOWN reconcile table, idempotency scope
+- Verification ledger (full G3 ticks + chip matrix draft): [`docs/ai/SPS-81-ads-publicisation-verification.md`](docs/ai/SPS-81-ads-publicisation-verification.md)
+- Product deltas: SCOPE (C→B→A, C1 vs C3), PRODUCT_DEFINITION (restored 2026-06-10 DISCOVERY row), PRODUCT_ROADMAP, FEATURE_CATALOG (Should Pkg C), WORKSHOP Q47–54, DISCOVERY 5.5, integrations.md C1 API draft
+- Review absorb: pre-Meta ≠ FAILED; publication-path column; ledger G3 parity with plan
 
 ### Next
 
-- **Human:** Run OV-0/OV-5 probe (isolated test Page; manual ads token; fill matrix in one sitting before token expiry)
+- **Human:** Run OV-0/OV-5 probe (isolated test Page; manual ads token; one sitting); optionally ask friend-beta sellers if any have a **funded** Meta ad account (OV-7 early)
 - Paste redacted matrix for review before G3 Accept
 - **No `src/`** until ADR-014 Accepted
+- Commit docs when ready (human)
 
 ---
 
