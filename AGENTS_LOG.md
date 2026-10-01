@@ -20,11 +20,12 @@ Owner approved plan pack + decision owner: **Approve plan / start docs**; Aymen 
 - Product deltas: SCOPE (C→B→A, C1 vs C3), PRODUCT_DEFINITION (restored 2026-06-10 DISCOVERY row), PRODUCT_ROADMAP, FEATURE_CATALOG (Should Pkg C), WORKSHOP Q47–54, DISCOVERY 5.5, integrations.md C1 API draft
 - Review absorb: pre-Meta ≠ FAILED; publication-path column; ledger G3 parity with plan
 - Post-landing absorb: slot claim = `PENDING` + partial unique; G3 tick OV-7 early / R-FUNDED; probe `id form` + `absent` recording rules (ChatGPT/Claude)
+- Stale `PENDING`/`CREATING` → `UNKNOWN` + name-tag reconcile (crash/restart); G3 ticks + crash mid-chain test requirement
 
 ### Next
 
-- **Human:** Commit the six docs paths below (CHANGELOG already has Unreleased SPS-81 — do not force-add unless dirty)
-- **Human:** OV-7 early ask (funded ad account) **or** explicit R-FUNDED accept before G3
+- **Human:** Commit the four docs paths (this absorb; CHANGELOG already has Unreleased SPS-81 — do not force-add unless dirty)
+- **Human:** OV-7 early ask (funded ad account) **or** explicit R-FUNDED accept before G3 (parallel with probe)
 - **Human:** Run OV-0/OV-5 probe from committed probe doc; paste redacted §4 + §5
 - **No `src/`** until ADR-014 Accepted
 
