@@ -25,6 +25,21 @@
 | Scheduled publish (BullMQ) | No → v1.1 / Phase 3 |
 | Real Meta Graph adapter | Yes — `RealFacebookAdapter` via `FACEBOOK_ADAPTER=real` |
 | LinkedIn | No — ADR-001 superseded |
+| Seller-billed Marketing boost (C1) | **Package C / SPS-81** — docs Step 0; [ADR-014](../adr/ADR-014-meta-marketing-seller-billed-boost.md) Proposed; [verification](../ai/SPS-81-ads-publicisation-verification.md); [OV-0 probe](../ai/SPS-81-ov0-probe-evidence.md). **No `src/` until G3.** Kill switch `ADS_BOOST_CREATE_ENABLED` (default false). Port: `MetaMarketingPort` (separate from `FacebookPort`). |
+| Publicisation proxy DZD/USDT (C3) | No — SPS-63 legal |
+
+---
+
+## Package C — C1 API (planned; not implemented until G3+)
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/api/v1/integrations/ad-accounts` | List Meta ad accounts (user token + ads scopes) |
+| `POST` | `/api/v1/integrations/ad-accounts/select` | Select max-1 account (fresh list validation) |
+| `POST` | `/api/v1/posts/:id/boost` | Create PAUSED hierarchy + configure; `Idempotency-Key` required; body `dailySpendTargetMinor` + `durationDays` |
+| `GET` | `/api/v1/posts/:id/boosts` | List boosts; on-demand Meta refresh (min 60s) |
+
+Flutter: Boost CTA on **published** post list/history; confirm sheet shows daily target, duration, derived lifetime (**configured budget** copy).
 
 ---
 
