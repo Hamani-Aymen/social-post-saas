@@ -22,10 +22,11 @@ Owner approved plan pack + decision owner: **Approve plan / start docs**; Aymen 
 - Post-landing absorb: slot claim = `PENDING` + partial unique; G3 tick OV-7 early / R-FUNDED; probe `id form` + `absent` recording rules (ChatGPT/Claude)
 - Stale `PENDING`/`CREATING` → `UNKNOWN` + name-tag reconcile (crash/restart); G3 ticks + crash mid-chain test requirement
 - CAS on all `provisioningStatus` transitions; late handler after stale flip must not activate (Claude)
+- CAS before every Meta mutation + `updatedAt` progress bump; per-step activation CAS; R-CAS-WINDOW residual (Claude)
 
 ### Next
 
-- **Human:** Commit this absorb (CHANGELOG already has Unreleased SPS-81 — do not force-add unless dirty)
+- **Human:** Commit this absorb, then Docs Step 0 is complete
 - **Human:** OV-7 early ask (funded ad account) **or** explicit R-FUNDED accept before G3 (parallel with probe)
 - **Human:** Run OV-0/OV-5 probe from committed probe doc; paste redacted §4 + §5
 - **No `src/`** until ADR-014 Accepted
