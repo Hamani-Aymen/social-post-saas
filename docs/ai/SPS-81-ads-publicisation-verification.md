@@ -68,6 +68,8 @@ G8–G11 Evidence / PR / CI / Jira
 - [ ] All `P-*` present incl. **P-PREMETA**, **P-REOCCUPY**, **P-SPS-34**  
 - [ ] Pre-Meta validation ≠ FAILED / no slot (P-PREMETA)  
 - [ ] Slot claim = **`PENDING` insert** + partial unique → `BOOST_ALREADY_IN_PROGRESS` (not a pre-check)  
+- [ ] Stale `PENDING`/`CREATING` (>120s + margin) → `UNKNOWN` + name-tag reconcile (crash/restart; not stuck forever)  
+- [ ] Fake-adapter / unit: **crash mid-chain** → stale in-flight → `UNKNOWN` path  
 - [ ] P-NO-HARD-CAP explicit  
 - [ ] P-REOCCUPY residual documented (not “normally resumable”)  
 - [ ] object_story_spec non-fallback  
