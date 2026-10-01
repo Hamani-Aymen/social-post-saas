@@ -99,7 +99,7 @@ void main() {
 
       gate.complete();
       await Future.wait([first, second]);
-      // Allow pending follow-up (ignoreThrottle) to finish.
+      // Allow pending follow-up to finish.
       await Future<void>.delayed(Duration.zero);
 
       expect(service.lastErrorReason, 'denied');
@@ -110,7 +110,7 @@ void main() {
   );
 
   test(
-    'after in-flight refetch completes, a later callback may refetch again',
+    'callback soon after a completed refetch still refreshes',
     () async {
       session.authenticate();
       final service = buildService();
@@ -122,8 +122,7 @@ void main() {
       );
       expect(service.refetchCount, 1);
 
-      // Past the 400ms debounce so a legitimate follow-up is not throttled.
-      await Future<void>.delayed(const Duration(milliseconds: 450));
+      // No throttle: a distinct callback immediately after must still refetch.
       await service.enqueueOrHandleForTest(
         'dellali://oauth/callback?status=success',
       );
