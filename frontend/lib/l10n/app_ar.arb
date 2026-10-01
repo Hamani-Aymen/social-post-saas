@@ -142,5 +142,22 @@
   "loading": "جارٍ التحميل…",
   "@loading": { "description": "Generic loading" },
   "errorGeneric": "حدث خطأ ما",
-  "@errorGeneric": { "description": "Generic error title" }
+  "@errorGeneric": { "description": "Generic error title" },
+  "videoPublishDisabled": "نشر الفيديو غير متاح مؤقتًا.",
+  "videoProcessingTimeout": "انتهت مهلة معالجة الفيديو. أعد المحاولة أو تحقق من فيسبوك.",
+  "videoTooLarge": "حجم هذا الفيديو كبير جدًا للرفع.",
+  "unsupportedVideo": "استخدم فيديو MP4 أو MOV.",
+  "videoUploadTimeout": "انتهت مهلة رفع الفيديو. تحقق من اتصالك.",
+  "videoPublishFailed": "فشل نشر الفيديو. أعد المحاولة.",
+  "mediaXorViolation": "اختر صورًا أو فيديو واحدًا، وليس كليهما.",
+  "publishFailedGeneric": "فشل النشر. أعد المحاولة.",
+  "liveUpdatesUnavailable": "التحديثات المباشرة غير متاحة. اسحب للتحديث.",
+  "connectingRealtime": "جارٍ الاتصال…",
+  "oauthReconnectCta": "إعادة ربط فيسبوك",
+  "oauthSessionRequired": "سجّل الدخول لإكمال ربط فيسبوك.",
+  "addVideo": "إضافة فيديو",
+  "clearMedia": "مسح الوسائط",
+  "clearMediaConfirm": "استبدال الوسائط الحالية؟ لا يمكن الجمع بين الصور والفيديو.",
+  "connectPageBeforePublish": "اربط صفحة قبل النشر",
+  "publishedSuccess": "تم النشر"
 }

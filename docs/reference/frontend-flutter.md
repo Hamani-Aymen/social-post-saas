@@ -124,7 +124,9 @@ Physical-device HTTP: `android:usesCleartextTraffic="true"` (dev only).
 
 - **Brand / design system:** [`ADR-011`](../adr/ADR-011-dellali-branding-design-system-i18n.md). Color values live only in `lib/core/theme/app_colors.dart` (enforced by `tool/check_color_literals.dart`). Widgets use `Theme.of(context).colorScheme` and `AppSemanticColors`.
 - **Spacing / breakpoints:** `lib/core/design/app_spacing.dart`, `app_layout.dart`.
-- **i18n (fr/ar/en + RTL):** ARB files under `lib/l10n/`; key parity via `tool/check_arb_parity.dart`. Locale + theme persisted in Account. Arabic count strings use full ICU plural categories.
+- **i18n (fr/ar/en + RTL):** ARB files under `lib/l10n/`; key parity via `test/arb_parity_test.dart` (and `tool/check_arb_parity.dart` when used as a standalone CLI). Locale + theme persisted in Account. Arabic count strings use full ICU plural categories. **SPS-76:** day-1 flow ARB + **D-DIGITS** Western digits for `ar`; OAuth HTML interstitial is Nest disposition A (outside Flutter ARB).
+- **Realtime (SPS-76 / ADR-013):** Flutter `socket_io_client` connects with `handshake.auth.token`; finite reconnect (8 attempts); on `realtime_disabled` suppress auto-reconnect; InboxCubit generation guard required; REST remains SoT.
+- **OAuth deep link (SPS-76):** `app_links` + Android `dellali://oauth/callback` exact path; refetch = current connection state (not causal OAuth success). **go_router:** `errorBuilder` recovers only `dellali://…` via `routerRecoveryLocation` (`/account` or `/login`); other unmatched routes show a visible page-not-found (not silent `/posts` bounce). OAuth handling stays on `OAuthDeepLinkService`. Smoke iteratively with `flutter run` (default `API_BASE_URL`); release APK only for friend-beta / G6.
 - **Logging:** `lib/core/utils/logger.dart` + structural Dio interceptor — never log `/conversations` bodies (PII).
 
 ---

@@ -6,6 +6,7 @@ import 'package:social_post_saas/l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/networking/api_client.dart';
+import '../../../core/presentation/app_failure_messages.dart';
 import '../../integrations/domain/entities/page.dart';
 import '../../integrations/presentation/active_page_cubit.dart';
 import '../domain/entities/post.dart';
@@ -46,10 +47,13 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
   late final TextEditingController _content;
   final _picker = ImagePicker();
   final List<XFile> _pickedPhotos = [];
+  XFile? _pickedVideo;
   List<PostMedia> _existingMedia = const [];
   List<PostTarget> _targets = const [];
   String? _status;
   String? _editingPostId;
+  /// Media kind of the post created (or loaded) in this editor — for publish retry copy.
+  bool? _postIsVideo;
   bool _loading = false;
   String? _loadError;
 
@@ -71,6 +75,7 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
       _status = post.status;
       _existingMedia = post.media;
       _targets = post.targets;
+      _postIsVideo = post.media.any((m) => m.type.toUpperCase() == 'VIDEO');
     } catch (e) {
       _loadError = e is DioException ? messageFromDioError(e) : e.toString();
     } finally {
@@ -84,14 +89,68 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
     super.dispose();
   }
 
+  Future<bool> _confirmClearMedia() async {
+    final l10n = AppLocalizations.of(context);
+    final cancelLabel = MaterialLocalizations.of(context).cancelButtonLabel;
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(l10n.clearMediaConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(cancelLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.clearMedia),
+          ),
+        ],
+      ),
+    );
+    return answer ?? false;
+  }
+
+  /// XOR UX: opposing pick buttons are disabled while the other type is set;
+  /// user must [Clear media] (confirm) before switching. No in-pick switch path.
   Future<void> _pickPhotos() async {
+    if (_pickedVideo != null) return;
     final files = await _picker.pickMultiImage(imageQuality: 85);
     if (files.isEmpty) return;
     setState(() => _pickedPhotos.addAll(files));
   }
 
+  Future<void> _pickVideo() async {
+    if (_pickedPhotos.isNotEmpty || _pickedVideo != null) return;
+    final file = await _picker.pickVideo(source: ImageSource.gallery);
+    if (file == null) return;
+    setState(() {
+      _pickedVideo = file;
+      _pickedPhotos.clear();
+    });
+  }
+
+  Future<void> _clearPickedMedia() async {
+    if (_pickedPhotos.isEmpty && _pickedVideo == null) return;
+    final ok = await _confirmClearMedia();
+    if (!ok || !mounted) return;
+    setState(() {
+      _pickedPhotos.clear();
+      _pickedVideo = null;
+    });
+  }
+
   Future<List<String>> _uploadPicked() async {
     final paths = <String>[];
+    if (_pickedVideo != null) {
+      final file = _pickedVideo!;
+      final path = await widget.uploadMediaUseCase.execute(
+        file.path,
+        filename: file.name,
+      );
+      paths.add(path);
+      return paths;
+    }
     for (final file in _pickedPhotos) {
       final path = await widget.uploadMediaUseCase.execute(
         file.path,
@@ -102,7 +161,15 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
     return paths;
   }
 
+  void _showDioSnack(DioException e, AppLocalizations l10n, DioFailureContext ctx) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(userMessageFromDio(e, l10n, context: ctx))),
+    );
+  }
+
   Future<void> _save({bool publishAfter = false}) async {
+    final l10n = AppLocalizations.of(context);
+    final uploadingVideo = _pickedVideo != null;
     setState(() => _loading = true);
     try {
       final text = _content.text.trim();
@@ -111,15 +178,36 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
         await widget.updatePostUseCase.execute(_editingPostId!, text);
         postId = _editingPostId!;
       } else {
-        final mediaPaths = await _uploadPicked();
-        final created = await widget.createPostUseCase.execute(
-          text,
-          mediaPaths: mediaPaths.isEmpty ? null : mediaPaths,
-        );
-        postId = created.id;
-        _editingPostId = created.id;
-        _status = created.status;
-        _pickedPhotos.clear();
+        final List<String> mediaPaths;
+        try {
+          mediaPaths = await _uploadPicked();
+        } on DioException catch (e) {
+          if (!mounted) return;
+          _showDioSnack(
+            e,
+            l10n,
+            uploadingVideo
+                ? DioFailureContext.videoUpload
+                : DioFailureContext.photoUpload,
+          );
+          return;
+        }
+        try {
+          final created = await widget.createPostUseCase.execute(
+            text,
+            mediaPaths: mediaPaths.isEmpty ? null : mediaPaths,
+          );
+          postId = created.id;
+          _editingPostId = created.id;
+          _status = created.status;
+          _postIsVideo = uploadingVideo;
+          _pickedPhotos.clear();
+          _pickedVideo = null;
+        } on DioException catch (e) {
+          if (!mounted) return;
+          _showDioSnack(e, l10n, DioFailureContext.generic);
+          return;
+        }
       }
 
       if (publishAfter) {
@@ -127,24 +215,34 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
         final page = context.read<ActivePageCubit>().state;
         if (page == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Connect a Page before publishing')),
+            SnackBar(content: Text(l10n.connectPageBeforePublish)),
           );
           return;
         }
-        await widget.publishPostUseCase.execute(
-          postId: postId,
-          pageId: page.id,
-        );
-        _status = 'PUBLISHED';
+        try {
+          await widget.publishPostUseCase.execute(
+            postId: postId,
+            pageId: page.id,
+          );
+          _status = 'PUBLISHED';
+        } on DioException catch (e) {
+          if (!mounted) return;
+          _showDioSnack(
+            e,
+            l10n,
+            uploadingVideo
+                ? DioFailureContext.videoPublish
+                : DioFailureContext.photoPublish,
+          );
+          return;
+        }
       }
 
       if (!mounted) return;
       context.go('/posts');
     } on DioException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(messageFromDioError(e))),
-      );
+      _showDioSnack(e, l10n, DioFailureContext.generic);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -157,9 +255,10 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
       return;
     }
     final page = context.read<ActivePageCubit>().state;
+    final l10n = AppLocalizations.of(context);
     if (page == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Connect a Page before publishing')),
+        SnackBar(content: Text(l10n.connectPageBeforePublish)),
       );
       return;
     }
@@ -169,14 +268,16 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
       if (!mounted) return;
       setState(() => _status = 'PUBLISHED');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Published')),
+        SnackBar(content: Text(l10n.publishedSuccess)),
       );
       context.go('/posts');
     } on DioException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(messageFromDioError(e))),
-      );
+      // Prefer tracked create/load media kind; never infer video from `/publish` URL.
+      final ctx = _postIsVideo == true
+          ? DioFailureContext.videoPublish
+          : DioFailureContext.photoPublish;
+      _showDioSnack(e, l10n, ctx);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -282,7 +383,7 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
             ],
             if (!widget.isEdit) ...[
               OutlinedButton.icon(
-                onPressed: _loading ? null : _pickPhotos,
+                onPressed: _loading || _pickedVideo != null ? null : _pickPhotos,
                 icon: const Icon(Icons.photo_library_outlined),
                 label: Text(
                   _pickedPhotos.isEmpty
@@ -290,6 +391,25 @@ class _PostEditorScreenState extends State<PostEditorScreen> {
                       : l10n.mediaCount(_pickedPhotos.length),
                 ),
               ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _loading ||
+                        _pickedPhotos.isNotEmpty ||
+                        _pickedVideo != null
+                    ? null
+                    : _pickVideo,
+                icon: const Icon(Icons.videocam_outlined),
+                label: Text(
+                  _pickedVideo == null ? l10n.addVideo : _pickedVideo!.name,
+                ),
+              ),
+              if (_pickedPhotos.isNotEmpty || _pickedVideo != null) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: _loading ? null : _clearPickedMedia,
+                  child: Text(l10n.clearMedia),
+                ),
+              ],
               if (_pickedPhotos.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Wrap(

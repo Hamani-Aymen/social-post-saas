@@ -48,6 +48,9 @@ export class GetMessagesUseCase implements UseCase<GetMessagesInput, Result<Mess
       return err(new Error('Conversation not found'));
     }
 
+    // markRead before message fetch: reduces unread even if the client pops early
+    // during the subsequent find (reduces Architecture A list race). Trade-off:
+    // if find fails after markRead, UI may error while server already cleared unread.
     await this.conversationRepository.markRead(conversation.id);
 
     const messages = await this.messageRepository.findByConversationId(conversation.id);

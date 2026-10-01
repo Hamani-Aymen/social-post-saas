@@ -11,6 +11,7 @@ import '../../../core/widgets/app_feedback.dart';
 import '../domain/entities/conversation.dart';
 import '../domain/use_cases/get_messages_use_case.dart';
 import '../domain/use_cases/reply_to_conversation_use_case.dart';
+import '../data/inbox_realtime_service.dart';
 import '../domain/use_cases/update_conversation_use_case.dart';
 
 class ConversationThreadScreen extends StatefulWidget {
@@ -36,15 +37,27 @@ class _ConversationThreadScreenState extends State<ConversationThreadScreen> {
   bool _sending = false;
   String? _error;
   bool _offline = false;
+  int _loadGeneration = 0;
+  Future<void> Function()? _ownedReloadOpenThread;
 
   @override
   void initState() {
     super.initState();
+    _ownedReloadOpenThread = _load;
+    if (getIt.isRegistered<InboxRealtimeService>()) {
+      getIt<InboxRealtimeService>().reloadOpenThread = _ownedReloadOpenThread;
+    }
     _load();
   }
 
   @override
   void dispose() {
+    if (getIt.isRegistered<InboxRealtimeService>()) {
+      final realtime = getIt<InboxRealtimeService>();
+      if (identical(realtime.reloadOpenThread, _ownedReloadOpenThread)) {
+        realtime.reloadOpenThread = null;
+      }
+    }
     _replyController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -62,6 +75,7 @@ class _ConversationThreadScreenState extends State<ConversationThreadScreen> {
   }
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
     setState(() {
       _loading = true;
       _error = null;
@@ -70,20 +84,22 @@ class _ConversationThreadScreenState extends State<ConversationThreadScreen> {
     try {
       final messages =
           await getIt<GetMessagesUseCase>().execute(widget.conversationId);
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() => _messages = messages);
       _scrollToBottom();
     } on DioException catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _error = messageFromDioError(e);
         _offline = isOfflineDioError(e);
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() => _error = e.toString());
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _loading = false);
+      }
     }
   }
 

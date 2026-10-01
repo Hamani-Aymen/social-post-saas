@@ -36,11 +36,11 @@ Expected backend layout (aligned with DDD + hexagonal principles):
   - Each module should follow a strict internal layout enforcing Clean Architecture (see ADR-003):
     - `domain/` – entities, value objects, domain errors, repository **interfaces**. Zero external imports here.
     - `application/` – use cases, orchestration logic, using `Result` + `AppError` from `common/domain/`.
-    - `secondary-adapters/` – repository implementations (Prisma), external API clients, OAuth adapters.
-    - `primary-adapters/` – controllers, DTOs, HTTP entrypoints. Thin layer that delegates to use cases.
+    - `infrastructure/` – repository implementations (Prisma), external API clients, OAuth adapters, Socket.IO adapters. *(Target rename: `secondary-adapters/` when modules multiply — deferred; do not rename preemptively.)*
+    - `presentation/` – controllers, DTOs, HTTP/WS gateways. Thin layer that delegates to use cases. *(Target rename: `primary-adapters/` — same deferral.)*
     - `[module].module.ts` – NestJS wiring for this bounded context.
 
-  **The Dependency Rule:** Inner layers (domain, application) must never import from outer layers (infrastructure, presentation). No NestJS decorators in `domain/`.
+  **The Dependency Rule:** Inner layers (domain, application) must never import from outer layers (`infrastructure` / `presentation`). No NestJS decorators in `domain/`.
 
 - `backend/src/common/` (Migrated from `core/` to align with NestJS conventions)
   - `dto/` – shared DTOs.
@@ -68,7 +68,7 @@ Expected backend layout (aligned with DDD + hexagonal principles):
 - Required at boot: `APP_PORT` (integer **1–65535**, strict digit strings only), `APP_ENV` (`development` \| `production` \| `test`), `DATABASE_URL`, `JWT_SECRET`, `JWT_ACCESS_EXPIRATION`.
 - When `FACEBOOK_ADAPTER=real`, `FACEBOOK_APP_SECRET` is **required at boot** (and webhook receive still fail-closes at runtime if missing).
 - Other Meta/OAuth vars (`FACEBOOK_PAGE_*`, `FACEBOOK_USER_ACCESS_TOKEN`, `FACEBOOK_APP_ID`, `FACEBOOK_OAUTH_REDIRECT_URI`, `MESSENGER_VERIFY_TOKEN`, `NGROK_DOMAIN`) may be empty so `FACEBOOK_ADAPTER=fake` still starts. **`FACEBOOK_APP_SECRET` is not in this “may be empty” set** when adapter is `real`.
-- Defaults: `FACEBOOK_ADAPTER` unset → treated as `fake`; `VIDEO_PUBLISH_ENABLED` unset/`''`/`true`/`1` → enabled; `false`/`0` → off; other strings **fail boot**. Kill switch still requires process restart.
+- Defaults: `FACEBOOK_ADAPTER` unset → treated as `fake`; `VIDEO_PUBLISH_ENABLED` and `INBOX_REALTIME_ENABLED` unset/`''`/`true`/`1` → enabled; `false`/`0` → off; other strings **fail boot**. Same token set for both kill switches; restart required. See [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) (SPS-76 implemented).
 - `validate()` merges the validated schema onto the original config object so undeclared env keys remain available via `ConfigService`.
 - Template: [`backend/.env.example`](../../backend/.env.example) (never commit real secrets).
 

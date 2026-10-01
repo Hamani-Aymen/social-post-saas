@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { UseCase } from 'common/interfaces/use-case.interface';
 import { Result, err, ok } from 'common/types/result';
@@ -14,6 +14,7 @@ import {
   MESSAGE_REPOSITORY,
   MessageRepository,
 } from '../../domain/repositories/conversation.repository';
+import { INBOX_REALTIME_PORT, InboxRealtimePort } from '../ports/inbox-realtime.port';
 
 export interface SimulateIncomingMessageInput {
   userId: string;
@@ -30,12 +31,15 @@ export interface SimulateIncomingMessageOutput {
 /**
  * Dev-only use case: creates/updates a conversation with an inbound message
  * so the inbox loop is demoable without Meta webhooks.
+ * Emits inbox invalidation after save (same contract as webhook receive).
  */
 @Injectable()
 export class SimulateIncomingMessageUseCase implements UseCase<
   SimulateIncomingMessageInput,
   Result<SimulateIncomingMessageOutput>
 > {
+  private readonly logger = new Logger(SimulateIncomingMessageUseCase.name);
+
   constructor(
     @Inject(CONVERSATION_REPOSITORY)
     private readonly conversationRepository: ConversationRepository,
@@ -43,6 +47,8 @@ export class SimulateIncomingMessageUseCase implements UseCase<
     private readonly messageRepository: MessageRepository,
     @Inject(PAGE_REPOSITORY)
     private readonly pageRepository: PageRepository,
+    @Inject(INBOX_REALTIME_PORT)
+    private readonly inboxRealtime: InboxRealtimePort,
   ) {}
 
   async execute(
@@ -65,6 +71,8 @@ export class SimulateIncomingMessageUseCase implements UseCase<
       }
       page = match;
     }
+
+    const recipientUserId = page.userId;
 
     const customerPsid = 'fake_psid_demo_customer';
     const customerName = input.customerName?.trim() || 'Demo Customer';
@@ -99,6 +107,20 @@ export class SimulateIncomingMessageUseCase implements UseCase<
       now,
     );
     await this.messageRepository.save(message);
+
+    try {
+      await this.inboxRealtime.publishInboxInvalidation({
+        recipientUserIds: [recipientUserId],
+        conversationId: conversation.id,
+        messageId: message.id,
+      });
+    } catch (e) {
+      this.logger.warn(
+        `inbox realtime non-fatal (simulate) conversationId=${conversation.id}: ${
+          e instanceof Error ? e.message : 'unknown'
+        }`,
+      );
+    }
 
     return ok({
       conversationId: conversation.id,

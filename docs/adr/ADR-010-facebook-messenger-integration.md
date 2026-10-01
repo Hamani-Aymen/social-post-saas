@@ -25,7 +25,7 @@ Separately, the product differentiator is centralized control for sellers who ma
 | Prototype adapter | `FakeFacebookAdapter` (two fake pages; fake publish/send IDs) |
 | Selection | `FACEBOOK_ADAPTER=fake` (default) or `real` |
 | Real Graph adapter | `RealFacebookAdapter` — OAuth long-lived user token (preferred), else env Page token or user token → `/me/accounts` |
-| OAuth | Backend-driven Facebook Login: `GET /integrations/facebook/oauth/url` + public `.../oauth/callback`; stores `FacebookAuth.longLivedUserToken` |
+| OAuth | Backend-driven Facebook Login: `GET /integrations/facebook/oauth/url` + public `.../oauth/callback`; stores `FacebookAuth.longLivedUserToken`. **SPS-76:** callback also deep-links to constant `dellali://oauth/callback` (HTML disposition A) — see [ADR-013](./ADR-013-inbox-realtime-websocket.md) companion plans / verification ledger. |
 
 ### 2. N-page schema, 1-page business rule
 

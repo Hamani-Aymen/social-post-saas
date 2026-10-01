@@ -46,5 +46,7 @@ class SocialPostApp extends StatelessWidget {
 Future<void> bootstrapApp() async {
   final router = await setupServiceLocator();
   final preferences = getIt<AppPreferencesController>();
+  // OAuthDeepLinkService.start() runs from OAuthDeepLinkHost after AuthCubit
+  // bootstrap state is synced (Plan 02 I3 — do not race getInitialLink here).
   runApp(SocialPostApp(router: router, preferences: preferences));
 }

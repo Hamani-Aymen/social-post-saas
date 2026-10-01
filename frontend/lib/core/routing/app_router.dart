@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,8 +19,10 @@ import '../../features/posts/domain/use_cases/update_post_use_case.dart';
 import '../../features/posts/domain/use_cases/upload_media_use_case.dart';
 import '../../features/posts/presentation/post_editor_screen.dart';
 import '../../features/posts/presentation/post_list_screen.dart';
+import '../deeplink/oauth_deep_link_host.dart';
 import '../di/service_locator.dart';
 import '../storage/session_notifier.dart';
+import '../../features/inbox/presentation/inbox_realtime_lifecycle.dart';
 import 'app_shell.dart';
 
 BlocProvider<AuthCubit> _authCubitProvider({required Widget child}) {
@@ -37,17 +39,82 @@ BlocProvider<AuthCubit> _authCubitProvider({required Widget child}) {
 
 Widget _withShellProviders({required Widget child}) {
   return _authCubitProvider(
-    child: BlocProvider.value(
-      value: getIt<ActivePageCubit>()..refresh(),
-      child: child,
+    child: OAuthDeepLinkHost(
+      child: InboxRealtimeLifecycle(
+        child: BlocProvider.value(
+          value: getIt<ActivePageCubit>()..refresh(),
+          child: child,
+        ),
+      ),
     ),
   );
+}
+
+/// Recover when go_router treats a custom-scheme URI as a location.
+///
+/// Returns a path only for `dellali://…` (owned by [OAuthDeepLinkService] via
+/// `app_links`). Other unmatched locations return `null` so the router can
+/// show a visible error instead of silently redirecting.
+@visibleForTesting
+String? routerRecoveryLocation({
+  required Uri uri,
+  required bool authenticated,
+}) {
+  if (uri.scheme != 'dellali') {
+    return null;
+  }
+  return authenticated ? '/account' : '/login';
+}
+
+/// Post-frame [context.go] used from [GoRouter.errorBuilder] for dellali recovery.
+class _DellaliRouteRecovery extends StatefulWidget {
+  const _DellaliRouteRecovery({required this.location});
+
+  final String location;
+
+  @override
+  State<_DellaliRouteRecovery> createState() => _DellaliRouteRecoveryState();
+}
+
+class _DellaliRouteRecoveryState extends State<_DellaliRouteRecovery> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.go(widget.location);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 GoRouter createAppRouter(SessionNotifier sessionNotifier) {
   return GoRouter(
     initialLocation: '/',
     refreshListenable: sessionNotifier,
+    // Scoped: only `dellali://` recovers; other unmatched routes stay visible
+    // (errorBuilder). Blanket onException → /posts would hide real nav bugs.
+    errorBuilder: (context, state) {
+      final recovery = routerRecoveryLocation(
+        uri: state.uri,
+        authenticated: sessionNotifier.isAuthenticated,
+      );
+      if (recovery != null) {
+        return _DellaliRouteRecovery(location: recovery);
+      }
+      return Scaffold(
+        appBar: AppBar(title: const Text('Page not found')),
+        body: Center(
+          child: SelectableText(
+            'no routes for location: ${state.uri}',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    },
     redirect: (context, state) {
       final loggedIn = sessionNotifier.isAuthenticated;
       final location = state.matchedLocation;
@@ -66,8 +133,9 @@ GoRouter createAppRouter(SessionNotifier sessionNotifier) {
     routes: [
       GoRoute(
         path: '/login',
-        builder: (context, state) =>
-            _authCubitProvider(child: const LoginScreen()),
+        builder: (context, state) => _authCubitProvider(
+          child: const OAuthDeepLinkHost(child: LoginScreen()),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

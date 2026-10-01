@@ -106,7 +106,12 @@ export class PublishPostUseCase implements UseCase<PublishPostInput, Result<Publ
       videos.length === 1 &&
       !isVideoPublishEnabledFlag(this.config.get<string>('VIDEO_PUBLISH_ENABLED'))
     ) {
-      return err(new Error('Video publish is temporarily disabled'));
+      return err(
+        new PublishFailureError(
+          'Video publish is temporarily disabled',
+          PUBLISH_ERROR_CODES.VIDEO_PUBLISH_DISABLED,
+        ),
+      );
     }
 
     const targetId = randomUUID();

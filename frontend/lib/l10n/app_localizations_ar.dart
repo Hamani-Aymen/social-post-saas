@@ -235,4 +235,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorGeneric => 'حدث خطأ ما';
+
+  @override
+  String get videoPublishDisabled => 'نشر الفيديو غير متاح مؤقتًا.';
+
+  @override
+  String get videoProcessingTimeout =>
+      'انتهت مهلة معالجة الفيديو. أعد المحاولة أو تحقق من فيسبوك.';
+
+  @override
+  String get videoTooLarge => 'حجم هذا الفيديو كبير جدًا للرفع.';
+
+  @override
+  String get unsupportedVideo => 'استخدم فيديو MP4 أو MOV.';
+
+  @override
+  String get videoUploadTimeout => 'انتهت مهلة رفع الفيديو. تحقق من اتصالك.';
+
+  @override
+  String get videoPublishFailed => 'فشل نشر الفيديو. أعد المحاولة.';
+
+  @override
+  String get mediaXorViolation => 'اختر صورًا أو فيديو واحدًا، وليس كليهما.';
+
+  @override
+  String get publishFailedGeneric => 'فشل النشر. أعد المحاولة.';
+
+  @override
+  String get liveUpdatesUnavailable =>
+      'التحديثات المباشرة غير متاحة. اسحب للتحديث.';
+
+  @override
+  String get connectingRealtime => 'جارٍ الاتصال…';
+
+  @override
+  String get oauthReconnectCta => 'إعادة ربط فيسبوك';
+
+  @override
+  String get oauthSessionRequired => 'سجّل الدخول لإكمال ربط فيسبوك.';
+
+  @override
+  String get addVideo => 'إضافة فيديو';
+
+  @override
+  String get clearMedia => 'مسح الوسائط';
+
+  @override
+  String get clearMediaConfirm =>
+      'استبدال الوسائط الحالية؟ لا يمكن الجمع بين الصور والفيديو.';
+
+  @override
+  String get connectPageBeforePublish => 'اربط صفحة قبل النشر';
+
+  @override
+  String get publishedSuccess => 'تم النشر';
 }

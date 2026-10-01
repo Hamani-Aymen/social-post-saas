@@ -1,32 +1,21 @@
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
-import { Injectable, UnauthorizedException, Inject } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { UserRepository, USER_REPOSITORY } from '../../users/domain/repositories/user.repository';
+import { AuthJwtVerifier } from './auth-jwt-verifier';
+import { JwtPayload } from '../domain/jwt-payload';
 
-export interface JwtPayload {
-  sub: string;
-  email: string;
-}
+export type { JwtPayload } from '../domain/jwt-payload';
 
 /**
- * JwtStrategy
- *
- * WHY a Passport strategy instead of a custom middleware?
- * - NestJS integrates seamlessly with Passport.
- * - This class parses the "Authorization: Bearer <token>" header AUTOMATICALLY.
- * - It verifies the signature against JWT_SECRET automatically.
- * - If valid, it calls the `validate()` method below where we check if the user STILL exists.
- * - The return value of `validate()` is injected into the Request object as `req.user`.
- *
- * This allows the `@CurrentUser()` decorator we wrote earlier to grab it easily.
+ * JwtStrategy — HTTP Bearer extract + signature verify (Passport).
+ * User resolution delegates to AuthJwtVerifier (shared with WS).
  */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     configService: ConfigService,
-    @Inject(USER_REPOSITORY)
-    private readonly userRepository: UserRepository,
+    private readonly authJwtVerifier: AuthJwtVerifier,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -36,16 +25,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
-    const user = await this.userRepository.findById(payload.sub);
-
-    if (!user) {
-      throw new UnauthorizedException();
-    }
-
-    // This object becomes `req.user`
-    return {
-      id: user.id,
-      email: user.email,
-    };
+    return this.authJwtVerifier.resolveFromPayload(payload);
   }
 }

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Auth session (disposition A):** Documented runtime **401 → force-logout** target ([SPS-77](https://hamaniaymen123.atlassian.net/browse/SPS-77)); access/refresh tokens deferred to [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78). See [`docs/features/auth.md`](docs/features/auth.md) § Session expiry / 401. No client code in this note — implement on SPS-77.
+- **Integrations:** Track Disconnect Facebook Login (clear `FacebookAuth` + Graph revoke + cascade Pages) as [SPS-79](https://hamaniaymen123.atlassian.net/browse/SPS-79) — ticket/docs only; not implemented yet.
+- **Video publish:** [SPS-80](https://hamaniaymen123.atlassian.net/browse/SPS-80) rewritten — reliable feed `post_id` (retry + Page fallback), move upload budgets to env, phase-specific Flutter UX (no “maybe published” primary copy).
+- **SPS-76:** First-seller enrichment package — [ADR-013](docs/adr/ADR-013-inbox-realtime-websocket.md) inbox Socket.IO (`inbox.message.v1`, `AuthJwtVerifier`, `INBOX_REALTIME_ENABLED` → `realtime_disabled`), OAuth return deep link (`dellali://oauth/callback` HTML disposition A), `VIDEO_PUBLISH_DISABLED` typed publish code, Flutter `app_links` + video XOR create + realtime client + mark-read Architecture A + FR/AR/EN (D-DIGITS). Verification: [`docs/ai/SPS-76-first-seller-enrichment-verification.md`](docs/ai/SPS-76-first-seller-enrichment-verification.md).
 - **SPS-42:** Auto Page `subscribed_apps` (`messages`) on Facebook Page connect — `FacebookPort.subscribePageMessages`, real/fake adapters, `ConnectPageUseCase` (reconcile read-only + P2002 reload-verify + sanitized `SAVE_ERROR`). Contract: [`docs/ai/SPS-42-w1-6-subscribed-apps-verification.md`](docs/ai/SPS-42-w1-6-subscribed-apps-verification.md). Ops: auto preferred; manual curl fallback.
 
 ### Changed
@@ -19,6 +23,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **SPS-76 / CodeRabbit:** Gateway skips expiry timer if socket closed mid-handshake; OAuth in-flight queues one follow-up refetch (no 400 ms post-complete throttle drop); `videoPublish` non-timeout → `videoPublishFailed` (preserve unmatched badResponse messages); `suspendReconnect` disposes socket; connect requests coalesce via `_connectPending`; post editor tracks `_postIsVideo` for publish-retry copy; flatten video-picker `onPressed`; `AuthCubit.logout` no longer calls `getIt` (WS teardown via `SessionNotifier` → `bindSession`). Docs: SPS-76 realtime/OAuth marked implemented.
+- **SPS-76 / G8 evidence:** Ledger reconciled (SPS-46-A/B + CREATE-XOR PASS cites; SPS-49-01 `NOT VERIFIED`; residual tracker keys; G9 PR draft). See [`docs/ai/SPS-76-first-seller-enrichment-verification.md`](docs/ai/SPS-76-first-seller-enrichment-verification.md) § G8.
+- **SPS-76 / OAuth deep link:** go_router `errorBuilder` recovers only `dellali://…` → `/account` or `/login`; other unmatched routes keep a visible “Page not found” (not a blanket redirect). `OAuthDeepLinkService` remains SoT for refetch. Unit: `oauth_router_recovery_test.dart`.
+- **SPS-76 / OAuth evidence (Batch 02):** Nest URI unit now asserts exact `buildDellaliOAuthCallbackUri` query strings; reserved-char encoding case labeled platform defense-in-depth (not production-builder input). `tmp/` gitignored for review dumps.
+- **SPS-76 / inbox realtime (Batch 04):** Flutter listens for Nest `error` (`realtime_disabled` / `auth_failed`); Socket.IO auto-reconnect disabled so reconnect always re-reads JWT; session-generation guard blocks post-logout connect; disabled banner uses Close not Retry; manual reconnect scheduler matches ADR-013 backo2 timing (jitter 0.5, max 8, single pending Timer).
+- **SPS-76 / mark-read (Batch 05):** `markRead` clears unread only (does not force `OPEN`); thread screen load generation guard + `reloadOpenThread` ownership-safe dispose.
+- **SPS-76 / i18n (Batch 06):** Unread badge `Semantics` uses `unreadCount` ARB; `AppFailure` comment corrected; unit evidence for Western digits + EN/FR/AR ARB key parity.
+- **SPS-76 / evidence (Batch 07):** Ledger G1 matrix row `NOT VERIFIED`; gate-position current snapshot; `WS-RESUME-SKIP` unit; Nest/Flutter reference docs aligned to repo folder names and `arb_parity_test`.
+- **SPS-76 / Android toolchain:** Stay on Flutter **stable 3.47.1** LTS matrix (Gradle **8.14**, AGP **8.11.1**, KGP **2.2.20**). AGP 9 / `newDsl=true` / built-in Kotlin blocked until Flutter finishes [#180137](https://github.com/flutter/flutter/issues/180137) / [#181557](https://github.com/flutter/flutter/issues/181557) (expected around Flutter 3.50); do not use `android.newDsl=false` as a permanent “upgrade”.
+- **SPS-76 / video failures (Batch 03):** Flutter `AppFailure` timeout mapping uses explicit `DioFailureContext` (video vs photo) instead of `/media`/`/publish` path heuristics; unreachable media-switch confirm branches removed (Clear media = sole switch path); Nest message mapping tests use independent literals; FR/AR realtime banner strings translated; clear-media confirm uses `clearMedia` label.
 - **GraphHttpClient:** Drain timeout cleared/`unref` when in-flight requests settle before the drain window.
 - **graphNetworkError:** Non-Error `cause` values (e.g. `'ECONNRESET'`) formatted via `String(cause)`.
 - **Hygiene:** Removed accidental `backend/20260804_*` smoke media from the tree.

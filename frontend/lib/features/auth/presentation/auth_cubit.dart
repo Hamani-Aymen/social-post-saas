@@ -16,7 +16,11 @@ class AuthCubit extends Cubit<AuthState> {
     this._registerUseCase,
     this._logoutUseCase,
     this._sessionNotifier,
-  ) : super(const AuthUnauthenticated());
+  ) : super(
+          _sessionNotifier.isAuthenticated
+              ? const AuthAuthenticated()
+              : const AuthUnauthenticated(),
+        );
 
   final LoginUseCase _loginUseCase;
   final RegisterUseCase _registerUseCase;
@@ -49,6 +53,8 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> logout() async {
     try {
+      // InboxRealtimeService.bindSession listens to SessionNotifier — signOut
+      // triggers logoutDisconnect(); do not resolve getIt from this Cubit.
       await _logoutUseCase.execute();
       _sessionNotifier.signOut();
       emit(const AuthUnauthenticated());

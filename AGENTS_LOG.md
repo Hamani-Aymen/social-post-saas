@@ -6,6 +6,462 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-09-30 — CodeRabbit SPS-76 review absorb
+
+### Goal
+
+Absorb CodeRabbit PR findings: gateway disconnect race, docs “plans”→implemented, OAuth pending refetch, videoPublish failure mapping, suspend dispose, connect-pending, `_postIsVideo` publish context.
+
+### Done
+
+- Nest `InboxRealtimeGateway`: `client.connected` checks after verify + join
+- Flutter: OAuth pending refetch; `appFailure` videoPublish + preserve badResponse messages; suspend `dispose`; `_connectPending`; post editor `_postIsVideo`
+- Docs: integrations / backend-nestjs / frontend-flutter SPS-76 wording
+- Tests: oauth coalesce→follow-up; app_failure videoPublish + server message preserve
+- Ledger APP-FAILURE-EDIT → PASS; CHANGELOG
+
+### Next
+
+- Human: commit; re-run G6 Flutter slice if opening PR
+
+---
+
+## Session: 2026-09-30 — SPS-76 G8 evidence reconciliation
+
+### Goal
+
+Run Plan 00/07 **G8** — reconcile canonical matrix, residual trackers, draft G9 PR body. No `src/` changes.
+
+### Done
+
+- Ledger: G8 `PASS` @ tip `c365841`; SPS-46-A/B, CREATE-XOR, CLEAR-MEDIA create → honest PASS; SPS-49-01 → `NOT VERIFIED`; WS suite → `NOT VERIFIED`; residual keys (SPS-77–80, R1, 10222)
+- § G9 PR draft ready for human open
+- CHANGELOG `[Unreleased]` evidence note
+
+### Next
+
+- Human: commit this docs delta → open PR (G9) → CI (G10) → G11 Jira Done rules
+
+---
+
+## Session: 2026-09-29 — SPS-80 AC rewrite (post_id + ENV + UX)
+
+### Goal
+
+Owner rejected “maybe published” UX; rewrite SPS-80 to fix underlying feed `post_id` resolve, env budgets, phase UX.
+
+### Done
+
+- [SPS-80](https://hamaniaymen123.atlassian.net/browse/SPS-80) summary + description/AC rewritten; comment 10261
+- `technical-debt.md` A4; SPS-76 residual #15
+
+### Next
+
+- Implement on Start work / own branch (not this pass)
+
+---
+
+## Session: 2026-09-29 — SPS-79 Facebook Login disconnect ticket
+
+### Goal
+
+Jira + debt for missing Disconnect Facebook Login (`FacebookAuth`), distinct from Page disconnect.
+
+### Done
+
+- Created [SPS-79](https://hamaniaymen123.atlassian.net/browse/SPS-79) (Story, To Do): revoke + clear `FacebookAuth` + cascade Pages + Flutter CTA
+- Relates SPS-76 ↔ SPS-79; SPS-76 comment 10260
+- `technical-debt.md` A3; SPS-76 residual #14
+
+### Next
+
+- Implement on Start work / own branch; no `src/` this pass
+
+---
+
+## Session: 2026-09-29 — Human commit + push (router + G7 evidence)
+
+### Goal
+
+Record tip after human committed and pushed pre-commit absorb (dellali-scoped router + ledger/docs).
+
+### Done
+
+- Origin tip `fbfc752…` (router in `e959a6a…`); working tree clean
+- Ledger current snapshot + evidence log updated
+
+### Next
+
+- G8–G11 / open PR when owner ready; optional friend-beta APK rebuild for router fix
+
+---
+
+## Session: 2026-09-29 — Pre-commit review absorb (ChatGPT+Claude)
+
+### Goal
+
+Absorb CHANGES REQUIRED before commit/PR: stale G6 SHA wording, OAUTH-I3 drift, SPS-46-C ghost honesty, CHANGELOG Batch 07 restore, scope router recovery to `dellali://` only.
+
+### Done
+
+- `errorBuilder` + `routerRecoveryLocation` → `String?` (dellali only; else visible page-not-found)
+- Ledger: G6 last-verified vs WT; OAUTH-I3 cites SPS-50-01 PASS; SPS-46-C + SPS-80 ghost clause; evidence log
+- CHANGELOG: restore Batch 07; keep Android toolchain bullet; OAuth fix wording
+- `frontend-flutter.md` OAuth note aligned
+- G6 Flutter reconfirm: `flutter analyze` clean; `flutter test` **55 passed**
+
+### Next
+
+- Human commit/push of WT; optional APK rebuild if friend-beta needs this binary; G8–G11 PR gate
+
+---
+
+## Session: 2026-09-29 — SPS-50-01 A1 go_router deep-link fix
+
+### Goal
+
+adb OAuth deep link showed go_router "no routes for location: dellali://…". Prefer `flutter run` for DX (not release rebuild).
+
+### Done
+
+- `GoRouter.errorBuilder` → `routerRecoveryLocation` (`dellali` → `/account` or `/login`; non-dellali visible error)
+- Unit: `test/oauth_router_recovery_test.dart`
+- Docs: `frontend-flutter.md`, SPS-76 ledger SPS-50-01 evidence
+
+### Next
+
+- Human: `flutter run` on device → re-run A1 adb; continue A2+
+
+---
+
+## Session: 2026-09-29 — Session 401 disposition A (docs + Jira)
+
+### Goal
+
+Owner locked disposition **A**: force-logout on authenticated HTTP 401 now; access/refresh tokens later. Document + open Jira; no `src/` this pass. Resume SPS-50-01 smoke after.
+
+### Done
+
+- Docs: `docs/features/auth.md` § Session expiry / 401; `technical-debt.md` A1/A2; SPS-76 residual #13 + evidence log
+- Jira (To Do): [SPS-77](https://hamaniaymen123.atlassian.net/browse/SPS-77) Bug (force-logout); [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78) Story (refresh); link **Blocks** (77 → 78); SPS-76 comment 10255
+- CHANGELOG `[Unreleased]` decision note
+
+### Next
+
+- Human commit docs; implement SPS-77 on its own branch when Start work
+- Resume G7 SPS-50-01 at A0 (Connect state)
+
+---
+
+## Session: 2026-09-29 — SPS-76 Batch 07 evidence review absorb
+
+### Goal
+
+Absorb ChatGPT+Claude Batch 07 CHANGES REQUIRED (evidence integrity; no silent PASS).
+
+### Done
+
+- P1: Realtime matrix `G1 dependency` → Status `NOT VERIFIED` (no PASS-shaped wording)
+- Gate position: keep dated Batch-01 historical block; add **Current snapshot** (Nest 148; Flutter unit/widget list; full Flutter gate still PENDING; PR body NOT REVIEWED)
+- Claude ADR overclaim: REPO already had `resumed` skip when `connected`/`connecting` (`d1c59861` / lines 164–172); closed Batch-04 residual with unit `WS-RESUME-SKIP`; ADR sentence kept
+- P2: `backend-nestjs.md` documents actual `infrastructure/` / `presentation/` (+ deferred rename note)
+- P2: `frontend-flutter.md` cites `test/arb_parity_test.dart` (+ optional CLI tool)
+- Re-review: ChatGPT **APPROVED / PASS**; Claude cite request → ledger pins `inbox_realtime_service.dart:164-172` + commit `d1c59861`
+
+### Next
+
+- Human commit / G6–G11 when owner ready; G1/G6/G7/D-47 unchanged
+
+---
+
+## Session: 2026-09-29 — SPS-76 human commit + push recorded
+
+### Goal
+
+Record that Batches 02–07 land on remote after owner commit/push.
+
+### Done
+
+- Confirmed clean tree; tip `0bb93fc` synced with `origin/feature/SPS-76-w1-enrich-first-seller-product-enrichment-oauth`
+- Ledger current snapshot + evidence log updated (no longer “agents have NOT committed”)
+
+### Next
+
+- PR / G6 full Flutter / G1 / G7 / D-47 as owner chooses
+
+---
+
+## Session: 2026-09-29 — SPS-76 G6 PASS (human)
+
+### Goal
+
+Record human G6 evidence after Nest + Flutter + release APK.
+
+### Done
+
+- tip `6f9cb386…`: Nest 148 PASS; analyze clean; Flutter 52 PASS; `app-release.apk` 56.0MB
+- Ledger: G6 automated → **PASS**; G1/G7 still open; PR still deferred
+
+### Next
+
+- G1 runtime topology; G7 smokes; then PR
+
+---
+
+## Session: 2026-09-29 — SPS-76 G1 PASS (local)
+
+### Goal
+
+Record local single-instance Nest topology + health evidence.
+
+### Done
+
+- Sole `dist/src/main` PID 19148; health `ok` on `APP_PORT=3001`
+- Ledger: G1 → **PASS** (local); G7 still open
+
+### Next
+
+- G7 smokes (SPS-50-01, SPS-48-02, WS-05, video Graph)
+
+---
+
+## Session: 2026-09-29 — SPS-76 G7 WS-05 smoke PASS
+
+### Goal
+
+Record live inbox realtime after tunnel; note mark_seen residual.
+
+### Done
+
+- Correct local tunnel entrypoint: `cd backend && npm run start:dev:tunnel` (wraps Nest + ngrok)
+- WS-05: live Messenger DM → Inbox instant update → **PASS**; screenshots `flutter_01/02.png`
+- Residual #12: Facebook/Messenger customer “seen” not set — D-49 / SPS-49-02 (intentional this pass)
+
+### Next
+
+- Remaining G7: SPS-48-02 RTL, SPS-50-01 OAuth, video Graph (optional)
+
+---
+
+## Session: 2026-09-29 — SPS-76 Batch 06 i18n review absorb
+
+### Goal
+
+Absorb ChatGPT+Claude Batch 06 reviews; close unused-`unreadCount` a11y gap and P2 comment drift.
+
+### Done
+
+- Disposition **APPROVED / PASS** (boundaries: `SPS-48 keys/parity` → G6; `SPS-48-02` → G7)
+- P2: `AppFailure` doc comment — publish/media only (no OAuth variants)
+- Wire `Semantics(label: l10n.unreadCount(...), excludeSemantics: true)` on unread `Badge`
+- Tests: `western_digits_test.dart` (`Intl.defaultLocale = 'ar'`), `arb_parity_test.dart`
+- Ledger: `D-DIGITS` + `UNREAD-A11Y` PASS; copy polish / FR NBSP noted non-blocking
+- ChatGPT: no Batch 06 re-export; proceed Batch 07
+
+### Next
+
+- Batch 07 evidence/PR file list (no export until asked)
+
+---
+
+## Session: 2026-09-27 — SPS-76 Batch 04 realtime P1/P2 fixes
+
+### Goal
+
+Absorb ChatGPT+Claude Batch 04 CHANGES REQUIRED; fix Prettier on OAuth URI spec.
+
+### Done
+
+- Prettier: single-line `expect(...).toBe(...)` in `dellali-oauth-callback.uri.spec.ts`
+- P1-1: `socket.on('error')` handles `realtime_disabled` / `auth_failed` (not only `connect_error`)
+- P1-2: disable Socket.IO auto-reconnect; service reconnects via `TokenStorage` current token
+- P1-3: `_sessionGeneration` + in-flight guard; logout aborts pending connect
+- P2: banner Close (not Retry); resume only on `resumed`; no double REST reload; clear connection callback on dispose
+- Tests: disabled signal + logout generation race
+
+### Next
+
+- Re-export Batch 04 for re-review
+
+---
+
+## Session: 2026-09-29 — SPS-76 Batch 05 APPROVED + gen-guard widget test
+
+### Goal
+
+Record Batch 05 PASS; close Claude “fixed without evidence” gap for thread load generation.
+
+### Done
+
+- Disposition **APPROVED / PASS** (`SPS-49-01` remains `PENDING` for G6 full AC)
+- Widget: `conversation_thread_load_generation_test.dart` — slow then fast via `reloadOpenThread`
+- Ledger: `THREAD-LOAD-GEN` = `PASS` (widget)
+
+### Next
+
+- Batch 06 i18n/RTL
+
+---
+
+## Session: 2026-09-29 — SPS-76 Batch 05 mark-read review fixes
+
+### Goal
+
+Absorb ChatGPT P1 + Claude findings for SPS-49 Architecture A.
+
+### Done
+
+- P1: `PrismaConversationRepository.markRead` clears `unreadCount` only (no force `OPEN` / un-archive)
+- Thread `_load` generation guard (parity with InboxCubit WS-04h)
+- `reloadOpenThread` dispose uses `identical` ownership
+- Ledger Architecture A sequence: markRead before messages (intentional); DTO/Swagger text updated
+
+### Next
+
+- Re-export Batch 05 when owner asks; G6 widget coverage for SPS-49-01
+
+---
+
+## Session: 2026-09-28 — SPS-76 Batch 04 APPROVED
+
+### Goal
+
+Record ChatGPT+Claude Batch 04 PASS; absorb Claude non-blocking residuals.
+
+### Done
+
+- Disposition **APPROVED / PASS** (G1/G6/G7 WS live rows remain deferred)
+- Resume: skip `connect()` when already `connected`/`connecting`
+- ADR: exhaustion budget resets only on successful `connected` (not per-resume)
+- Ledger: live drop→reconnect `NOT VERIFIED` until G7
+- Unit: `markReconnectExhausted` only flips `connecting` → `disconnected`
+
+### Next
+
+- Batch 05 mark-read export/review
+
+---
+
+## Session: 2026-09-27 — SPS-76 Batch 03 video re-review fixes
+
+### Goal
+
+Absorb ChatGPT P1 (tautological pins) + P2s and Claude ARB/ledger notes.
+
+### Done
+
+- Message tests use independent Nest literals (not `kBackend*`); constants asserted to match those literals
+- FR/AR: `liveUpdatesUnavailable`, `connectingRealtime` translated
+- Clear-media confirm action uses `l10n.clearMedia` (not `saveDraft`)
+- Ledger: APP-FAILURE-MSG REPO cites; APP-FAILURE-EDIT `KNOWN LIMITATION`
+
+### Next
+
+- Batch 03 re-export for approval; then Batch 04
+
+---
+
+## Session: 2026-09-27 — SPS-76 Batch 03 video review fixes
+
+### Goal
+
+Absorb ChatGPT (CHANGES REQUIRED) + Claude Batch 03 findings.
+
+### Done
+
+- **P1:** `DioFailureContext` on `appFailureFromDio` / `userMessageFromDio`; post editor passes video vs photo at upload/publish catch sites — no `/media`/`/publish` URL heuristics for video-specific failures
+- **P2:** Removed unreachable switch-with-confirm branches; XOR = disabled opposing buttons + Clear media confirm
+- Unit tests: timeout context matrix + pinned Nest message strings (XOR / Video exceeds / unsupported video)
+- Ledger: CLEAR-MEDIA create UX independent of D-47; APP-FAILURE-CTX / APP-FAILURE-MSG rows; ARB keys already in EN/FR/AR (parity remains G6)
+
+### Next
+
+- Re-export Batch 03 for re-review
+- Batch 04+ after 03 PASS
+
+---
+
+## Session: 2026-09-27 — SPS-76 Batch 02 OAuth review PASS + P2 evidence
+
+### Goal
+
+Absorb ChatGPT + Claude Batch 02 re-review; close P2 encoding evidence-quality gap; record ledger notes.
+
+### Done
+
+- Batch 02 disposition **PASS** (device smoke stays `SPS-50-01` `PENDING` / G7)
+- Encoding: production `buildDellaliOAuthCallbackUri` exact query asserts; URLSearchParams reserved-char case renamed as platform defense-in-depth (not production-builder input) → ledger `OAUTH-URI` + `OAUTH-I7`
+- Ledger: `OAUTH-I3` contract note on `resolveSessionNotifier` await body; G9 note that `InboxRealtimeService.bindSession` co-locates with OAuth DI under D-PR
+- Export hygiene: `tmp/` gitignored; auto-classify Export-Batch (no manual tracked/untracked swap)
+
+### Next
+
+- Batch 03 video export + LLM review
+- Owner: Jira 10222; G1 runtime; G7 smokes
+
+---
+
+## Session: 2026-09-27 — SPS-76 batch-01 doc review fixes
+
+### Goal
+
+Absorb ChatGPT P0/P1 + Claude SPS-47 Gate B findings into verification ledger / ADR-013 before Batch 02 code review.
+
+### Done
+
+- G1 → `NOT VERIFIED` + runtime evidence template (repo config ≠ process proof)
+- Vocabulary: Plan 00 statuses only; Evidence vs Status columns; no `REPO PASS` / `PENDING(staging)`
+- SPS-47-MUTATION-DISCOVERY = Gate B; SPS-47-01 → D-47 `OWNER-APPROVED SCOPE CHANGE` path; Jira D-47 instantiation comment
+- Clear-media: out of scope with E-MEDIA-011 reason
+- CORS freeze evidence in ADR-013 + ledger
+
+### Owner
+
+- Confirm D-47 scope change on SPS-76 comment
+- Supply G1 runtime artifact (PM2 / process count) for target environment
+
+---
+
+## Session: 2026-09-26 — SPS-76 first-seller enrichment (execute)
+
+### Goal
+
+Execute SPS-76 Plans 00–07 package after G3 APPROVED: ADR-013 + verification ledger, then Nest + Flutter implementation (D-PR one branch).
+
+### Done
+
+- **Step 0:** ADR-013 Accepted; [`SPS-76-first-seller-enrichment-verification.md`](docs/ai/SPS-76-first-seller-enrichment-verification.md) G0/G1; living doc deltas; R1 tracker note
+- **Backend:** `AuthJwtVerifier`; inbox gateway `/inbox` + port/adapters; emit after `messageRepository.save` with retained `page.userId`; `INBOX_REALTIME_ENABLED`; OAuth URI builder + HTML A; `VIDEO_PUBLISH_DISABLED`; Nest WS packages **10.4.22**
+- **Flutter:** OAuth deep link; video XOR create; Socket.IO client; Cubit generation guard; Architecture A (thread GetMessages→markRead; pop→`InboxCubit.load` only); ARB + Western digits
+- **Tests:** Nest unit (receive emit, OAuth URI, AuthJwtVerifier, kill-switch env); Flutter analyze + test (agent) green
+
+### Pending (owner)
+
+- `npm run verify:backend` green on final tree; device smoke (OAuth adb, live WS, video Graph)
+- Human commit/push (agents do not commit)
+
+---
+
+## Session: 2026-09-26 — SPS-76 Flutter first-seller enrichment
+
+### Goal
+
+Implement frozen Plans 02–06 Flutter client (OAuth deep link, video XOR create, inbox realtime, mark-read nav, i18n).
+
+### Done
+
+- `app_links` + Android intent-filter; `parseDellaliOAuthCallbackUri` mirror; `OAuthDeepLinkService` + `ActivePageCubit.refresh()` (no causal success UX)
+- `socket_io_client` `/inbox` with ADR-013 reconnect; kill switch banner; lifecycle suspend/resume; logout disconnect
+- Post editor: single video pick, photos XOR video, `AppFailure` → ARB publish/upload codes
+- Inbox: generation guard on `InboxCubit.load`; await `push` then reload; Western count badges
+- Tests: OAuth parser, cubit guard, `VIDEO_PUBLISH_DISABLED` mapping; `flutter analyze` + `flutter test` green
+
+### Pending (smoke)
+
+- Device: cold/warm OAuth adb deep link; live WS + `realtime_disabled`; video publish E2E with backend branch
+
+---
+
 ## Session: 2026-09-24 — SPS-42 implement auto subscribed_apps
 
 ### Goal
@@ -24,7 +480,9 @@ Implement W1-6 auto `subscribed_apps` on Page connect per locked verification co
 ### Next (owner)
 
 - ~~Real smoke §9~~ **PASS 2026-09-24** — connect + auto-subscribe; inbound DM without manual curl; Dellali reply → Messenger OK. Reconcile/token-unchanged deferred (R5). Local disconnect optional when finished testing.
+
 - Commit remaining docs (verification §9 + this log) when ready: `docs(ai): record SPS-42 smoke PASS`
+
 ---
 
 ## Session: 2026-08-09 — SPS-42 Step 0 (R1/R5 ack + verification docs)
@@ -674,7 +1132,7 @@ Implemented full v0.2 path on `feature/SPS-9-apk-demo-auth-posts-crud-end-to-end
 
 ### Key Context for Future Agents
 
-- **Register flow**: `RegisterUseCase` chains register → login; partial failure → _"Account created — please log in"_
+- **Register flow**: `RegisterUseCase` chains register → login; partial failure → *"Account created — please log in"*
 - **Cold launch**: `await setupServiceLocator()` resolves session via `/auth/me` before `runApp`; offline = clear token (v0.2 accepted limitation)
 - **api_client**: hand-maintained until Java or build_runner codegen works; keep in sync with `openapi.json`
 - **APK exit criteria**: implementation done; owner runs manual script in verification doc

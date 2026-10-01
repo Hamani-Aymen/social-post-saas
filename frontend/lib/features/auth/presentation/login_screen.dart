@@ -3,7 +3,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:social_post_saas/l10n/app_localizations.dart';
 
+import '../../../core/deeplink/oauth_deep_link_service.dart';
 import '../../../core/design/app_layout.dart';
+import '../../../core/di/service_locator.dart';
 import '../../../core/design/app_spacing.dart';
 import 'auth_cubit.dart';
 
@@ -29,11 +31,16 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final oauthService = getIt.isRegistered<OAuthDeepLinkService>()
+        ? getIt<OAuthDeepLinkService>()
+        : null;
 
-    return BlocBuilder<AuthCubit, AuthState>(
+    Widget authBody = BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
         final loading = state is AuthLoading;
         final error = state is AuthFailure ? state.message : null;
+        final oauthSessionRequired =
+            oauthService?.sessionRequiredAfterDiscard ?? false;
 
         Widget form = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,6 +86,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 }
               },
             ),
+            if (oauthSessionRequired) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.oauthSessionRequired,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
             if (error != null) ...[
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -148,5 +162,13 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       },
     );
+
+    if (oauthService != null) {
+      return ListenableBuilder(
+        listenable: oauthService,
+        builder: (context, _) => authBody,
+      );
+    }
+    return authBody;
   }
 }

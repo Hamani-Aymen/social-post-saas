@@ -17,6 +17,8 @@
 | Multi-photo **or one video** publish (`POST /posts/:id/publish` + `pageId`) | Yes, sync HTTP (photos XOR video) |
 | Schema supports N Pages; UI/rule max 1 | Yes ([ADR-010](../adr/ADR-010-facebook-messenger-integration.md)) |
 | Messenger inbox (list / thread / reply / archive) | Yes |
+| Inbox realtime invalidation (Socket.IO) | **Yes (SPS-76 / ADR-013)** — `inbox.message.v1` after persist; REST remains SoT; kill switch `INBOX_REALTIME_ENABLED` |
+| OAuth return deep link | **Yes (SPS-76)** — Nest callback redirects to constant `dellali://oauth/callback` (HTML disposition A); Flutter `app_links` + go_router dellali recovery |
 | Real Messenger webhook receive (signed) | Yes — text messages; dedupe by `metaMessageId` |
 | Dev simulate incoming message | Yes (`APP_ENV=development` only) |
 | Instagram / TikTok / WhatsApp | No → v1.0.1+ |
