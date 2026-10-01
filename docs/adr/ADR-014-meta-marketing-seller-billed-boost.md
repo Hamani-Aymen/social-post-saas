@@ -41,7 +41,7 @@ Current Graph pin in-repo is **`v25.0`**. Marketing C1 retains that pin intentio
 | P-1BOOST | One occupying boost slot per post |
 | P-NO-HARD-CAP | **No hard seller spending guarantee** unless Ad Set `lifetime_spend_cap` verified and applied |
 | P-CREATE-FLAG | `ADS_BOOST_CREATE_ENABLED` default `false`; enable only after **G7 PASS** (not ACCEPTED_RESIDUAL) |
-| P-PREMETA | Domain validation **before any Meta create** (budget, selection, published, platformPostId, eligibility, kill switch, idempotency conflict) returns stable domain errors and **creates no `PostBoost` lifecycle** — does **not** set `FAILED` / `REJECTED` and **does not occupy** the boost slot |
+| P-PREMETA | Domain validation **before any Meta create** (budget, selection, published, platformPostId, eligibility, kill switch, fingerprint conflict) returns stable domain errors and **creates no `PostBoost` lifecycle** — does **not** set `FAILED` / `REJECTED` and **does not occupy** the boost slot. **Slot claim** = successful `PENDING` insert under the partial unique index (see Pre-Meta section) |
 | P-RESOLVE | Ambiguous UNKNOWN/UNMAPPED/>1 match → manual runbook + audit; clear terminal → auto-refresh may free slot (`V-TERMINAL`) |
 | P-REOCCUPY | Once slot is freed (auto `V-TERMINAL` proof or **audited** resolve), seller creates a **new** C1 boost; old hierarchy is **not reused**. Residual: if seller later resumes the **old** ad in Ads Manager, two delivering ads on one post are possible — **accepted friend-beta residual** (primarily an external/manual-resolution scenario; do not imply a terminal Meta state is normally resumable in-app). Watching freed hierarchies is out of C1 MVP |
 | P-NO-FALLBACK | All-types fail / redesign → owner decision; **never** automatic `object_story_spec` |
@@ -130,9 +130,11 @@ DTO names: `dailySpendTargetMinor`, `durationDays` — never pretend Meta receiv
 
 | Failure class | Creates PostBoost? | Occupies slot? | Status |
 |---------------|--------------------|----------------|--------|
-| Invalid budget / missing selection / unpublished / missing platformPostId / kill switch / idempotency conflict / ineligible | **No** | **No** | Domain error only |
+| Invalid budget / missing selection / unpublished / missing platformPostId / kill switch / fingerprint conflict / ineligible | **No** | **No** | Domain error only |
 | Definitive Meta rejection of **first** create, zero Meta IDs persisted | Yes | Terminal free when FAILED (zero IDs) | `FAILED` |
 | Timeout / persist fail / mid-chain ambiguity | Yes | Yes | `UNKNOWN` or `CLEANUP_REQUIRED` |
+
+**Slot claim:** The occupying boost slot is claimed by the **`PENDING` insert** and enforced by the **partial unique index** (one occupying row per post) — not by a pre-check. Concurrent `POST`s with different idempotency keys may both pass P-PREMETA validation; only one insert wins. The loser maps the unique-violation to **`BOOST_ALREADY_IN_PROGRESS`** (domain error; no second lifecycle). Same-key idempotent replay returns the existing row and does not create a second slot.
 
 **Rule:** No DB persistence failure may downgrade a potentially successful Meta mutation to `FAILED`.
 
