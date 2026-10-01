@@ -136,6 +136,8 @@ DTO names: `dailySpendTargetMinor`, `durationDays` — never pretend Meta receiv
 
 **Slot claim:** The occupying boost slot is claimed by the **`PENDING` insert** and enforced by the **partial unique index** (one occupying row per post) — not by a pre-check. Concurrent `POST`s with different idempotency keys may both pass P-PREMETA validation; only one insert wins. The loser maps the unique-violation to **`BOOST_ALREADY_IN_PROGRESS`** (domain error; no second lifecycle). Same-key idempotent replay returns the existing row and does not create a second slot.
 
+**Stale in-flight → UNKNOWN (crash / restart):** A process crash or restart after the `PENDING` insert (or while `CREATING`) can leave a row with no live deadline enforcer — the **120s** create+configure acceptance bound only helps if the process is still alive. **Rule:** on the next **GET** of that boost **or** the next **POST** boost attempt for the same post, if `provisioningStatus` ∈ {`PENDING`, `CREATING`} and `updatedAt` (or equivalent in-flight clock) is older than **120s + margin** (margin default **60s**; document the chosen constant in code), transition the row to **`UNKNOWN`** (do **not** invent `FAILED`), then run the existing **name-tag** UNKNOWN reconcile. This covers Meta objects that may already exist with no local IDs. Unit/fake-adapter: **crash mid-chain** leaves stale `PENDING`/`CREATING` → next read/attempt yields `UNKNOWN` + reconcile path (not a permanent stuck slot).
+
 **Rule:** No DB persistence failure may downgrade a potentially successful Meta mutation to `FAILED`.
 
 ### Create / activate
@@ -219,6 +221,7 @@ Product `REJECTED` **occupies** until auto/manual non-delivery proof. C1 has no 
 | Automatic object_story_spec | New owner product decision |
 | ACCEPTED_RESIDUAL enables CREATE | Evidence semantics |
 | Pre-Meta errors → FAILED | Occupies slot / false Meta lifecycle |
+| Leave stale PENDING/CREATING forever | Crash leaves stuck slot + unknown Meta objects |
 
 ## References
 
