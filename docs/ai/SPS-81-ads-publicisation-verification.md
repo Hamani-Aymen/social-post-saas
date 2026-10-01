@@ -70,6 +70,8 @@ G8–G11 Evidence / PR / CI / Jira
 - [ ] Slot claim = **`PENDING` insert** + partial unique → `BOOST_ALREADY_IN_PROGRESS` (not a pre-check)  
 - [ ] Stale `PENDING`/`CREATING` (>120s + margin) → `UNKNOWN` + name-tag reconcile (crash/restart; not stuck forever)  
 - [ ] Fake-adapter / unit: **crash mid-chain** → stale in-flight → `UNKNOWN` path  
+- [ ] All `provisioningStatus` writes are **CAS**; late handler after stale→`UNKNOWN` stops (no Meta / no activate / no overwrite)  
+- [ ] Fake-adapter / unit: **late handler after stale flip does not activate**  
 - [ ] P-NO-HARD-CAP explicit  
 - [ ] P-REOCCUPY residual documented (not “normally resumable”)  
 - [ ] object_story_spec non-fallback  
