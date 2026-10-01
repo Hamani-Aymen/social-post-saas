@@ -40,27 +40,36 @@ G7  NOT VERIFIED — smoke: SPS-50-01, SPS-48-02, WS-05 (+ video Graph E2E)
 G8–G11  NOT VERIFIED
 ```
 
-### Current snapshot (G8 PASS — 2026-09-30; tip `c365841`)
+### Current snapshot (G11 PASS — 2026-10-01; merged to `develop`)
 
 ```text
 G3  PASS  (Jira 10181–10189 + ADR-013 Accepted)
  ↓
-Implementation  committed + pushed (tip: c365841…)
+Implementation  MERGED — PR #22 → develop
+  merge: 3cfd46bb4a9a599c509d9c3431552a610f21af86
+  head:  2331c5827468406fe46cd85523c2adb315374f44
+  feature branch deleted on origin
  ↓
 G1  PASS — local single Nest app instance (see § G1)
  ↓
-G6  Nest verify:backend PASS (148) + APK @ 6f9cb386
-    Flutter analyze + flutter test (55) @ router tree → tip c365841
+G6  Nest verify:backend + Flutter gates — CI SUCCESS on PR #22 @ 2331c58
+    (earlier local Nest+APK cite @ 6f9cb386; G10 authority = CI on merge head)
  ↓
 G7  PASS (functional smoke) — WS-05, SPS-48-02, SPS-50-01, video Graph (SPS-46-C)
     SPS-46-C = functional smoke PASS once; ghost post_id → residual #15 / SPS-80
  ↓
 G8  PASS — evidence reconciled 2026-09-30 (see § G8)
-    Open (honest, not silent PASS): SPS-47-01/10222 PENDING; SPS-49-01 NOT VERIFIED
-    (full badge AC); Nest JWT handshake suite NOT VERIFIED; residuals #13–15 ticketed
  ↓
-G9  NOT VERIFIED — human PR review (draft below)
-G10–G11  NOT VERIFIED
+G9  PASS — PR #22 reviewed + merged
+    https://github.com/Hamani-Aymen/social-post-saas/pull/22
+ ↓
+G10 PASS — CI green on 2331c58 + merge to develop 2026-10-01
+ ↓
+G11 PASS (corrected 2026-10-01) — Plan 00 AC rules applied:
+    Done kept: SPS-76, SPS-50, SPS-48, SPS-46 (trim = D-46 scope change)
+    Reopened To Do: SPS-47 (10222), SPS-49 (badge NOT VERIFIED),
+      SPS-77, SPS-78, SPS-79, SPS-80 (follow-ups not in PR #22)
+    Comments 10262–10271 on tickets
 ```
 
 **G3 = PASS. ADR-013 Accepted.**  
@@ -415,7 +424,7 @@ Also recorded in [ADR-013](../adr/ADR-013-inbox-realtime-websocket.md) § CORS /
 - [ ] Spot-check OAuth deep link + Inbox live on friend-beta APK if shipping that binary
 ```
 
-**Human:** open PR from this branch → `develop`; attach CI URLs at G10; G11 Done only per Plan 00 AC rules.
+**Human:** PR #22 merged to `develop` 2026-10-01 (`3cfd46b…`). G9/G10/G11 PASS (G11 corrected premature Dones on SPS-47/49/77–80).
 
 ---
 
@@ -465,9 +474,13 @@ Single feature branch / single PR for Plans 01–07. Agents do not git commit; h
 | 2026-09-29 | G6 Flutter reconfirm (post-router) | WT on `71669c3` + router fix: `flutter analyze` clean; `flutter test` **55 passed** (oauth_router_recovery ×3). Nest verify + APK still cited @ `6f9cb386` (no backend change this window). |
 | 2026-09-29 | Human commit + push | Tip `fbfc752…` on origin (router `e959a6a…` + docs). Working tree clean. G8–G11 still open for PR. |
 | 2026-09-30 | G8 evidence reconciliation | Tip `c365841…`: matrix honesty (SPS-46-A/B, CREATE-XOR, CLEAR-MEDIA create → PASS; SPS-49-01 → NOT VERIFIED; WS-01 suite → NOT VERIFIED); residual tracker keys; PR draft for G9. **G8 → PASS**. |
-| — | Owner reply on comment 10222 | Required before SPS-47-01 / CLEAR-MEDIA **update-path** final status |
+| 2026-10-01 | G9 + G10 | [PR #22](https://github.com/Hamani-Aymen/social-post-saas/pull/22) MERGED to `develop` (`3cfd46b…`); head `2331c58…`; CI Backend + Frontend SUCCESS; feature branch deleted on origin. **G9/G10 → PASS**. G11: linked Done only per Plan 00 (open: 10222, SPS-49-01, SPS-77–80). |
+| 2026-10-01 | G11 Jira disposition | Corrected premature Dones: **Done kept** SPS-76/50/48/46; **reopened To Do** SPS-47, SPS-49, SPS-77–80. Comments 10262–10271. **G11 → PASS** (rules applied). |
+| — | Owner reply on comment 10222 | Required before SPS-47 Done |
 | — | G1 runtime topology artifact | `PASS` (local 2026-09-29) |
-| — | G6 Flutter full + `build_release.ps1` | Nest+APK `PASS` @ `6f9cb386`; Flutter analyze+test @ tip `c365841` (55 passed). |
+| — | G6 Flutter full + `build_release.ps1` | Local Nest+APK @ `6f9cb386`; **G10 CI** Backend + Frontend SUCCESS @ `2331c58` (PR #22) |
 | — | G7 smoke SPS-50-01, SPS-48-02, WS-05, video Graph | All pinned G7 smokes `PASS` (SPS-46-C functional once; post_id reliability = SPS-80) |
 | — | G8 evidence reconciliation | `PASS` (2026-09-30) |
-| — | G9 human PR review | `NOT VERIFIED` — draft in § G9 |
+| — | G9 human PR review | `PASS` — PR #22 merged |
+| — | G10 commit + CI + merge | `PASS` — 2026-10-01 |
+| — | G11 Jira disposition | `PASS` — 2026-10-01 (corrections applied) |

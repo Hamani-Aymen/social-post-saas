@@ -6,6 +6,44 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-10-01 — SPS-76 G11 Jira disposition
+
+### Goal
+
+Apply Plan 00 G11: Done only for ACs that are PASS or `OWNER-APPROVED SCOPE CHANGE`.
+
+### Done
+
+- Found all of SPS-46/47/48/49/50/76/77–80 already Done (premature for several)
+- **Kept Done:** SPS-76, SPS-50, SPS-48, SPS-46 (D-46 trim)
+- **Reopened To Do:** SPS-47 (10222), SPS-49 (badge NOT VERIFIED), SPS-77/78/79/80 (not in PR #22)
+- Comments 10262–10271; ledger G11 PASS
+
+### Next
+
+- Human: pull `develop`, commit ledger/AGENTS_LOG/CHANGELOG G10–G11 notes
+- Owner: 10222 for SPS-47; badge smoke or scope for SPS-49; Start work SPS-77+ as needed
+
+---
+
+## Session: 2026-10-01 — SPS-76 G10 merge recorded
+
+### Goal
+
+Record PR #22 merge to `develop` (G9/G10 PASS); feature branch deleted on origin.
+
+### Done
+
+- Ledger current snapshot + evidence log: merge `3cfd46b…`, head `2331c58…`, CI SUCCESS
+- G11 left `PARTIAL` — 10222 / SPS-49-01 / SPS-77–80 still open
+
+### Next
+
+- Human: checkout/pull `develop`; commit this ledger note if desired
+- G11: Done SPS-76 / children only for ACs that are PASS or scope-changed
+
+---
+
 ## Session: 2026-09-30 — CodeRabbit SPS-76 review absorb
 
 ### Goal

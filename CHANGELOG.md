@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **SPS-76 / G11:** Plan 00 disposition after PR #22 — Done kept SPS-76/50/48/46; reopened To Do SPS-47, SPS-49, SPS-77–80 (comments 10262–10271).
+- **SPS-76 / G10:** [PR #22](https://github.com/Hamani-Aymen/social-post-saas/pull/22) merged to `develop` (`3cfd46b`); CI Backend + Frontend SUCCESS on `2331c58`. See verification ledger § gate position.
 - **SPS-76 / CodeRabbit:** Gateway skips expiry timer if socket closed mid-handshake; OAuth in-flight queues one follow-up refetch (no 400 ms post-complete throttle drop); `videoPublish` non-timeout → `videoPublishFailed` (preserve unmatched badResponse messages); `suspendReconnect` disposes socket; connect requests coalesce via `_connectPending`; post editor tracks `_postIsVideo` for publish-retry copy; flatten video-picker `onPressed`; `AuthCubit.logout` no longer calls `getIt` (WS teardown via `SessionNotifier` → `bindSession`). Docs: SPS-76 realtime/OAuth marked implemented.
 - **SPS-76 / G8 evidence:** Ledger reconciled (SPS-46-A/B + CREATE-XOR PASS cites; SPS-49-01 `NOT VERIFIED`; residual tracker keys; G9 PR draft). See [`docs/ai/SPS-76-first-seller-enrichment-verification.md`](docs/ai/SPS-76-first-seller-enrichment-verification.md) § G8.
 - **SPS-76 / OAuth deep link:** go_router `errorBuilder` recovers only `dellali://…` → `/account` or `/login`; other unmatched routes keep a visible “Page not found” (not a blanket redirect). `OAuthDeepLinkService` remains SoT for refetch. Unit: `oauth_router_recovery_test.dart`.
