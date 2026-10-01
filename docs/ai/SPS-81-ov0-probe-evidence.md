@@ -72,14 +72,20 @@ If candidate A fails eligibility → candidate B same type, same Page/auth → c
 
 ## 4. Per-post matrix (redacted)
 
-| # | type | platformPostId | pagePlatformId | pageName | appRole | publication path | created_time / age | application | is_published | is_eligible_for_promotion | promotable_id | allowed_advertising_objectives | error | probe UTC |
-|---|------|----------------|----------------|----------|---------|------------------|-------------------|-------------|--------------|---------------------------|---------------|--------------------------------|-------|-----------|
-| 1 | text | | | | | Dellali real adapter | | | | | | | | |
-| 2 | multi-photo | | | | | Dellali real adapter | | | | | | | | |
-| 3 | video | | | | | Dellali real adapter | | | | | | | | |
-| 4 | _(B reproduction)_ | | | | | Dellali real adapter | | | | | | | | |
+| # | type | platformPostId | id form | pagePlatformId | pageName | appRole | publication path | created_time / age | application | is_published | is_eligible_for_promotion | promotable_id | allowed_advertising_objectives | error | probe UTC |
+|---|------|----------------|---------|----------------|----------|---------|------------------|-------------------|-------------|--------------|---------------------------|---------------|--------------------------------|-------|-----------|
+| 1 | text | | feed `{page}_{post}` / other | | | | Dellali real adapter | | | | | | | | |
+| 2 | multi-photo | | feed `{page}_{post}` / other | | | | Dellali real adapter | | | | | | | | |
+| 3 | video | | feed `{page}_{post}` / **video id** / other | | | | Dellali real adapter | | | | | | | | |
+| 4 | _(B reproduction)_ | | | | | | Dellali real adapter | | | | | | | | |
 
 `publication path` must be **Dellali real adapter** (or documented equivalent) — not a random organic Page post.
+
+**Probe recording rules (one sitting):**
+
+- Record **id form** per row (SPS-80: video `platformPostId` may be a Graph **video id**, not `{page_id}_{post_id}`). If fields look surprising, query **both** forms for that row and note which returned what.
+- Query each post **once per sitting**; write **probe UTC** on every row. Eligibility drifts; the matrix is only meaningful next to §2 token expiry.
+- Missing optional fields (`promotable_id`, `allowed_advertising_objectives`, …) → record **`absent`**, not `null` / `false` / empty. Absent ≠ error ≠ false.
 
 ---
 

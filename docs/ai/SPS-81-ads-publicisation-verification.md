@@ -61,11 +61,13 @@ G8–G11 Evidence / PR / CI / Jira
 - [ ] Named **isolated test Page** + cleanup policy recorded in probe §2  
 - [ ] P-TYPES has **no UNRESOLVED**  
 - [ ] Decision owner = Aymen Hamani  
+- [ ] **OV-7 early:** at least one friend-beta seller with a **funded** Meta ad account recorded, **or** owner explicitly accepts **R-FUNDED** (C1 may be unused until funded path exists)
 
 ### ADR product / safety
 
 - [ ] All `P-*` present incl. **P-PREMETA**, **P-REOCCUPY**, **P-SPS-34**  
 - [ ] Pre-Meta validation ≠ FAILED / no slot (P-PREMETA)  
+- [ ] Slot claim = **`PENDING` insert** + partial unique → `BOOST_ALREADY_IN_PROGRESS` (not a pre-check)  
 - [ ] P-NO-HARD-CAP explicit  
 - [ ] P-REOCCUPY residual documented (not “normally resumable”)  
 - [ ] object_story_spec non-fallback  
