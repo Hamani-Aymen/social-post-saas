@@ -6,6 +6,27 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-10-01 — SPS-81 Step 0 docs start
+
+### Goal
+
+Owner approved plan pack + decision owner: **Approve plan / start docs**; Aymen Hamani owns all-types-fail / UNRESOLVED. Begin docs-only Package C / C1 (no `src/`).
+
+### Done
+
+- Probe evidence template + runbook: [`docs/ai/SPS-81-ov0-probe-evidence.md`](docs/ai/SPS-81-ov0-probe-evidence.md) (G0 SHA `199f750…`)
+- ADR-014 **Proposed**: [`docs/adr/ADR-014-meta-marketing-seller-billed-boost.md`](docs/adr/ADR-014-meta-marketing-seller-billed-boost.md) (`P-*` incl. P-REOCCUPY; `V-*` PROPOSED)
+- Verification ledger: [`docs/ai/SPS-81-ads-publicisation-verification.md`](docs/ai/SPS-81-ads-publicisation-verification.md)
+- Product deltas: SCOPE (C→B→A, C1 vs C3), PRODUCT_DEFINITION, PRODUCT_ROADMAP, FEATURE_CATALOG, WORKSHOP Q47–54, DISCOVERY 5.5, integrations.md C1 API draft
+
+### Next
+
+- **Human:** Run OV-0/OV-5 probe (isolated test Page; manual ads token; fill matrix in one sitting before token expiry)
+- Paste redacted matrix for review before G3 Accept
+- **No `src/`** until ADR-014 Accepted
+
+---
+
 ## Session: 2026-10-01 — SPS-76 G11 Jira disposition
 
 ### Goal

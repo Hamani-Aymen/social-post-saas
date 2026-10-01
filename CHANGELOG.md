@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **SPS-81 Package C / C1 (docs Step 0):** Seller-billed Meta Marketing boost of existing published Page posts (not C3 DZD proxy). [ADR-014](docs/adr/ADR-014-meta-marketing-seller-billed-boost.md) Proposed; probe template [`docs/ai/SPS-81-ov0-probe-evidence.md`](docs/ai/SPS-81-ov0-probe-evidence.md); ledger [`docs/ai/SPS-81-ads-publicisation-verification.md`](docs/ai/SPS-81-ads-publicisation-verification.md). SCOPE sequencing **C→B→A**. **No product `src/` until G3 Accept.**
 - **Auth session (disposition A):** Documented runtime **401 → force-logout** target ([SPS-77](https://hamaniaymen123.atlassian.net/browse/SPS-77)); access/refresh tokens deferred to [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78). See [`docs/features/auth.md`](docs/features/auth.md) § Session expiry / 401. No client code in this note — implement on SPS-77.
 - **Integrations:** Track Disconnect Facebook Login (clear `FacebookAuth` + Graph revoke + cascade Pages) as [SPS-79](https://hamaniaymen123.atlassian.net/browse/SPS-79) — ticket/docs only; not implemented yet.
 - **Video publish:** [SPS-80](https://hamaniaymen123.atlassian.net/browse/SPS-80) rewritten — reliable feed `post_id` (retry + Page fallback), move upload budgets to env, phase-specific Flutter UX (no “maybe published” primary copy).
