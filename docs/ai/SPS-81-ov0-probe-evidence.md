@@ -4,7 +4,7 @@
 **Branch:** `feature/SPS-81-w1-ads-package-c-ads-publicisation-umbrella`  
 **API version:** Graph **`v25.0` only**  
 **Decision owner (all-fail / UNRESOLVED):** Aymen Hamani  
-**Status:** `NOT VERIFIED` — template ready; fill after controlled probe
+**Status:** `VERIFIED` (OV-0a 2026-10-04; G3 Accept)
 
 > **Redaction:** Store field values only. Never commit access tokens, full Graph URLs with `access_token=`, or app secrets.
 
@@ -26,15 +26,21 @@
 
 | Field | Value |
 |-------|--------|
-| Meta App ID | _(same Dellali app as friend-beta)_ |
-| Test Meta user | |
-| App role | Admin / Developer / **Tester** (prefer Tester for seller-like results) |
-| Test Page id (`pagePlatformId`) | |
-| Test Page name | **Must not be a friend-beta seller primary Page** |
-| Cleanup policy | Delete posts after probe / leave on isolated test Page only — **pick one** |
-| Manual ads token expiry (`expires_at`) | |
-| Token class | Manual probe token (not `FacebookAuth`) |
+| Meta App ID | `2781551812245692` (Dellali) |
+| Test Meta user | Aymen Hamani (app-scoped user — label only) |
+| App role | **Admin** (not Tester — seller-like results may differ; record as caveat for G3) |
+| Test Page id (`pagePlatformId`) | `1298791169975478` |
+| Test Page name | **Dellali 2** (isolated / prior smoke Page — not friend-beta seller primary) |
+| Other Pages seen (not probe targets) | Dellali (`1288616400997209`); Emballge takwa (`111811731742729`) — **do not use** for this matrix |
+| Cleanup policy | **Leave on isolated test Page only** |
+| Manual ads token expiry (`expires_at`) | **Never** (Debugger after Extend; issued ~2026-10-01) |
+| Data access expires | ~3 months (Debugger `data_access_expires_at` noted; not wall-clock token expiry) |
+| Token class | Manual probe token (Graph Explorer / Debugger — **not** `FacebookAuth`) |
+| Scopes confirmed | `pages_show_list`, `ads_management`, `ads_read`, `pages_messaging`, `pages_read_engagement`, `pages_manage_metadata`, `pages_manage_posts`, `public_profile` |
 | App secret handling | Read from local env at CLI only — never pasted into this file |
+| §2 status | **COMPLETE** (2026-10-01) |
+
+> **Redaction:** Access token string never stored in this file. Owner confirmed scopes + Expires Never via Debugger paste (2026-10-01). Paging cursors from `/me/accounts` not retained.
 
 ---
 
@@ -72,11 +78,21 @@ If candidate A fails eligibility → candidate B same type, same Page/auth → c
 
 ## 4. Per-post matrix (redacted)
 
+**3a candidates (Dellali 2, app id match `2781551812245692`):**
+
+| Candidate | Tentative type | platformPostId | created_time | application | Notes |
+|-----------|----------------|----------------|--------------|-------------|-------|
+| A | text | `1298791169975478_122094619131411610` | 2026-07-22 | Dellali | message "hello" |
+| B | photo (smoke; **not confirmed multi**) | `1298791169975478_122104904409411610` | 2026-08-05 | Dellali | "Smoke photo July22 path" — may need separate multi-photo publish |
+| C | video | `1298791169975478_122104644321411610` | 2026-08-04 | Dellali | "Smoke video real" — id form feed `{page}_{post}` |
+| — | skip | `…_122094604605411610` | 2026-07-22 | **absent** | message "1" — no Dellali `application`; exclude |
+
 | # | type | platformPostId | id form | pagePlatformId | pageName | appRole | publication path | created_time / age | application | is_published | is_eligible_for_promotion | promotable_id | allowed_advertising_objectives | error | probe UTC |
 |---|------|----------------|---------|----------------|----------|---------|------------------|-------------------|-------------|--------------|---------------------------|---------------|--------------------------------|-------|-----------|
-| 1 | text | | feed `{page}_{post}` / other | | | | Dellali real adapter | | | | | | | | |
-| 2 | multi-photo | | feed `{page}_{post}` / other | | | | Dellali real adapter | | | | | | | | |
-| 3 | video | | feed `{page}_{post}` / **video id** / other | | | | Dellali real adapter | | | | | | | | |
+| 1 | text | `1298791169975478_122094619131411610` | feed `{page}_{post}` | `1298791169975478` | Dellali 2 | Admin | Dellali real adapter | 2026-07-22 | Dellali / `2781551812245692` | true | true | same as id | **absent** | User ads token OAuth #10; **Page token OK** | ~2026-10-01 14:44 UTC |
+| 2 | multi-photo | `1298791169975478_122116403415411610` | feed `{page}_{post}` | `1298791169975478` | Dellali 2 | Admin | Dellali real adapter | 2026-10-01T15:19:40Z | Dellali / `2781551812245692` | true | true | same as id | **absent** | Page token OK; Dellali publish M1 | ~2026-10-04 07:27 UTC |
+| 2b | photo (single smoke) | `1298791169975478_122104904409411610` | feed `{page}_{post}` | `1298791169975478` | Dellali 2 | Admin | Dellali real adapter | 2026-08-05 | Dellali / `2781551812245692` | true | true | same as id | **absent** | Page token OK | ~2026-10-01 14:45 UTC |
+| 3 | video | `1298791169975478_122104644321411610` | feed `{page}_{post}` | `1298791169975478` | Dellali 2 | Admin | Dellali real adapter | 2026-08-04 | Dellali / `2781551812245692` | true | true | same as id | **absent** | Page token OK; feed id form (not bare video id) | ~2026-10-01 14:46 UTC |
 | 4 | _(B reproduction)_ | | | | | | Dellali real adapter | | | | | | | | |
 
 `publication path` must be **Dellali real adapter** (or documented equivalent) — not a random organic Page post.
@@ -93,11 +109,16 @@ If candidate A fails eligibility → candidate B same type, same Page/auth → c
 
 | Type | Verdict | Notes |
 |------|---------|--------|
-| text | PENDING / ELIGIBLE / UNSUPPORTED / UNRESOLVED | |
-| multi-photo | PENDING / ELIGIBLE / UNSUPPORTED / UNRESOLVED | |
-| video | PENDING / ELIGIBLE / UNSUPPORTED / UNRESOLVED | |
+| text | **ELIGIBLE** | Page-token GET: published + eligible; promotable_id = feed id; objectives **absent** |
+| multi-photo | **ELIGIBLE** | M1 Dellali publish `…_122116403415411610` (2026-10-01); same field pattern |
+| photo (single) | **ELIGIBLE** (extra) | Smoke `…904409411610` — not required if multi is in P-TYPES |
+| video | **ELIGIBLE** | Feed `{page}_{post}` id eligible; objectives **absent** |
+
+**Token note (OV-5):** User ads token cannot read these post fields on new Pages experience (OAuth #10); **Page access token** can. Ads scopes still required for Marketing create later (OV-0b/G7a). App role was **Admin** (not Tester).
 
 **Creative mapping** (`promotionObjectId` → Marketing field): **NOT VERIFIED** (OV-0b → G7a). Do not assert `promotable_id == object_story_id`.
+
+**Probe UTC sitting:** eligibility GETs ~2026-10-01 14:40–14:46 UTC (text/photo/video) + multi ~2026-10-04 07:27 UTC · Page Dellali 2 · App role Admin · User ads token Expires Never.
 
 ---
 
@@ -116,9 +137,9 @@ If candidate A fails eligibility → candidate B same type, same Page/auth → c
 
 | ID | Disposition |
 |----|-------------|
-| OV-0a field matrix | `NOT VERIFIED` → `VERIFIED` when §4–§5 complete |
+| OV-0a field matrix | `VERIFIED` (text + multi-photo + video ELIGIBLE; Page token) |
 | OV-0b Marketing create | `DEFERRED_TO_G7a` |
-| OV-5 ads-class token fields | `NOT VERIFIED` → `VERIFIED` for **manual** token; FacebookAuth parity → G7a |
+| OV-5 ads-class token fields | `PARTIAL` — manual User ads token OK; post-node reads need Page token; FacebookAuth parity → G7a |
 
 ---
 
