@@ -1,15 +1,16 @@
 # ADR-014: Meta Marketing seller-billed boost (C1)
 
 **Date:** 2026-10-01  
-**Status:** Proposed  
+**Status:** Accepted  
+**Accepted:** 2026-10-04 (owner: Aymen Hamani — chat **G3 Accept**)  
 **Deciders:** Product owner (Aymen Hamani) + engineering  
 **Ticket:** [SPS-81](https://hamaniaymen123.atlassian.net/browse/SPS-81)  
 **Branch:** `feature/SPS-81-w1-ads-package-c-ads-publicisation-umbrella`  
 **Verification:** [`docs/ai/SPS-81-ads-publicisation-verification.md`](../ai/SPS-81-ads-publicisation-verification.md)  
 **Probe evidence:** [`docs/ai/SPS-81-ov0-probe-evidence.md`](../ai/SPS-81-ov0-probe-evidence.md)
 
-> **G3 Accept blocked** until OV-0a probe matrix is filled and P-TYPES has no UNRESOLVED types.  
-> **No `src/`** until Status = Accepted.  
+> **G3 Accepted 2026-10-04.** Product `src/` may implement this ADR.  
+> **CREATE remains off** until G7 (`ADS_BOOST_CREATE_ENABLED` default false).  
 > **SoT:** This ADR owns `P-*`, `V-*`, `deliveryStatus` list, and reconciliation rules. The ledger **links** here (does not fork divergent tables).
 
 ---
@@ -30,7 +31,7 @@ Current Graph pin in-repo is **`v25.0`**. Marketing C1 retains that pin intentio
 |----|------|
 | P-BILL | Seller’s Meta ad account is billed; no DZD/USDT custody |
 | P-TRIG | Boost existing published `PostTarget` only; never drafts |
-| P-TYPES | Types = OV-0a **VERIFIED eligible** only; UNRESOLVED excluded or owner-resolved before Accept |
+| P-TYPES | Friend-beta C1 types = **text, multi-photo, video** only (OV-0a VERIFIED 2026-10-04; owner lock). Expand later only via new probe + ADR/SCOPE delta. No UNRESOLVED |
 | P-SEQ | Package order C→B→A; no B/A on this branch |
 | P-SYNC | Synchronous Nest orchestration; no Redis/BullMQ |
 | P-UX-BUDGET | Input: `dailySpendTargetMinor` + `durationDays` (planning; not exact daily Meta spend) |
@@ -46,7 +47,7 @@ Current Graph pin in-repo is **`v25.0`**. Marketing C1 retains that pin intentio
 | P-REOCCUPY | Once slot is freed (auto `V-TERMINAL` proof or **audited** resolve), seller creates a **new** C1 boost; old hierarchy is **not reused**. Residual: if seller later resumes the **old** ad in Ads Manager, two delivering ads on one post are possible — **accepted friend-beta residual** (primarily an external/manual-resolution scenario; do not imply a terminal Meta state is normally resumable in-app). Watching freed hierarchies is out of C1 MVP |
 | P-NO-FALLBACK | All-types fail / redesign → owner decision; **never** automatic `object_story_spec` |
 | P-OWNER | Decision owner for all-fail / UNRESOLVED: **Aymen Hamani** |
-| P-SPS-34 | Owner accepts plaintext token blast-radius increase with `ads_management` until [SPS-34](https://hamaniaymen123.atlassian.net/browse/SPS-34) encrypts at rest — sign-off at G3 |
+| P-SPS-34 | Owner accepts plaintext token blast-radius increase with `ads_management` until [SPS-34](https://hamaniaymen123.atlassian.net/browse/SPS-34) encrypts at rest — **signed off 2026-10-04** (owner: friend-beta local on owner PC; residual until SPS-34). Does not waive encrypt for production scale-out |
 
 ### Provider contract (`V-*`) — PROPOSED until G7a/G7b
 
