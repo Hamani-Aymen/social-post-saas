@@ -247,10 +247,12 @@ Complete match requires: `act_` + campaign + adset + ad + Page + `promotionObjec
 
 | Path | When | Effect |
 |------|------|--------|
-| Auto GET/reconcile | Ad `effective_status` ∈ `V-TERMINAL` **and** parents show no delivery path | Free slot; append `PostBoostResolutionAudit` (`resolvedBy=system_reconcile`) |
-| Manual runbook | UNKNOWN / UNMAPPED / >1 / ambiguous | Human audit only |
-| zero-ID `FAILED` | Definitive first-create reject | Slot free |
-| `ENDED` | Lifecycle ended with non-delivery proof | Slot free |
+| Auto GET/reconcile | Ad `effective_status` ∈ `V-TERMINAL` **and** parents show no delivery path | Free slot; append `PostBoostResolutionAudit` (`resolvedBy=system_reconcile`); set `freedByAuditId` same transaction |
+| Manual runbook | UNKNOWN / UNMAPPED / >1 / ambiguous | Human audit only; free only with audit + `freedByAuditId` |
+| zero-ID `FAILED` | Definitive first-create reject | Slot free **without** audit (`occupies_slot=false`, Meta IDs NULL) — sole free path that may omit `freedByAuditId` |
+| `ENDED` (delivery) | Lifecycle ended with non-delivery proof | **Not** a free-by-status exception: `ENDED` is a `deliveryStatus`, not a provisioning free predicate. Free only by writing a `system_reconcile` audit row and setting `freedByAuditId` + `occupies_slot=false` in the **same transaction** (same as auto GET/reconcile) |
+
+**Rule (Slice 1 ADR conflict fix):** Every non-`FAILED` slot free — including delivery `ENDED` — **must** insert a `PostBoostResolutionAudit` with `resolvedBy=system_reconcile` (or human runbook) and set `freedByAuditId` in the same transaction. The free-proof CHECK allows `occupies_slot=false` only for zero-ID `FAILED` **or** non-null `freedByAuditId`; status alone never frees.
 
 Product `REJECTED` **occupies** until auto/manual non-delivery proof. C1 has no in-app appeal.
 

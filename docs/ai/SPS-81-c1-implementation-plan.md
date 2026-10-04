@@ -19,10 +19,14 @@
 - Partial unique: `(post_id) WHERE occupies_slot`; one selected ad account per user.
 - CHECKs: FAILED⇒null IDs; NOT (FAILED∧occupies); PENDING/CREATING⇒occupies; free only with zero-ID FAILED **or** `freedByAuditId`.
 - Composite FK: audit free-proof must reference an audit row for **this** `post_boost_id`.
+- **Free txn insert order:** insert audit row first, then UPDATE boost (`freedByAuditId` + `occupies_slot=false`) — reverse order fails the composite FK.
 - Audit: `resolutionEvidenceRef` NOT NULL + non-empty CHECK; UPDATE/DELETE-rejecting trigger.
 - Trigger: reject `occupies_slot` false→true (no re-occupy).
 - FKs to `Post`/`User`: **`onDelete: Restrict`**; hard-delete of post/user with boosts refused (soft-delete/archive later).
-- **Test first:** Postgres integration for each invariant, including: free without proof; free with foreign boost’s audit id; re-occupy flip; parent delete with boost history.
+- **`ENDED` free:** delivery `ENDED` frees only via `system_reconcile` audit + `freedByAuditId` (ADR amend); integration test row required.
+- **Never `prisma db push`** on this schema — it would drop raw CHECKs/triggers/partial indexes. Integration DB = `prisma migrate deploy` only.
+- **Test as `sps_runtime` role** (migration-created app role), not the migrate superuser — so GRANT gaps cannot hide behind admin privileges.
+- **Test first:** Postgres integration for each invariant, including: free without proof; free with foreign boost’s audit id; re-occupy flip; parent delete with boost history; ENDED free with audit; audit-then-update order.
 
 ## Slice 2 — Pure domain
 
