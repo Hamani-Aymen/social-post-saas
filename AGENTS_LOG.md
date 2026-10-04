@@ -22,12 +22,13 @@ Owner **G3 Accept** after OV-0a + P-TYPES + P-SPS-34.
 - **Corrected:** transport/5xx → `META_UNAVAILABLE`; rate → `META_RATE_LIMITED`; permission (#10-class) → `META_PERMISSION_DENIED` / G7a may refine to `META_PAGE_ADVERTISING_NOT_AUTHORIZED` — not reauth (ChatGPT+Claude)
 - Unclassified Meta error → `META_UNAVAILABLE` + log code/subcode/fbtrace_id; ledger notes preflight vs create-chain phase for shared codes (Claude)
 - Mid-chain User auth → `UNKNOWN`/`CLEANUP_REQUIRED` + reauth hint (not bare reauth); **`occupies_slot`** boolean for partial unique; impl plan [`docs/ai/SPS-81-c1-implementation-plan.md`](docs/ai/SPS-81-c1-implementation-plan.md)
+- Restored ledger Probe + Decision owner headers; first-create auth → `FAILED`+free; DB CHECKs on `occupies_slot` / `freedByAuditId` (ChatGPT+Claude)
 
 ### Next
 
-- **Human:** Commit this absorb (ADR mid-chain + occupies_slot + impl plan)
-- **Human:** Revoke when convenient (G7a only)
-- **Impl:** Start **Slice 1** (Prisma + raw SQL + Postgres constraint integration test) — say when to detail/draft schema
+- **Human:** Commit this absorb (header restore + DB CHECKs + first-create auth case)
+- **Human:** Revoke Explorer ads token this week if possible (G7a gate; ~1 min)
+- **Impl:** **Slice 1** next — Prisma/SQL + constraint integration tests
 
 ---
 
