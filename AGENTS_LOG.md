@@ -6,6 +6,26 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-10-04 — SPS-81 G3 Accept
+
+### Goal
+
+Owner **G3 Accept** after OV-0a + P-TYPES + P-SPS-34.
+
+### Done
+
+- ADR-014 → **Accepted** (2026-10-04)
+- Ledger G3 = **PASS**; probe OV-0a VERIFIED; P-TYPES text/multi-photo/video; P-SPS-34 local accept
+- Product docs + CHANGELOG updated
+
+### Next
+
+- **Human:** Commit G3 Accept docs
+- **Impl (post-G3):** Prisma MetaAdAccount + PostBoost; MetaMarketingPort; OAuth ads scopes; boost APIs; Flutter CTA — CREATE default false until G7
+- Fake-adapter CAS/stale/reconcile tests required at G6
+
+---
+
 ## Session: 2026-10-01 — SPS-81 Step 0 docs start
 
 ### Goal
@@ -24,13 +44,13 @@ Owner approved plan pack + decision owner: **Approve plan / start docs**; Aymen 
 - CAS on all `provisioningStatus` transitions; late handler after stale flip must not activate (Claude)
 - CAS before every Meta mutation + `updatedAt` progress bump; per-step activation CAS; R-CAS-WINDOW residual (Claude)
 - Reconcile read-only w.r.t. activation (R-RECONCILE-RO); zero activate calls on half-activated hierarchy (Claude)
+- **OV-7 early PASS:** owner A — ≥1 friend-beta funded ad account; payment is seller↔Meta (RedotPay/Pysera/Wiz typical); Dellali out of payment onboarding (optional later: count only)
 
 ### Next
 
-- **Human:** Commit this absorb — then Docs Step 0 is complete
-- **Human:** OV-7 early ask (funded ad account) **or** explicit R-FUNDED accept before G3 (parallel with probe)
-- **Human:** Run OV-0/OV-5 probe; paste **redacted §2 test assets** (app role, token expiry, cleanup policy — no secrets) + **§4 matrix + §5 verdicts**
-- **No `src/`** until ADR-014 Accepted
+- **Human:** Commit probe + P-TYPES + P-SPS-34 docs
+- **Human:** G3 Accept of ADR-014 after ticking remaining ADR checklist items (or say **G3 Accept** and we mark the written-contract ticks)
+- **No `src/`** until ADR-014 Accepted / G3
 
 ---
 
