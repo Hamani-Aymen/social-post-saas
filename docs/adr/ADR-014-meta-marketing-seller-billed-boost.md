@@ -173,7 +173,7 @@ DTO names: `dailySpendTargetMinor`, `durationDays` — never pretend Meta receiv
 | Definitive Meta rejection of **first** create, zero Meta IDs persisted | Yes | Terminal free when FAILED (zero IDs) | `FAILED` |
 | Timeout / persist fail / mid-chain ambiguity | Yes | Yes | `UNKNOWN` or `CLEANUP_REQUIRED` |
 
-**Slot claim:** The occupying boost slot is claimed by the **`PENDING` insert** and enforced by the **partial unique index** (one occupying row per post) — not by a pre-check. Concurrent `POST`s with different idempotency keys may both pass P-PREMETA validation; only one insert wins. The loser maps the unique-violation to **`BOOST_ALREADY_IN_PROGRESS`** (domain error; no second lifecycle). Same-key idempotent replay returns the existing row and does not create a second slot.
+**Slot claim:** The occupying boost slot is claimed by the **`PENDING` insert** and enforced by a **partial unique index** on `(post_id) WHERE occupies_slot` — not by a pre-check. Store an explicit boolean **`occupies_slot`** on `PostBoost`: every status CAS maintains it; slot-freeing flips it to `false` in the **same transaction** as the `PostBoostResolutionAudit` insert (and zero-ID `FAILED` / proven terminal free paths). Do **not** try to encode “FAILED with zero IDs OR ENDED OR audit-freed” solely as a status-expression index predicate. Concurrent `POST`s with different idempotency keys may both pass P-PREMETA validation; only one insert wins. The loser maps the unique-violation to **`BOOST_ALREADY_IN_PROGRESS`** (domain error; no second lifecycle). Same-key idempotent replay returns the existing row and does not create a second slot.
 
 **Stale in-flight → UNKNOWN (crash / restart):** A process crash or restart after the `PENDING` insert (or while `CREATING`) can leave a row with no live deadline enforcer — the **120s** create+configure acceptance bound only helps if the process is still alive. **Rule:** on the next **GET** of that boost **or** the next **POST** boost attempt for the same post, if `provisioningStatus` ∈ {`PENDING`, `CREATING`} and `updatedAt` (or equivalent in-flight clock) is older than **120s + margin** (margin default **60s**; document the chosen constant in code), transition the row to **`UNKNOWN`** (do **not** invent `FAILED`), then run the existing **name-tag** UNKNOWN reconcile. This covers Meta objects that may already exist with no local IDs. Unit/fake-adapter: **crash mid-chain** leaves stale `PENDING`/`CREATING` → next read/attempt yields `UNKNOWN` + reconcile path (not a permanent stuck slot).
 
@@ -199,6 +199,8 @@ READ Ad.effective_status (+ parents) → deliveryStatus
 **No-premature-activation** invariant. **120s** = create + configure acceptance — **not** review→effective ACTIVE.
 
 **CLEANUP_REQUIRED:** any Meta ID persisted without full success. Not proof of non-delivery — reconcile delivery independently.
+
+**Mid-chain User-token auth failure (after `PostBoost` exists):** If Marketing/User-token auth fails **after** the first Meta create (or after any Meta ID may have been persisted), do **not** return a bare preflight-style `META_REAUTH_REQUIRED` that implies nothing was created. CAS to lifecycle state: **`UNKNOWN`** if no Meta IDs persisted yet but create may have succeeded remotely; **`CLEANUP_REQUIRED`** if any Meta ID is already persisted. Include a **reauth hint** in the API/error payload so the seller reconnects Facebook. Zero-ID **definitive** first-create reject remains **`FAILED`** (slot freed / `occupies_slot=false`). Fake-adapter: mid-chain auth failure → lifecycle + reauth hint (not bare reauth-only).
 
 ### UNKNOWN reconciliation
 
@@ -226,8 +228,9 @@ Product `REJECTED` **occupies** until auto/manual non-delivery proof. C1 has no 
 
 ### Uniqueness / audit / DB
 
-- Raw SQL partial unique: one occupying boost per post; one selected ad account per user.  
-- CHECK: `provisioningStatus = FAILED` ⇒ all Meta object IDs NULL.  
+- Raw SQL partial unique: `(post_id) WHERE occupies_slot`; one selected ad account per user.
+- Every status CAS maintains `occupies_slot`; slot-free + audit insert are one transaction.
+- CHECK: `provisioningStatus = FAILED` ⇒ all Meta object IDs NULL.
 - **`PostBoostResolutionAudit`**: append-only (DB trigger rejecting UPDATE/DELETE **or** revoke those privileges from app role); G6 asserts.
 
 ### Idempotency / kill switch / refresh
