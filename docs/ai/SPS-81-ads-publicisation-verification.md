@@ -3,6 +3,8 @@
 **Ticket:** [SPS-81](https://hamaniaymen123.atlassian.net/browse/SPS-81)  
 **Branch:** `feature/SPS-81-w1-ads-package-c-ads-publicisation-umbrella`  
 **ADR (SoT for contracts):** [ADR-014](../adr/ADR-014-meta-marketing-seller-billed-boost.md) — **Accepted** (2026-10-04)  
+**Probe:** [SPS-81-ov0-probe-evidence.md](./SPS-81-ov0-probe-evidence.md)  
+**Decision owner:** Aymen Hamani (all-types-fail / UNRESOLVED)  
 **Plan:** [`SPS-81-c1-implementation-plan.md`](./SPS-81-c1-implementation-plan.md) (post-G3 slices; CREATE off until G7)
 
 ## Vocabulary

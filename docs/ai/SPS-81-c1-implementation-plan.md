@@ -13,11 +13,15 @@
 ## Slice 1 — Schema and DB guarantees
 
 - Prisma: `MetaAdAccount`, `PostBoost`, `PostBoostResolutionAudit`, idempotency record.
-- `PostBoost`: dual statuses, `lifetimeBudgetMinor`, `accountCurrencyAtCreate`, `promotionObjectId` + source, fingerprint, Meta IDs, `updatedAt` progress clock, **`occupies_slot` boolean**.
+- `PostBoost`: dual statuses, `lifetimeBudgetMinor`, `accountCurrencyAtCreate`, `promotionObjectId` + source, fingerprint, Meta IDs, `updatedAt` progress clock, **`occupies_slot`**, optional **`freedByAuditId`**.
 - Partial unique: `(post_id) WHERE occupies_slot`; one selected ad account per user.
-- CHECK: `FAILED` ⇒ all Meta IDs NULL.
+- CHECKs:
+  - `FAILED` ⇒ all Meta IDs NULL
+  - `NOT (FAILED AND occupies_slot)`
+  - `PENDING`/`CREATING` ⇒ `occupies_slot`
+  - `occupies_slot=false` ⇒ zero-ID `FAILED` **or** `freedByAuditId IS NOT NULL`
 - Audit: UPDATE/DELETE-rejecting trigger (or equivalent privilege revoke).
-- **Test first:** Postgres integration asserting indexes, CHECK, trigger.
+- **Test first:** Postgres integration asserting indexes, all CHECKs, trigger; attempt to free a slot without proof must be rejected by the DB.
 
 ## Slice 2 — Pure domain
 
@@ -64,9 +68,11 @@
 | Flip between campaign and ad-set activate | Ad set never activates |
 | Reconcile half-activated hierarchy | Zero activate calls |
 | Persist fail after Meta success | `UNKNOWN`, not `FAILED` |
-| Zero-ID definitive first reject | `FAILED`; `occupies_slot=false` |
-| Mid-chain auth failure | Lifecycle + reauth hint |
-| Auto slot-free on `V-TERMINAL` | Audit + flag same transaction |
+| Zero-ID definitive first reject (incl. first-create auth) | `FAILED`; `occupies_slot=false`; reauth hint when auth |
+| Mid-chain auth with persisted IDs | `CLEANUP_REQUIRED` + reauth hint |
+| Free slot without proof | DB CHECK rejects |
+| `FAILED` + `occupies_slot=true` | DB CHECK rejects |
+| Auto slot-free on `V-TERMINAL` | Audit + `freedByAuditId` + flag same transaction |
 | `UNMAPPED` | Occupies; no activation |
 | Preflight error map | All cases + unknown → `META_UNAVAILABLE` |
 | Absent objectives | Neither pass nor fail |
