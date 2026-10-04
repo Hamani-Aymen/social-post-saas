@@ -3,8 +3,7 @@
 **Ticket:** [SPS-81](https://hamaniaymen123.atlassian.net/browse/SPS-81)  
 **Branch:** `feature/SPS-81-w1-ads-package-c-ads-publicisation-umbrella`  
 **ADR (SoT for contracts):** [ADR-014](../adr/ADR-014-meta-marketing-seller-billed-boost.md) — **Accepted** (2026-10-04)  
-**Probe:** [SPS-81-ov0-probe-evidence.md](./SPS-81-ov0-probe-evidence.md)  
-**Decision owner:** Aymen Hamani (all-types-fail / UNRESOLVED)
+**Plan:** [`SPS-81-c1-implementation-plan.md`](./SPS-81-c1-implementation-plan.md) (post-G3 slices; CREATE off until G7)
 
 ## Vocabulary
 
@@ -98,7 +97,7 @@ G8–G11 Evidence / PR / CI / Jira
 - [x] Ad Set `lifetime_budget`; spend_cap separate  
 - [x] Per-currency exponents / zero-decimal note  
 - [x] Idempotency scope `(userId, postId, key)` + fingerprint + TTL vs slot  
-- [x] Uniqueness + DB CHECK `FAILED ⇒ null Meta IDs`  
+- [x] Uniqueness + DB CHECK `FAILED ⇒ null Meta IDs` (+ **`occupies_slot`** + partial unique; G6 asserts)  
 - [x] PostBoostResolutionAudit append-only mechanism + G6 assert *(mechanism specified; G6 asserts)*  
 
 ### Ops / churn
@@ -204,4 +203,5 @@ Derive UI chip from `(provisioningStatus, deliveryStatus)`. Impossible pairs mar
 | 2026-10-04 | Page-token missing/OAuth → `META_REAUTH_REQUIRED`; eligible=false → `META_POST_NOT_ELIGIBLE` | PASS |
 | 2026-10-04 | Preflight error map corrected: transport→`META_UNAVAILABLE`; rate→`META_RATE_LIMITED`; permission≠reauth | PASS |
 | 2026-10-04 | Unclassified Meta error → `META_UNAVAILABLE` + log; preflight vs create-chain error phase note | PASS |
+| 2026-10-04 | Mid-chain User auth → lifecycle+reauth hint; `occupies_slot` + impl plan doc | PASS |
 | — | Probe Explorer ads token revoked | NOT VERIFIED |
