@@ -198,4 +198,5 @@ Meta / lifecycle: `META_VALIDATION_FAILED`, `META_PERMISSION_DENIED`, `META_RATE
 | 2026-10-04 | **G3 Accept** — ADR-014 Accepted; OV-0a + P-TYPES + P-SPS-34; `src/` unlocked (CREATE default false) | PASS |
 | 2026-10-04 | Post-G3 ADR amend: Page token eligibility + User Marketing; objectives absent = neither pass/fail; G7a R-G7a-PAGE-ADV | PASS |
 | 2026-10-04 | Page-token missing/OAuth → `META_REAUTH_REQUIRED`; eligible=false → `META_POST_NOT_ELIGIBLE` | PASS |
+| 2026-10-04 | Preflight error map corrected: transport→`META_UNAVAILABLE`; rate→`META_RATE_LIMITED`; permission≠reauth | PASS |
 | — | Probe Explorer ads token revoked | NOT VERIFIED |
