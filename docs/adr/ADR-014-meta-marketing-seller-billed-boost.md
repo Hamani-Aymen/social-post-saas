@@ -103,6 +103,7 @@ Gate for boost create (P-PREMETA):
    - **Permission / capability** denials that are not “token dead” (e.g. Graph `#10` style “needs permission/feature”) → **`META_PERMISSION_DENIED`**. If G7a proves the correct bucket is Page advertising authorization, use **`META_PAGE_ADVERTISING_NOT_AUTHORIZED`** instead — reconnect alone will not fix a missing Page role/task. Do **not** send these to reauth by default.
    - **Rate limit** → **`META_RATE_LIMITED`**
    - **Transport / timeout / DNS / connection reset / 5xx** with **no** auth-failure evidence → **`META_UNAVAILABLE`** (not reauth — Meta/network outage ≠ stale connection)
+   - **Unclassified Meta error** (code/subcode not in the map above) → **`META_UNAVAILABLE`** (fail closed, retryable, **no** `PostBoost`, do **not** blame the seller’s connection). Log raw `code`, `error_subcode`, and `fbtrace_id`. Repeated unclassified codes in logs → add a new mapping row (do not invent buckets in hot path).
 5. After a **successful** read:
    - `is_published === false` → **`POST_NOT_PUBLISHED`**
    - `is_eligible_for_promotion === false` → **`META_POST_NOT_ELIGIBLE`**
@@ -117,6 +118,7 @@ Fake-adapter / unit (G6):
 - permission denial (#10-class) → `META_PERMISSION_DENIED` (or `META_PAGE_ADVERTISING_NOT_AUTHORIZED` when G7a locks that bucket)
 - transport / timeout / 5xx → `META_UNAVAILABLE`
 - rate limit → `META_RATE_LIMITED`
+- unknown / unclassified Meta error code → `META_UNAVAILABLE` (+ logged code/subcode/fbtrace_id)
 - successful read + `is_eligible_for_promotion=false` → `META_POST_NOT_ELIGIBLE`
 - successful read + `is_published=false` → `POST_NOT_PUBLISHED`
 
