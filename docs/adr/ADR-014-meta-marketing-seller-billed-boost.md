@@ -97,9 +97,13 @@ Gate for boost create (P-PREMETA):
 
 1. `platformPostId` present and **expected id form** for type (friend-beta: feed `{pageId}_{postId}`; reject bare/unexpected forms with `POST_PLATFORM_ID_MISSING` — do not silently treat Graph video id as feed id; SPS-80).
 2. PostTarget published + type ∈ P-TYPES.
-3. `is_published === true` **and** `is_eligible_for_promotion === true` via Page-token GET.
-4. `allowed_advertising_objectives`: if **absent**, treat as **neither pass nor fail** — do **not** invent “all objectives allowed” and do **not** treat as ineligible. Objective selection still follows locked `V-OBJ` / G7a evidence when creating. If the field is **present**, apply `V-OBJ-MAP` (no string equality).
-5. `promotable_id` when present may inform `promotionObjectId`; never assert equality to Marketing creative field without G7a.
+3. Resolve **Page access token** from the stored Page-connection record (SPS-76). Missing / blank Page token → **`META_REAUTH_REQUIRED`** (not `META_POST_NOT_ELIGIBLE`).
+4. Page-token GET of promotion fields. OAuth / auth failures, expired or rejected Page token, or transport errors that prevent a successful field read → **`META_REAUTH_REQUIRED`**. Do **not** map these to `META_POST_NOT_ELIGIBLE` (that would tell the seller the post cannot be boosted when the connection is stale).
+5. After a **successful** read: require `is_published === true` **and** `is_eligible_for_promotion === true`. If `is_eligible_for_promotion === false` (or published false) → **`META_POST_NOT_ELIGIBLE`** / `POST_NOT_PUBLISHED` as appropriate.
+6. `allowed_advertising_objectives`: if **absent**, treat as **neither pass nor fail** — do **not** invent “all objectives allowed” and do **not** treat as ineligible. Objective selection still follows locked `V-OBJ` / G7a evidence when creating. If the field is **present**, apply `V-OBJ-MAP` (no string equality).
+7. `promotable_id` when present may inform `promotionObjectId`; never assert equality to Marketing creative field without G7a.
+
+Fake-adapter / unit: Page-token missing or OAuth failure → `META_REAUTH_REQUIRED`; successful read with `is_eligible_for_promotion=false` → `META_POST_NOT_ELIGIBLE`.
 
 ### Promotion model
 
