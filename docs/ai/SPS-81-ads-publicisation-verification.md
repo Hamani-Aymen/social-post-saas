@@ -175,9 +175,13 @@ Derive UI chip from `(provisioningStatus, deliveryStatus)`. Impossible pairs mar
 
 ## Domain error codes (stable — draft)
 
-Pre-Meta (no PostBoost): `ADS_BOOST_CREATE_DISABLED`, `META_REAUTH_REQUIRED`, `META_AD_ACCOUNT_NOT_READY`, `META_PAGE_ADVERTISING_NOT_AUTHORIZED`, `POST_NOT_PUBLISHED`, `POST_PLATFORM_ID_MISSING`, `META_POST_NOT_ELIGIBLE`, `BOOST_ALREADY_IN_PROGRESS`, `IDEMPOTENCY_CONFLICT`, `INVALID_BUDGET`, `INVALID_END_TIME`, `META_SPECIAL_AD_CATEGORY_REQUIRED`
+**Pre-Meta (no `PostBoost` created — P-PREMETA):** `ADS_BOOST_CREATE_DISABLED`, `META_REAUTH_REQUIRED`, `META_AD_ACCOUNT_NOT_READY`, `META_PAGE_ADVERTISING_NOT_AUTHORIZED`, `POST_NOT_PUBLISHED`, `POST_PLATFORM_ID_MISSING`, `META_POST_NOT_ELIGIBLE`, `BOOST_ALREADY_IN_PROGRESS`, `IDEMPOTENCY_CONFLICT`, `INVALID_BUDGET`, `INVALID_END_TIME`, `META_SPECIAL_AD_CATEGORY_REQUIRED`
 
-Meta / lifecycle: `META_VALIDATION_FAILED`, `META_PERMISSION_DENIED`, `META_RATE_LIMITED`, `META_UNAVAILABLE`, `BOOST_STATE_UNKNOWN`, `BOOST_CLEANUP_REQUIRED`
+**Also possible on preflight read (still no `PostBoost`):** `META_PERMISSION_DENIED`, `META_RATE_LIMITED`, `META_UNAVAILABLE`
+
+**Meta / lifecycle (after a `PostBoost` row may exist):** `META_VALIDATION_FAILED`, `META_PERMISSION_DENIED`, `META_RATE_LIMITED`, `META_UNAVAILABLE`, `BOOST_STATE_UNKNOWN`, `BOOST_CLEANUP_REQUIRED`
+
+> `META_PERMISSION_DENIED`, `META_RATE_LIMITED`, and `META_UNAVAILABLE` may arise from the **preflight read** (no `PostBoost`; seller may retry freely) **or** from the **create chain** (`PostBoost` exists; retry must reuse the idempotency key; UI shows checking). The API response / client must make the phase clear (e.g. no boost id vs boost id present).
 
 ---
 
@@ -199,4 +203,5 @@ Meta / lifecycle: `META_VALIDATION_FAILED`, `META_PERMISSION_DENIED`, `META_RATE
 | 2026-10-04 | Post-G3 ADR amend: Page token eligibility + User Marketing; objectives absent = neither pass/fail; G7a R-G7a-PAGE-ADV | PASS |
 | 2026-10-04 | Page-token missing/OAuth → `META_REAUTH_REQUIRED`; eligible=false → `META_POST_NOT_ELIGIBLE` | PASS |
 | 2026-10-04 | Preflight error map corrected: transport→`META_UNAVAILABLE`; rate→`META_RATE_LIMITED`; permission≠reauth | PASS |
+| 2026-10-04 | Unclassified Meta error → `META_UNAVAILABLE` + log; preflight vs create-chain error phase note | PASS |
 | — | Probe Explorer ads token revoked | NOT VERIFIED |

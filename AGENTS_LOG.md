@@ -20,13 +20,14 @@ Owner **G3 Accept** after OV-0a + P-TYPES + P-SPS-34.
 - Post-Accept amend (Claude): Page-token eligibility + User Marketing; `allowed_advertising_objectives` absent = neither pass/fail; P-TYPES caveats; G7a R-G7a-PAGE-ADV (verify advertising authority — no invented Page-task name); probe token revoke pending owner
 - Page-token auth failures → `META_REAUTH_REQUIRED` (not `META_POST_NOT_ELIGIBLE`); fake-adapter test required (Claude)
 - **Corrected:** transport/5xx → `META_UNAVAILABLE`; rate → `META_RATE_LIMITED`; permission (#10-class) → `META_PERMISSION_DENIED` / G7a may refine to `META_PAGE_ADVERTISING_NOT_AUTHORIZED` — not reauth (ChatGPT+Claude)
+- Unclassified Meta error → `META_UNAVAILABLE` + log code/subcode/fbtrace_id; ledger notes preflight vs create-chain phase for shared codes (Claude)
 
 ### Next
 
-- **Human:** Commit preflight error-map correction (this absorb)
-- **Human:** Revoke Dellali on Apps and Websites when convenient — **gates G7a create**, not impl planning. Meta revoke ≠ deleting local `FacebookAuth` row; stored tokens become unusable → reconnect. Keep `R-PROBE-TOKEN` NOT VERIFIED until done
-- **Impl planning (may start after this commit):** Prisma + raw SQL → `MetaMarketingPort` + fake → CAS/stale/reconcile + full Page-token error-map tests; CREATE default false
-- Fake-adapter CAS/stale/reconcile tests required at G6
+- **Human:** Commit unclassified-default + error-phase note (this absorb)
+- **Human:** Revoke Dellali on Apps and Websites when convenient — **gates G7a create**, not impl planning. Keep `R-PROBE-TOKEN` NOT VERIFIED until done
+- **After this commit:** request implementation plan (Prisma → port/fake → G6 tests)
+- Fake-adapter CAS/stale/reconcile + full Page-token error-map tests required at G6
 
 ---
 
