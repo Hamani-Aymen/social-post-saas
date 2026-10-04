@@ -6,22 +6,23 @@
 
 > **CREATE** stays off (`ADS_BOOST_CREATE_ENABLED` default `false`) until G7 PASS.  
 > **`R-PROBE-TOKEN` revoke** gates G7a real create only — not these slices.  
-> Prefer **small commits** (docs / backend / Flutter separate) on the one umbrella PR.
+> Prefer **small commits** (docs / backend / Flutter separate) on the one umbrella PR.  
+> **Docs freeze (owner Cap B, 2026-10-04):** after the freeze commit lands, no further dual-LLM docs absorbs unless Slice 1 implementation forces an ADR conflict.
 
 ---
 
 ## Slice 1 — Schema and DB guarantees
 
 - Prisma: `MetaAdAccount`, `PostBoost`, `PostBoostResolutionAudit`, idempotency record.
-- `PostBoost`: dual statuses, `lifetimeBudgetMinor`, `accountCurrencyAtCreate`, `promotionObjectId` + source, fingerprint, Meta IDs, `updatedAt` progress clock, **`occupies_slot`**, optional **`freedByAuditId`**.
+- Explicit `@map` for snake_case columns (`occupies_slot`, `freed_by_audit_id`, …).
+- `PostBoost`: dual statuses, money/fingerprint/Meta IDs, `updatedAt`, **`occupiesSlot`**, **`freedByAuditId`**.
 - Partial unique: `(post_id) WHERE occupies_slot`; one selected ad account per user.
-- CHECKs:
-  - `FAILED` ⇒ all Meta IDs NULL
-  - `NOT (FAILED AND occupies_slot)`
-  - `PENDING`/`CREATING` ⇒ `occupies_slot`
-  - `occupies_slot=false` ⇒ zero-ID `FAILED` **or** `freedByAuditId IS NOT NULL`
-- Audit: UPDATE/DELETE-rejecting trigger (or equivalent privilege revoke).
-- **Test first:** Postgres integration asserting indexes, all CHECKs, trigger; attempt to free a slot without proof must be rejected by the DB.
+- CHECKs: FAILED⇒null IDs; NOT (FAILED∧occupies); PENDING/CREATING⇒occupies; free only with zero-ID FAILED **or** `freedByAuditId`.
+- Composite FK: audit free-proof must reference an audit row for **this** `post_boost_id`.
+- Audit: `resolutionEvidenceRef` NOT NULL + non-empty CHECK; UPDATE/DELETE-rejecting trigger.
+- Trigger: reject `occupies_slot` false→true (no re-occupy).
+- FKs to `Post`/`User`: **`onDelete: Restrict`**; hard-delete of post/user with boosts refused (soft-delete/archive later).
+- **Test first:** Postgres integration for each invariant, including: free without proof; free with foreign boost’s audit id; re-occupy flip; parent delete with boost history.
 
 ## Slice 2 — Pure domain
 
@@ -71,7 +72,12 @@
 | Zero-ID definitive first reject (incl. first-create auth) | `FAILED`; `occupies_slot=false`; reauth hint when auth |
 | Mid-chain auth with persisted IDs | `CLEANUP_REQUIRED` + reauth hint |
 | Free slot without proof | DB CHECK rejects |
+| Free with another boost’s audit id | Composite FK / CHECK rejects |
+| Re-occupy (`occupies_slot` false→true) | Trigger rejects |
+| Hard-delete Post/User with boost history | Restrict; refuses cleanly |
 | `FAILED` + `occupies_slot=true` | DB CHECK rejects |
+| First-create timeout (no auth body) | `UNKNOWN`, not `FAILED` |
+| First-create auth body (190-class), zero IDs | `FAILED` + free |
 | Auto slot-free on `V-TERMINAL` | Audit + `freedByAuditId` + flag same transaction |
 | `UNMAPPED` | Occupies; no activation |
 | Preflight error map | All cases + unknown → `META_UNAVAILABLE` |

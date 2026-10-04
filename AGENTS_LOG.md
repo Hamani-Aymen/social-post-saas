@@ -23,12 +23,13 @@ Owner **G3 Accept** after OV-0a + P-TYPES + P-SPS-34.
 - Unclassified Meta error → `META_UNAVAILABLE` + log code/subcode/fbtrace_id; ledger notes preflight vs create-chain phase for shared codes (Claude)
 - Mid-chain User auth → `UNKNOWN`/`CLEANUP_REQUIRED` + reauth hint (not bare reauth); **`occupies_slot`** boolean for partial unique; impl plan [`docs/ai/SPS-81-c1-implementation-plan.md`](docs/ai/SPS-81-c1-implementation-plan.md)
 - Restored ledger Probe + Decision owner headers; first-create auth → `FAILED`+free; DB CHECKs on `occupies_slot` / `freedByAuditId` (ChatGPT+Claude)
+- **Cap B freeze absorb:** composite audit FK + evidenceRef; no re-occupy trigger; `onDelete: Restrict` + refuse hard-delete with boosts; definitive first-create auth = explicit Meta auth body (timeout → UNKNOWN); Prisma `@map` snake_case note
 
 ### Next
 
-- **Human:** Commit this absorb (header restore + DB CHECKs + first-create auth case)
-- **Human:** Revoke Explorer ads token this week if possible (G7a gate; ~1 min)
-- **Impl:** **Slice 1** next — Prisma/SQL + constraint integration tests
+- **Human:** Commit this **final docs freeze** absorb
+- **Human:** Revoke Explorer ads token this week if possible (G7a only)
+- **Impl:** Say **Slice 1** → Prisma + raw SQL + constraint tests (no more dual-LLM docs review unless ADR conflict)
 
 ---
 

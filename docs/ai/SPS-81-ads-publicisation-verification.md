@@ -206,4 +206,5 @@ Derive UI chip from `(provisioningStatus, deliveryStatus)`. Impossible pairs mar
 | 2026-10-04 | Preflight error map corrected: transport→`META_UNAVAILABLE`; rate→`META_RATE_LIMITED`; permission≠reauth | PASS |
 | 2026-10-04 | Unclassified Meta error → `META_UNAVAILABLE` + log; preflight vs create-chain error phase note | PASS |
 | 2026-10-04 | Mid-chain User auth → lifecycle+reauth hint; `occupies_slot` + impl plan doc | PASS |
+| 2026-10-04 | Cap-B freeze: composite audit FK; no re-occupy trigger; Restrict deletes; definitive=auth body | PASS |
 | — | Probe Explorer ads token revoked | NOT VERIFIED |
