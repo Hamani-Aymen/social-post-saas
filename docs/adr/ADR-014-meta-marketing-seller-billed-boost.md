@@ -98,12 +98,27 @@ Gate for boost create (P-PREMETA):
 1. `platformPostId` present and **expected id form** for type (friend-beta: feed `{pageId}_{postId}`; reject bare/unexpected forms with `POST_PLATFORM_ID_MISSING` — do not silently treat Graph video id as feed id; SPS-80).
 2. PostTarget published + type ∈ P-TYPES.
 3. Resolve **Page access token** from the stored Page-connection record (SPS-76). Missing / blank Page token → **`META_REAUTH_REQUIRED`** (not `META_POST_NOT_ELIGIBLE`).
-4. Page-token GET of promotion fields. OAuth / auth failures, expired or rejected Page token, or transport errors that prevent a successful field read → **`META_REAUTH_REQUIRED`**. Do **not** map these to `META_POST_NOT_ELIGIBLE` (that would tell the seller the post cannot be boosted when the connection is stale).
-5. After a **successful** read: require `is_published === true` **and** `is_eligible_for_promotion === true`. If `is_eligible_for_promotion === false` (or published false) → **`META_POST_NOT_ELIGIBLE`** / `POST_NOT_PUBLISHED` as appropriate.
+4. Page-token GET of promotion fields — map failures by **evidence**, not by “any failure”:
+   - Meta response explicitly indicates **invalid / expired / rejected token** (auth failure; e.g. OAuth error code **190** family when present) → **`META_REAUTH_REQUIRED`**
+   - **Permission / capability** denials that are not “token dead” (e.g. Graph `#10` style “needs permission/feature”) → **`META_PERMISSION_DENIED`**. If G7a proves the correct bucket is Page advertising authorization, use **`META_PAGE_ADVERTISING_NOT_AUTHORIZED`** instead — reconnect alone will not fix a missing Page role/task. Do **not** send these to reauth by default.
+   - **Rate limit** → **`META_RATE_LIMITED`**
+   - **Transport / timeout / DNS / connection reset / 5xx** with **no** auth-failure evidence → **`META_UNAVAILABLE`** (not reauth — Meta/network outage ≠ stale connection)
+5. After a **successful** read:
+   - `is_published === false` → **`POST_NOT_PUBLISHED`**
+   - `is_eligible_for_promotion === false` → **`META_POST_NOT_ELIGIBLE`**
+   - both true → continue preflight
 6. `allowed_advertising_objectives`: if **absent**, treat as **neither pass nor fail** — do **not** invent “all objectives allowed” and do **not** treat as ineligible. Objective selection still follows locked `V-OBJ` / G7a evidence when creating. If the field is **present**, apply `V-OBJ-MAP` (no string equality).
 7. `promotable_id` when present may inform `promotionObjectId`; never assert equality to Marketing creative field without G7a.
 
-Fake-adapter / unit: Page-token missing or OAuth failure → `META_REAUTH_REQUIRED`; successful read with `is_eligible_for_promotion=false` → `META_POST_NOT_ELIGIBLE`.
+Fake-adapter / unit (G6):
+
+- missing/blank Page token → `META_REAUTH_REQUIRED`
+- explicit token rejection / OAuth 190-class → `META_REAUTH_REQUIRED`
+- permission denial (#10-class) → `META_PERMISSION_DENIED` (or `META_PAGE_ADVERTISING_NOT_AUTHORIZED` when G7a locks that bucket)
+- transport / timeout / 5xx → `META_UNAVAILABLE`
+- rate limit → `META_RATE_LIMITED`
+- successful read + `is_eligible_for_promotion=false` → `META_POST_NOT_ELIGIBLE`
+- successful read + `is_published=false` → `POST_NOT_PUBLISHED`
 
 ### Promotion model
 
