@@ -17,11 +17,13 @@ Owner **G3 Accept** after OV-0a + P-TYPES + P-SPS-34.
 - ADR-014 → **Accepted** (2026-10-04)
 - Ledger G3 = **PASS**; probe OV-0a VERIFIED; P-TYPES text/multi-photo/video; P-SPS-34 local accept
 - Product docs + CHANGELOG updated
+- Post-Accept amend (Claude): Page-token eligibility + User Marketing; `allowed_advertising_objectives` absent = neither pass/fail; P-TYPES caveats; G7a R-G7a-PAGE-ADV (verify advertising authority — no invented Page-task name); probe token revoke pending owner
 
 ### Next
 
-- **Human:** Commit G3 Accept docs
-- **Impl (post-G3):** Prisma MetaAdAccount + PostBoost; MetaMarketingPort; OAuth ads scopes; boost APIs; Flutter CTA — CREATE default false until G7
+- **Human:** Commit this post-G3 ADR amend (does not reopen G3)
+- **Human:** **Revoke** Explorer manual ads User token / remove Dellali app from connected apps; tick ledger
+- **Impl planning:** Prisma + raw SQL (partial unique, FAILED CHECK, append-only audit) → `MetaMarketingPort` + fake adapter → CAS/stale/reconcile tests; CREATE default false; real create mapping waits for G7a
 - Fake-adapter CAS/stale/reconcile tests required at G6
 
 ---
@@ -48,9 +50,8 @@ Owner approved plan pack + decision owner: **Approve plan / start docs**; Aymen 
 
 ### Next
 
-- **Human:** Commit probe + P-TYPES + P-SPS-34 docs
-- **Human:** G3 Accept of ADR-014 after ticking remaining ADR checklist items (or say **G3 Accept** and we mark the written-contract ticks)
-- **No `src/`** until ADR-014 Accepted / G3
+- ~~Commit / G3 Accept / no src until Accepted~~ — **done 2026-10-04** (see session above)
+- Historical Step 0 complete; do not treat this Next block as current
 
 ---
 
