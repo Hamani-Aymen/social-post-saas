@@ -18,12 +18,13 @@ Owner **G3 Accept** after OV-0a + P-TYPES + P-SPS-34.
 - Ledger G3 = **PASS**; probe OV-0a VERIFIED; P-TYPES text/multi-photo/video; P-SPS-34 local accept
 - Product docs + CHANGELOG updated
 - Post-Accept amend (Claude): Page-token eligibility + User Marketing; `allowed_advertising_objectives` absent = neither pass/fail; P-TYPES caveats; G7a R-G7a-PAGE-ADV (verify advertising authority — no invented Page-task name); probe token revoke pending owner
+- Page-token auth failures → `META_REAUTH_REQUIRED` (not `META_POST_NOT_ELIGIBLE`); fake-adapter test required (Claude)
 
 ### Next
 
-- **Human:** Commit this post-G3 ADR amend (does not reopen G3)
-- **Human:** **Revoke** Explorer manual ads User token / remove Dellali app from connected apps; tick ledger
-- **Impl planning:** Prisma + raw SQL (partial unique, FAILED CHECK, append-only audit) → `MetaMarketingPort` + fake adapter → CAS/stale/reconcile tests; CREATE default false; real create mapping waits for G7a
+- **Human:** Commit Page-token error-mapping amend (this absorb)
+- **Human:** **Revoke** Explorer/Dellali connected-app for test user (invalidates Explorer + local `FacebookAuth`/Page tokens — reconnect after ads scopes). Keep `R-PROBE-TOKEN` NOT VERIFIED until done; hard precondition before G7a create
+- **Impl planning (after revoke confirm):** Prisma + raw SQL → `MetaMarketingPort` + fake → CAS/stale/reconcile + Page-token error mapping tests; CREATE default false; real create waits for G7a
 - Fake-adapter CAS/stale/reconcile tests required at G6
 
 ---

@@ -197,4 +197,5 @@ Meta / lifecycle: `META_VALIDATION_FAILED`, `META_PERMISSION_DENIED`, `META_RATE
 | 2026-10-04 | P-SPS-34 owner accept: plaintext + ads scopes OK for local friend-beta until SPS-34 | PASS |
 | 2026-10-04 | **G3 Accept** — ADR-014 Accepted; OV-0a + P-TYPES + P-SPS-34; `src/` unlocked (CREATE default false) | PASS |
 | 2026-10-04 | Post-G3 ADR amend: Page token eligibility + User Marketing; objectives absent = neither pass/fail; G7a R-G7a-PAGE-ADV | PASS |
+| 2026-10-04 | Page-token missing/OAuth → `META_REAUTH_REQUIRED`; eligible=false → `META_POST_NOT_ELIGIBLE` | PASS |
 | — | Probe Explorer ads token revoked | NOT VERIFIED |
