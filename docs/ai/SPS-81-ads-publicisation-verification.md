@@ -145,6 +145,17 @@ Derive UI chip from `(provisioningStatus, deliveryStatus)`. Impossible pairs mar
 
 ---
 
+## G7a risks (first create attempt)
+
+| Risk | Why | Pre-create check |
+|------|-----|------------------|
+| **R-G7a-PAGE-ADV** | User ads token got OAuth `#10` on post-node reads; Marketing create from an existing Page post may still require the user to have **advertising authority on that Page** (Meta “new Pages experience” / Page tasks — **not probed**; do not treat “Advertise” task name as verified). Linked: OV-9 | Before first real create: confirm test user can create/boost ads for Dellali 2 in Ads Manager / Business settings; record Page task evidence if Meta UI shows it |
+| Creative field mapping | `promotable_id` ≠ proven Marketing field | OV-0b / V-CREATIVE live create |
+| Objectives absent | Cannot use `allowed_advertising_objectives` as gate | Follow ADR: published+eligible only; V-OBJ locked until G7a |
+| Admin probe bias | OV-0a as Admin | OV-1 / G7b non-Admin eligibility repeat before enable CREATE |
+
+---
+
 ## Residuals (known)
 
 | ID | Residual |
@@ -158,6 +169,7 @@ Derive UI chip from `(provisioningStatus, deliveryStatus)`. Impossible pairs mar
 | R-FUNDED | Mitigated for friend-beta viability (OV-7 early PASS): sellers fund Meta themselves; Dellali may later keep a count only — no payment-method product work in C1 |
 | R-CAS-WINDOW | Flip can land between successful CAS and Meta HTTP call; name-tag reconcile compares configured/effective status |
 | R-RECONCILE-RO | Reconcile never activates; half-activated hierarchies → CLEANUP_REQUIRED/UNKNOWN only |
+| R-PROBE-TOKEN | Manual Explorer ads User token (Expires Never) — **owner must revoke**; ledger when done |
 
 ---
 
@@ -180,7 +192,9 @@ Meta / lifecycle: `META_VALIDATION_FAILED`, `META_PERMISSION_DENIED`, `META_RATE
 | 2026-10-01 | OV-5/§2 COMPLETE: Dellali app; Admin; Page Dellali 2 `1298…5478`; leave posts; ads token Expires Never | PASS |
 | 2026-10-01 | OV-0a matrix: text/photo/video eligible via Page token; objectives absent; User token #10 on post node; multi-photo pending owner | PARTIAL |
 | 2026-10-04 | OV-0a multi-photo M1: `…_122116403415411610` eligible; text+multi+video VERIFIED; objectives absent | PASS |
+| 2026-10-04 | OV-0a matrix filled (text + multi-photo + video) | PASS |
 | 2026-10-04 | P-TYPES owner lock: text, multi-photo, video (expand later via probe) | PASS |
 | 2026-10-04 | P-SPS-34 owner accept: plaintext + ads scopes OK for local friend-beta until SPS-34 | PASS |
 | 2026-10-04 | **G3 Accept** — ADR-014 Accepted; OV-0a + P-TYPES + P-SPS-34; `src/` unlocked (CREATE default false) | PASS |
-| 2026-10-04 | OV-0a matrix filled (text + multi-photo + video) | PASS |
+| 2026-10-04 | Post-G3 ADR amend: Page token eligibility + User Marketing; objectives absent = neither pass/fail; G7a R-G7a-PAGE-ADV | PASS |
+| — | Probe Explorer ads token revoked | NOT VERIFIED |

@@ -31,16 +31,16 @@
 | App role | **Admin** (not Tester — seller-like results may differ; record as caveat for G3) |
 | Test Page id (`pagePlatformId`) | `1298791169975478` |
 | Test Page name | **Dellali 2** (isolated / prior smoke Page — not friend-beta seller primary) |
-| Other Pages seen (not probe targets) | Dellali (`1288616400997209`); Emballge takwa (`111811731742729`) — **do not use** for this matrix |
 | Cleanup policy | **Leave on isolated test Page only** |
-| Manual ads token expiry (`expires_at`) | **Never** (Debugger after Extend; issued ~2026-10-01) |
+| Manual ads token expiry (`expires_at`) | Was **Never** (Debugger after Extend; issued ~2026-10-01) |
 | Data access expires | ~3 months (Debugger `data_access_expires_at` noted; not wall-clock token expiry) |
 | Token class | Manual probe token (Graph Explorer / Debugger — **not** `FacebookAuth`) |
 | Scopes confirmed | `pages_show_list`, `ads_management`, `ads_read`, `pages_messaging`, `pages_read_engagement`, `pages_manage_metadata`, `pages_manage_posts`, `public_profile` |
 | App secret handling | Read from local env at CLI only — never pasted into this file |
-| §2 status | **COMPLETE** (2026-10-01) |
+| Probe token disposition | **REVOKE NOW** — invalidate / remove Dellali app from test user connected apps after probe (non-expiring ads+pages token). Record done in ledger. G7a uses stored `FacebookAuth`, not this Explorer token |
+| §2 status | **COMPLETE** (2026-10-01); token revoke **PENDING owner** |
 
-> **Redaction:** Access token string never stored in this file. Owner confirmed scopes + Expires Never via Debugger paste (2026-10-01). Paging cursors from `/me/accounts` not retained.
+> **Redaction:** Access token string never stored in this file. Owner confirmed scopes + Expires Never via Debugger paste (2026-10-01). Other Page ids from `/me/accounts` not retained in this file.
 
 ---
 
@@ -114,7 +114,12 @@ If candidate A fails eligibility → candidate B same type, same Page/auth → c
 | photo (single) | **ELIGIBLE** (extra) | Smoke `…904409411610` — not required if multi is in P-TYPES |
 | video | **ELIGIBLE** | Feed `{page}_{post}` id eligible; objectives **absent** |
 
-**Token note (OV-5):** User ads token cannot read these post fields on new Pages experience (OAuth #10); **Page access token** can. Ads scopes still required for Marketing create later (OV-0b/G7a). App role was **Admin** (not Tester).
+**P-TYPES caveats (do not weaken lock):**
+
+- Probe App role was **Admin** — more permissive than typical friend-beta seller. Before `ADS_BOOST_CREATE_ENABLED=true`, **G7b / OV-1** must repeat eligibility GET with a **non-Admin** seller-like account.
+- Eligibility is **per post**; runtime preflight remains mandatory even for locked types.
+- Video ELIGIBLE used feed `{page}_{post}` form; SPS-80 may store bare video id — preflight rejects unexpected form (`POST_PLATFORM_ID_MISSING`) or normalizes only with proven mapping (G7b case).
+- `allowed_advertising_objectives` **absent** on all rows — see ADR eligibility amendment.
 
 **Creative mapping** (`promotionObjectId` → Marketing field): **NOT VERIFIED** (OV-0b → G7a). Do not assert `promotable_id == object_story_id`.
 
