@@ -135,8 +135,8 @@ This document is the **product track**: what we ship in each version so API and 
 
 **Goal:** Boost an existing published Facebook Page post via Marketing API; seller’s Meta ad account billed.
 
-- [ ] SCOPE / ADR-014 / OV-0a probe (docs Step 0)
-- [ ] ADR-014 Accepted (G3)
+- [x] SCOPE / ADR-014 / OV-0a probe (docs Step 0)
+- [x] ADR-014 Accepted (G3) — 2026-10-04
 - [ ] Backend MetaMarketingPort + boost APIs (`ADS_BOOST_CREATE_ENABLED` default false)
 - [ ] Flutter list/history Boost CTA + confirm sheet
 - [ ] G7a creative mapping + G7b smoke; enable create only on G7 PASS

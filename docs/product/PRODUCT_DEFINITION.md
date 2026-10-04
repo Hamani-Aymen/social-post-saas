@@ -72,7 +72,7 @@ Page (per product family) → post (video / multi-photo) → sponsor/boost
 | "I filmed one video; put it on FB, IG, and TikTok without opening three apps" | v1.0.1+ |
 | "I want all customer messages in one place" | No (v1.2+) |
 | "I want to boost my post but I have no Visa/USDT setup" | **C3** (proxy) — not C1; C1 needs seller Meta billing |
-| "I want to boost a published Page post from Dellali (seller pays Meta)" | **C1 / Package C** (SPS-81) — types pending OV-0a |
+| "I want to boost a published Page post from Dellali (seller pays Meta)" | **C1 / Package C** (SPS-81) — types: text, multi-photo, video |
 | "Buyers ask the same questions; I want a simple product page" | No (`ecommerce-store-api` later) |
 
 ---
@@ -129,7 +129,7 @@ PostPlanify, Postmixr — multi-platform scheduling and format adaptation. Usefu
 | A1 | + Instagram | v1.0.1 |
 | A2 | + TikTok | v1.0.2 |
 | B | Post + unified inbox | v1.2+ |
-| C1 | Seller-billed Marketing boost of existing Page posts | **Package C — SPS-81** (in progress; ADR-014 Proposed) |
+| C1 | Seller-billed Marketing boost of existing Page posts | **Package C — SPS-81** (ADR-014 **Accepted** 2026-10-04; impl next) |
 | C | Ads proxy (DZD/USDT → Meta boost) | **C3** — SPS-63 legal; not C1 |
 | D | Store lite + delivery info | Partner `ecommerce-store-api` later |
 

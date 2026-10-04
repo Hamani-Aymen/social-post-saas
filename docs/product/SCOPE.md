@@ -80,7 +80,7 @@ After SPS-76 friend-beta path, owner order is **C → B → A** (do not mix pack
 | **B** | [SPS-82](https://hamaniaymen123.atlassian.net/browse/SPS-82) | Dellali Facebook Login identity |
 | **A** | [SPS-83](https://hamaniaymen123.atlassian.net/browse/SPS-83) | Seller Facebook ops (multi-page UI, hub depth, disconnect) |
 
-**C1 (Package C friend-beta):** Seller boosts an **existing published** Page post via Meta Marketing API; billing on the **seller’s own** Meta ad account. **Not** DZD/USDT custody. ADR: [`ADR-014`](../adr/ADR-014-meta-marketing-seller-billed-boost.md) (Proposed). Probe: [`SPS-81-ov0-probe-evidence.md`](../ai/SPS-81-ov0-probe-evidence.md). **Supported post types = OV-0a VERIFIED only** (text / multi-photo / video claims pending probe).
+**C1 (Package C friend-beta):** Seller boosts an **existing published** Page post via Meta Marketing API; billing on the **seller’s own** Meta ad account. **Not** DZD/USDT custody. ADR: [`ADR-014`](../adr/ADR-014-meta-marketing-seller-billed-boost.md) (**Accepted** 2026-10-04). Probe: [`SPS-81-ov0-probe-evidence.md`](../ai/SPS-81-ov0-probe-evidence.md). **Supported post types (P-TYPES):** text, multi-photo, video (OV-0a VERIFIED; owner lock 2026-10-04). Expand later via new probe.
 
 ### Out of scope (v1.0)
 
