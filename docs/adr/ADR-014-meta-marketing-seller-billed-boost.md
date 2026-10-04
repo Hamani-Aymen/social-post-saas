@@ -223,11 +223,12 @@ READ Ad.effective_status (+ parents) → deliveryStatus
 
 | Case | Result |
 |------|--------|
-| **First** Marketing create call rejected for auth (definitive; **zero** Meta IDs persisted) | `FAILED`, `occupies_slot=false`, reauth hint; new idempotency key allowed on retry — **not** `UNKNOWN` |
+| **First** Marketing create call rejected for auth — **definitive** = Meta returned an **explicit auth-error response body** (e.g. OAuth **190** family); **zero** Meta IDs persisted | `FAILED`, `occupies_slot=false`, reauth hint; new idempotency key allowed on retry — **not** `UNKNOWN` |
+| Timeout / connection reset / transport with **no** auth-error body on first create | **not** definitive → `UNKNOWN` + reconcile + reauth hint |
 | Auth fails **after** ≥1 Meta ID persisted | `CLEANUP_REQUIRED`, occupies until audit/reconcile; reauth hint |
 | Auth / ambiguity after create may have succeeded remotely but **no** local Meta IDs yet (non-definitive) | `UNKNOWN` + reconcile; reauth hint — **not** bare preflight `META_REAUTH_REQUIRED` |
 
-Do **not** return a bare preflight-style `META_REAUTH_REQUIRED` that implies nothing was created when a `PostBoost` row already exists. Fake-adapter: first-create auth reject → `FAILED`+free; mid-chain auth with IDs → `CLEANUP_REQUIRED`+reauth hint.
+Do **not** return a bare preflight-style `META_REAUTH_REQUIRED` that implies nothing was created when a `PostBoost` row already exists. Fake-adapter: first-create auth reject → `FAILED`+free; mid-chain auth with IDs → `CLEANUP_REQUIRED`+reauth hint; first-create timeout → `UNKNOWN`.
 
 ### UNKNOWN reconciliation
 
@@ -257,11 +258,16 @@ Product `REJECTED` **occupies** until auto/manual non-delivery proof. C1 has no 
 
 - Raw SQL partial unique: `(post_id) WHERE occupies_slot`; one selected ad account per user.
 - Every status CAS maintains `occupies_slot`; slot-free + audit insert are one transaction; set `freedByAuditId` when audit-backed free.
+- Prisma: map camelCase ↔ snake_case **explicitly** (`occupiesSlot` → `occupies_slot`, `freedByAuditId` → `freed_by_audit_id`, etc.) — do not rely on naming convention alone.
 - CHECK: `FAILED` ⇒ all Meta object IDs NULL.
 - CHECK: `NOT (FAILED AND occupies_slot)`.
 - CHECK: `PENDING`/`CREATING` ⇒ `occupies_slot`.
 - CHECK: `occupies_slot=false` ⇒ zero-ID `FAILED` **or** non-null `freedByAuditId`.
+- **Audit ownership:** composite FK so the audit row belongs to **this** boost — e.g. unique `(id, post_boost_id)` on `PostBoostResolutionAudit` and FK `(freed_by_audit_id, id)` → that unique pair (or equivalent). A random audit id from another boost must not satisfy the free-proof CHECK.
+- **Audit evidence:** `resolutionEvidenceRef` **NOT NULL** with non-empty CHECK — empty audit rows cannot free a slot.
+- **No re-occupy:** trigger on `PostBoost` rejects any UPDATE that flips `occupies_slot` from `false` → `true` (P-REOCCUPY: freed hierarchy never reused; new boost = new row).
 - **`PostBoostResolutionAudit`**: append-only (DB trigger rejecting UPDATE/DELETE **or** revoke those privileges from app role); G6 asserts.
+- **Delete policy (append-only collision):** FKs from `PostBoost` → `Post` / `User` use **`onDelete: Restrict`** (not Cascade). Deleting a `Post` (or user) that has boost history is **refused** until an explicit soft-delete / archival product path exists. Integration test: cascade/hard-delete of parent must fail cleanly, not trip audit DELETE-reject as a mysterious error.
 
 ### Idempotency / kill switch / refresh
 
