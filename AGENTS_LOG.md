@@ -21,13 +21,13 @@ Owner **G3 Accept** after OV-0a + P-TYPES + P-SPS-34.
 - Page-token auth failures → `META_REAUTH_REQUIRED` (not `META_POST_NOT_ELIGIBLE`); fake-adapter test required (Claude)
 - **Corrected:** transport/5xx → `META_UNAVAILABLE`; rate → `META_RATE_LIMITED`; permission (#10-class) → `META_PERMISSION_DENIED` / G7a may refine to `META_PAGE_ADVERTISING_NOT_AUTHORIZED` — not reauth (ChatGPT+Claude)
 - Unclassified Meta error → `META_UNAVAILABLE` + log code/subcode/fbtrace_id; ledger notes preflight vs create-chain phase for shared codes (Claude)
+- Mid-chain User auth → `UNKNOWN`/`CLEANUP_REQUIRED` + reauth hint (not bare reauth); **`occupies_slot`** boolean for partial unique; impl plan [`docs/ai/SPS-81-c1-implementation-plan.md`](docs/ai/SPS-81-c1-implementation-plan.md)
 
 ### Next
 
-- **Human:** Commit unclassified-default + error-phase note (this absorb)
-- **Human:** Revoke Dellali on Apps and Websites when convenient — **gates G7a create**, not impl planning. Keep `R-PROBE-TOKEN` NOT VERIFIED until done
-- **After this commit:** request implementation plan (Prisma → port/fake → G6 tests)
-- Fake-adapter CAS/stale/reconcile + full Page-token error-map tests required at G6
+- **Human:** Commit this absorb (ADR mid-chain + occupies_slot + impl plan)
+- **Human:** Revoke when convenient (G7a only)
+- **Impl:** Start **Slice 1** (Prisma + raw SQL + Postgres constraint integration test) — say when to detail/draft schema
 
 ---
 
