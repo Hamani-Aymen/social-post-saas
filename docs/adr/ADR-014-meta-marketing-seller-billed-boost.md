@@ -65,8 +65,8 @@ Current Graph pin in-repo is **`v25.0`**. Marketing C1 retains that pin intentio
 | V-START | Account-TZ calendar days; start offset if past-start rejected | G7a |
 | V-FLAGS | Explicit targeting/placement (no “Meta defaults”) | G7a |
 | V-CREATIVE | Exact creative field for `promotionObjectId` | G7a — **not assumed** |
-| V-OBJ-MAP | `allowed_advertising_objectives` → C1 enums evidence table (no string equality) | OV-0a + G7a |
-| V-ELIG | Preflight fields on `v25.0` | OV-0a; runtime always |
+| V-OBJ-MAP | When present, `allowed_advertising_objectives` → C1 enums evidence table (no string equality). **OV-0a:** field was **absent** on all probed rows — see Tokens / eligibility amendment | OV-0a (absent) + G7a (if present) |
+| V-ELIG | Preflight on `v25.0`: gate = `is_published === true` **and** `is_eligible_for_promotion === true`; plus id-form + published PostTarget checks | OV-0a; runtime always |
 | V-TERMINAL | Ad (+ parents) statuses that auto-prove non-delivery for slot-free | G7b |
 | V-PRECEDENCE | Parent Campaign/Ad Set blocking states override Ad delivery mapping | G7a/G7b |
 
@@ -80,17 +80,34 @@ Current Graph pin in-repo is **`v25.0`**. Marketing C1 retains that pin intentio
 
 ### Tokens / OAuth
 
-- Marketing + eligibility: **user** long-lived token (`FacebookAuth` after G3 scope change). Page token alone insufficient.
-- Probe uses **manual** ads-class token (same Meta app); G7a proves FacebookAuth parity after scopes land.
+**Amendment 2026-10-04 (probe evidence — does not reopen G3):**
+
+| Call class | Token | Evidence |
+|------------|-------|----------|
+| Eligibility preflight (`getPostPromotionFields` / post-node GET) | **Page** access token | OV-0a: User ads token → OAuth `#10`; Page token returned fields |
+| Marketing create / configure / delivery reads | **User** long-lived ads-class token (`FacebookAuth` after scopes) | Prior Marketing contract; G7a proves parity |
+
+- Port / use-case layer must accept **both** token kinds (Page for eligibility; User for Marketing). Do **not** use Page token alone for Marketing create.
+- Probe used a **manual** ads-class User token (same Meta app); G7a proves `FacebookAuth` parity after scopes land.
 - Scopes add `ads_management` + `ads_read`; `business_management` OUT unless proven. Expired/missing → `META_REAUTH_REQUIRED`.
+
+### Eligibility preflight (runtime)
+
+Gate for boost create (P-PREMETA):
+
+1. `platformPostId` present and **expected id form** for type (friend-beta: feed `{pageId}_{postId}`; reject bare/unexpected forms with `POST_PLATFORM_ID_MISSING` — do not silently treat Graph video id as feed id; SPS-80).
+2. PostTarget published + type ∈ P-TYPES.
+3. `is_published === true` **and** `is_eligible_for_promotion === true` via Page-token GET.
+4. `allowed_advertising_objectives`: if **absent**, treat as **neither pass nor fail** — do **not** invent “all objectives allowed” and do **not** treat as ineligible. Objective selection still follows locked `V-OBJ` / G7a evidence when creating. If the field is **present**, apply `V-OBJ-MAP` (no string equality).
+5. `promotable_id` when present may inform `promotionObjectId`; never assert equality to Marketing creative field without G7a.
 
 ### Promotion model
 
 ```text
-platformPostId
-  → GET eligibility fields (v25.0)
+platformPostId (feed form)
+  → GET eligibility fields (v25.0) with **Page** token
   → promotionObjectId + promotionObjectSource (immutable for PostBoost)
-  → G7a proves Marketing creative encoding
+  → Marketing create with **User** ads token (G7a proves creative encoding)
 ```
 
 Never assert `promotable_id == object_story_id` without G7a.
