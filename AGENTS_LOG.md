@@ -8,6 +8,27 @@ Public note: entries are engineering evidence of plan → implement → review w
 
 ---
 
+## Session: 2026-12-04 — Gate 6 + public tip close-out
+
+### Goal
+
+Promote public tip to `main`, flip visibility, close recruiter follow-ups without rewriting history.
+
+### Done
+
+- Reconciled PR #9 bridge history into develop (#25); promoted develop → main (#24)
+- GitHub default branch → `main`; repository visibility → **public**
+- README Known gaps: removed stale “develop vs main lags” bullet (#26)
+- Deleted public `feature/SPS-81-…`; remote heads left: `main` + `develop`
+- Owner decision: **phi-api / crm-api history nicknames are harmless** — leave git history (no squash / no fresh repo)
+
+### Next
+
+- Optional: one-line email to Noémie with https://github.com/Hamani-Aymen/social-post-saas
+- Keep day-to-day work on feature → `develop`; merge to `main` when shipping public tip
+
+---
+
 ## Session: 2026-12-04 — Public-ready Gates 1–5 (develop)
 
 ### Goal
@@ -23,7 +44,7 @@ Public + hiring readiness on `develop` without concealing AI use: security finge
 
 ### Next
 
-- Human: commit (prefer one commit per gate), `verify:backend` + Flutter analyze/test, gitleaks, Gate 6 promote, visibility flip
+- Completed in Gate 6 close-out session (promote, public, README gap, history leave)
 
 ---
 
