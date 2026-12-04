@@ -47,14 +47,18 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:3000/api/v1
 
 Backend enables CORS when `APP_ENV` is not `production`.
 
-## Friend-test release APK
+## Release APK (HTTPS required)
+
+Release builds reject HTTP / LAN API URLs. Pass a public or tunneled HTTPS base:
 
 ```powershell
 cd frontend
-.\tool\build_release.ps1 -ApiBaseUrl "http://10.20.13.9:3000/api/v1"
+.\tool\build_release.ps1 -ApiBaseUrl "https://api.example.com/api/v1"
 # Include inbox simulate button for the receive-loop demo:
-.\tool\build_release.ps1 -IncludeSimulator -ApiBaseUrl "http://10.20.13.9:3000/api/v1"
+.\tool\build_release.ps1 -IncludeSimulator -ApiBaseUrl "https://api.example.com/api/v1"
 ```
+
+For local HTTP (emulator `10.0.2.2` or device LAN), use a **debug** build — cleartext is debug-only via `android/app/src/debug/`.
 
 Signing: copy `android/key.properties.example` → `android/key.properties`, create a keystore, **back it up outside git**. Without `key.properties`, release falls back to the debug keystore.
 
