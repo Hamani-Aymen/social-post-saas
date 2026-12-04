@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Public tip:** Repo is public; GitHub default branch is `main` (Gate 6 promote). README Known gaps no longer claims `main` lags `develop`. Historical `phi-api` / `crm-api` doc nicknames retained in old commits by owner choice (tip already scrubbed).
 - **Public hygiene:** Android cleartext + LAN defaults are debug-only; release APK requires HTTPS `API_BASE_URL`. Facebook adapter fixture uses synthetic Page id/name. Scrubbed employer-adjacent sibling project names from docs; kept public [ecommerce-store-api](https://github.com/raouf-b-dev/ecommerce-store-api) engineering credit. Cursor `mcp.json` and hooks state no longer tracked.
 - **SPS-41 / Graph:** After video poll `ready`, `platformPostId` is Meta feed `post_id` (fail closed if missing — never Graph video id). `ftyp` detection accepts allowlisted compatible brands. Env: strict digit `APP_PORT`; canonical `VIDEO_PUBLISH_ENABLED`; `FACEBOOK_ADAPTER` trim/lowercase; dotenv preload **main.ts only**.
 - **Tooling:** `npm run db:migrate:status|deploy|dev` in backend; README quickstart uses `db:migrate:deploy` (no auto-migrate on start).
