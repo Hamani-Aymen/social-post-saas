@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { PostMediaType as PrismaPostMediaType } from '@prisma/client';
 import { PrismaService } from 'database/prisma.service';
 import { Post, PostStatus } from '../domain/entities/post.entity';
+import { PostMedia } from '../domain/entities/post-media.entity';
 import { PostRepository } from '../domain/repositories/post.repository';
-import { PaginationParams } from 'common/types/pagination.types';
 
 @Injectable()
 export class PrismaPostRepository implements PostRepository {
@@ -25,6 +26,40 @@ export class PrismaPostRepository implements PostRepository {
         status: post.status,
         scheduledFor: post.scheduledFor,
       },
+    });
+  }
+
+  async saveWithMedia(post: Post, media: PostMedia[]): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.post.upsert({
+        where: { id: post.id },
+        create: {
+          id: post.id,
+          content: post.content,
+          status: post.status,
+          scheduledFor: post.scheduledFor,
+          userId: post.userId,
+          createdAt: post.createdAt,
+          updatedAt: post.updatedAt,
+        },
+        update: {
+          content: post.content,
+          status: post.status,
+          scheduledFor: post.scheduledFor,
+        },
+      });
+      if (media.length > 0) {
+        await tx.postMedia.createMany({
+          data: media.map((m) => ({
+            id: m.id,
+            postId: m.postId,
+            type: m.type as PrismaPostMediaType,
+            path: m.path,
+            sortOrder: m.sortOrder,
+            createdAt: m.createdAt,
+          })),
+        });
+      }
     });
   }
 
@@ -58,7 +93,8 @@ export class PrismaPostRepository implements PostRepository {
    */
   async findByUserId(
     userId: string,
-    { page, limit }: PaginationParams,
+    page: number,
+    limit: number,
   ): Promise<{ posts: Post[]; total: number }> {
     // Named variables make the intent unambiguous and mirror Prisma's own argument names.
     const skip = (page - 1) * limit;

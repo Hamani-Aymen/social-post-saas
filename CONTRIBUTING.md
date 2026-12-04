@@ -1,131 +1,54 @@
 ## Contributing to social-post-saas
 
-Thank you for investing in this project. This document defines how to contribute changes with a focus on **correctness, security, and long-term maintainability**.
+Thank you for investing in this project. Focus: **correctness, security, and long-term maintainability**.
+
+AI-assisted workflow (honest disclosure): [`docs/ai/AI_USAGE.md`](docs/ai/AI_USAGE.md) · agent rules: [`AGENTS.md`](AGENTS.md).
 
 ---
 
-## 1. For automated agents (MUST READ)
+## 1. Humans first
 
-If you are an AI assistant, bot, or any form of automation:
+1. Read [`README.md`](README.md) (what exists vs planned).
+2. Read [`docs/product/SCOPE.md`](docs/product/SCOPE.md) — MVP in/out.
+3. For deeper work: architecture + coding standards under `docs/`.
+4. Keep PRs **small and focused**.
+5. Before push on a feature branch: `npm run verify:backend` (and Flutter analyze/test if you touched `frontend/`).
 
-**You MUST do all of the following _before_ planning or making changes:**
+### External contributors
 
-1. Read `README.md`.
-2. Read `AGENTS.md`.
-3. Read the relevant sections of:
-   - `docs/architecture.md`
-   - `docs/coding-standards.md`
-   - `docs/backend-nestjs.md` (if touching the backend)
-   - `docs/frontend-flutter.md` (if touching the frontend)
-   - `docs/testing.md`
-4. Summarize (in your own words) how your planned changes:
-   - Respect the documented architecture and module boundaries.
-   - Follow the coding standards.
-   - Include or update appropriate tests and documentation.
-
-If you cannot follow or reconcile your proposal with these documents, **do not proceed** without updating the docs first and calling that out explicitly.
+Maintainers use Jira keys (`feature/SPS-19-short-description`, PR titles with `SPS-19`). If you do not have Jira access, use `feature/short-description` and still fill the PR template and pass CI.
 
 ---
 
-## 2. Branching and workflow
+## 2. Branching and PRs
 
-- **Default branch**: `main` (or as configured in the repo).
-- **Feature branches**:
-  - Use descriptive names, e.g. `feature/post-scheduling`, `fix/auth-refresh-tokens`.
-- **Branch cleanup**:
-  - Always delete old or unused branches both locally (`git branch -D <branch>`) and remotely (`git push origin --delete <branch>`) when they are no longer needed (e.g., after renaming a branch or merging a PR).
-- **Pull requests**:
-  - Keep them **small and focused**.
-  - Title must include the Jira key: `SP-24 feat(post): implement create post endpoint`.
-  - Fill out the PR template from `.github/pull_request_template.md`.
-  - Mention if the change is **backend**, **frontend**, or **both**.
+- Integration branch today: **`develop`** (promote to `main` is a separate maintainer step).
+- Fill [`.github/pull_request_template.md`](.github/pull_request_template.md).
+- Say whether the change is **backend**, **frontend**, or **both**.
+
+Maintainer Jira / Smart Commits / MCP setup: [`docs/operational/jira-integration.md`](docs/operational/jira-integration.md) and [`docs/operational/git-workflow.md`](docs/operational/git-workflow.md).
 
 ---
 
-## 3. Jira and project management
+## 3. For automated agents
 
-We use **Jira** for tracking work and automating our workflow:
+Agents **must** follow [`AGENTS.md`](AGENTS.md) before planning or editing: read scope, phase gates, architecture docs; keep tests and docs in sync; never run mutating git commands.
 
-- **Jira Issues** are the source of truth for all dev tasks.
-- **Smart Commits**: Update Jira issues directly from commit messages using `#comment`, `#time`, and `#transition`.
-- **VS Code Integration**: Use the **Atlassian for VS Code** extension to manage issues and branches directly.
-- **GitHub Integration**: Merging PRs will automatically transition Jira issues to **DONE**.
+Cursor commands live under [`.cursor/commands/`](.cursor/commands/). Local MCP config is **not** committed — copy [`.cursor/mcp.json.example`](.cursor/mcp.json.example) to `.cursor/mcp.json`.
 
 ---
 
-## 4. Pre-PR checklist
+## 4. Definition of done (short)
 
-Before opening a PR (humans and agents alike), ensure you have:
+- Behavior implemented and architecture boundaries respected
+- Tests for the risk you introduced
+- Docs / CHANGELOG `[Unreleased]` updated when non-trivial
+- No secrets committed
 
-1. **Read the docs**
-   - `README.md`
-   - `AGENTS.md`
-   - `docs/architecture.md`
-   - `docs/coding-standards.md`
-   - Feature-relevant docs under `docs/`.
-2. **Updated docs if needed**
-   - If you changed behavior, modules, or architecture, update the relevant doc(s).
-3. **Added or updated tests**
-   - Backend:
-     - Unit tests for new logic.
-     - Integration/E2E tests for critical flows where applicable.
-   - Frontend:
-     - Unit/widget tests for new behaviors or UI flows.
-4. **Ran quality checks**
-   - Backend (once tooling is present):
-     - `npm run lint`
-     - `npm test`
-   - Frontend:
-     - `flutter analyze`
-     - `flutter test`
-5. **Security and data checks**
-   - No secrets committed.
-   - No logging of sensitive data (tokens, passwords, full PII).
-   - Access control and authorization rules respected and/or extended correctly.
+Full gates: [`docs/ai/GOVERNANCE.md`](docs/ai/GOVERNANCE.md).
 
 ---
 
-## 5. Code review expectations
+## 5. Security
 
-Reviewers (human or automated) should:
-
-- Verify that the contributor followed the pre-PR checklist.
-- Check that code aligns with:
-  - `docs/coding-standards.md`
-  - `docs/backend-nestjs.md` / `docs/frontend-flutter.md`
-  - `docs/security.md`
-- Confirm that tests are:
-  - Present for new behavior.
-  - Meaningful and not brittle.
-  - Passing locally or in CI.
-- Ensure that **docs are updated** for any significant change.
-
----
-
-## 6. Adding new dependencies or patterns
-
-When introducing a new library, framework feature, or architectural pattern:
-
-1. Justify the change in the PR description.
-2. Add a brief section to the appropriate doc(s), for example:
-   - `docs/backend-nestjs.md` for backend dependencies and patterns.
-   - `docs/frontend-flutter.md` for frontend dependencies and patterns.
-   - `docs/architecture.md` for cross-cutting or structural changes.
-3. Add tests that demonstrate why the new tool is valuable and how it should be used.
-
-Avoid:
-
-- Adding overlapping or competing libraries without clear migration or deprecation plans.
-- Bypassing existing patterns in `common/`, `core/`, or shared modules without documentation.
-
----
-
-## 7. Communication
-
-In PR descriptions and comments:
-
-- Reference relevant docs sections.
-- Call out any trade-offs or deviations from existing patterns.
-- Be explicit about risks, performance implications, and security considerations.
-
-This project aims to be **predictable, well-documented, and safe to change**. Aligning contributions with these goals is as important as the code itself.
+Never commit `.env`, Meta tokens, or keystores. Report vulnerabilities per [`SECURITY.md`](SECURITY.md).

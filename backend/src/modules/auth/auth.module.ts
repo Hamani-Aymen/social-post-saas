@@ -6,6 +6,7 @@ import { UsersModule } from '../users/users.module';
 import { RegisterUseCase } from './application/use-cases/register.use-case';
 import { LoginUseCase } from './application/use-cases/login.use-case';
 import { AuthController } from './presentation/auth.controller';
+import { AuthJwtVerifier } from './infrastructure/auth-jwt-verifier';
 import { JwtStrategy } from './infrastructure/jwt.strategy';
 
 /**
@@ -34,7 +35,7 @@ import { JwtStrategy } from './infrastructure/jwt.strategy';
     }),
   ],
   controllers: [AuthController],
-  providers: [RegisterUseCase, LoginUseCase, JwtStrategy],
-  exports: [PassportModule, JwtModule],
+  providers: [RegisterUseCase, LoginUseCase, AuthJwtVerifier, JwtStrategy],
+  exports: [PassportModule, JwtModule, AuthJwtVerifier],
 })
 export class AuthModule {}

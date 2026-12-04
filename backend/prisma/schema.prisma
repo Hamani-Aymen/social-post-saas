@@ -1,6 +1,7 @@
 // Prisma schema — social-post-saas
 // Docs: https://pris.ly/d/prisma-schema
-// Phase 1: User + Post only. Do not add Redis, scheduling, or analytics tables yet.
+// v1 prototype: User, Post, PostTarget, Page, PostMedia, Conversation, Message.
+// Do not add Redis, BullMQ, or analytics tables yet (Phase 3 gate).
 
 generator client {
   provider = "prisma-client-js"
@@ -12,8 +13,6 @@ datasource db {
 
 // ---------------------------------------------------------------------------
 // User
-// Stores the identity of each person using the SaaS.
-// passwordHash — we NEVER store plain-text passwords. bcrypt is used to hash.
 // ---------------------------------------------------------------------------
 model User {
   id           String   @id @default(uuid())
@@ -22,13 +21,53 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  posts Post[] // one user -> many posts
+  posts         Post[]
+  pages         Page[]
+  facebookAuth  FacebookAuth?
+}
+
+// ---------------------------------------------------------------------------
+// FacebookAuth — long-lived user token from OAuth (solo/dev + production path)
+// ---------------------------------------------------------------------------
+model FacebookAuth {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  longLivedUserToken  String
+  expiresAt           DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Page — Facebook Page connected to a seller (one-to-many; v1.0 UI caps at 1)
+// ---------------------------------------------------------------------------
+model Page {
+  id             String     @id @default(uuid())
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platformPageId String
+  name           String
+  accessToken    String
+  status         PageStatus @default(CONNECTED)
+  connectedAt    DateTime   @default(now())
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  targets       PostTarget[]
+  conversations Conversation[]
+
+  @@unique([userId, platformPageId])
+  @@index([userId])
+}
+
+enum PageStatus {
+  CONNECTED
+  DISCONNECTED
 }
 
 // ---------------------------------------------------------------------------
 // Post
-// A piece of content the user wants to publish on a social platform.
-// Phase 1: status is draft only (no scheduling logic yet - that is Phase 3).
 // ---------------------------------------------------------------------------
 model Post {
   id           String     @id @default(uuid())
@@ -41,30 +80,10 @@ model Post {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  targets PostTarget[] // one post -> many platform targets
+  targets PostTarget[]
+  media   PostMedia[]
 
-  // Composite index for the paginated list query:
-  //   WHERE userId = ? ORDER BY createdAt DESC LIMIT n OFFSET k
-  // Without this, Postgres would do a full sequential scan + sort.
-  // With it, the planner uses a single B-tree index scan for both
-  // the filter and the ordering — significantly faster at scale.
-  // Phase 2 learning goal: understand *why* indexes exist before adding them.
-  // Source: https://www.postgresql.org/docs/current/indexes-multicolumn.html
   @@index([userId, createdAt(sort: Desc)])
-}
-
-model PostTarget {
-  id           String           @id @default(uuid())
-  platform     String           // e.g., 'twitter', 'facebook', 'linkedin'
-  status       PostTargetStatus @default(PENDING)
-  platformPostId String?        // ID of the post on the external platform
-  errorMessage String?          // Store error if publishing failed
-
-  postId       String
-  post         Post             @relation(fields: [postId], references: [id], onDelete: Cascade)
-
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
 }
 
 enum PostStatus {
@@ -73,9 +92,100 @@ enum PostStatus {
   PUBLISHED
 }
 
+// ---------------------------------------------------------------------------
+// PostMedia — photo or video attachments (photos XOR one video at publish)
+// ---------------------------------------------------------------------------
+model PostMedia {
+  id        String        @id @default(uuid())
+  postId    String
+  post      Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  type      PostMediaType @default(PHOTO)
+  path      String
+  sortOrder Int           @default(0)
+  createdAt DateTime      @default(now())
+
+  @@index([postId])
+}
+
+enum PostMediaType {
+  PHOTO
+  VIDEO
+}
+
+// ---------------------------------------------------------------------------
+// PostTarget — per-platform (and later per-page) publish attempt
+// ---------------------------------------------------------------------------
+model PostTarget {
+  id             String           @id @default(uuid())
+  platform       String
+  status         PostTargetStatus @default(PENDING)
+  platformPostId String?
+  errorMessage   String?
+
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  pageId String?
+  page   Page?   @relation(fields: [pageId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postId])
+  @@index([pageId])
+}
+
 enum PostTargetStatus {
   PENDING
   PUBLISHING
   PUBLISHED
   FAILED
+}
+
+// ---------------------------------------------------------------------------
+// Conversation — Messenger thread per Page + customer PSID
+// ---------------------------------------------------------------------------
+model Conversation {
+  id            String             @id @default(uuid())
+  pageId        String
+  page          Page               @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  customerPsid  String
+  customerName String
+  lastMessageAt DateTime           @default(now())
+  status        ConversationStatus @default(NEW)
+  unreadCount   Int                @default(0)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  messages Message[]
+
+  @@unique([pageId, customerPsid])
+  @@index([pageId, lastMessageAt(sort: Desc)])
+}
+
+enum ConversationStatus {
+  NEW
+  OPEN
+  ARCHIVED
+}
+
+// ---------------------------------------------------------------------------
+// Message — inbound (customer) or outbound (seller reply)
+// ---------------------------------------------------------------------------
+model Message {
+  id             String           @id @default(uuid())
+  conversationId String
+  conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  direction      MessageDirection
+  text           String
+  metaMessageId  String?          @unique
+  sentAt         DateTime         @default(now())
+  createdAt      DateTime         @default(now())
+
+  @@index([conversationId, sentAt])
+}
+
+enum MessageDirection {
+  IN
+  OUT
 }

@@ -1,163 +1,109 @@
-## social-post-saas
+# social-post-saas (Dellali)
 
-NestJS + Flutter SaaS for composing, scheduling, and publishing social media posts, backed by PostgreSQL and Redis.
+NestJS + Flutter app for **Algerian e-commerce sellers**: publish to a **Facebook Page** and handle Messenger inbox from one Android app.
 
-This repository is intentionally designed to follow **high-end engineering practices** for architecture, testing, security, performance, and worker reliability.
+**Stack:** NestJS · TypeScript · Prisma · PostgreSQL · Flutter (Bloc) · Meta Graph API
 
----
+<p>
+  <a href="https://github.com/Hamani-Aymen/social-post-saas/actions/workflows/pr-checks.yml"><img src="https://github.com/Hamani-Aymen/social-post-saas/actions/workflows/pr-checks.yml/badge.svg" alt="PR Checks"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License"></a>
+</p>
 
-## Key features (target architecture)
-
-### Architecture & design
-
-- **Domain-Driven Design (DDD)** with clear boundaries between:
-  - Domain (entities, value objects, domain services)
-  - Application (use cases, orchestrating domain logic)
-  - Infrastructure (PostgreSQL, Redis, external APIs, workers)
-  - Presentation (NestJS controllers, background job handlers)
-- **Hexagonal / Ports & Adapters**:
-  - Domain and application code depend on abstractions, not concrete tools.
-  - Infrastructure (e.g., Postgres repositories, Redis caches, BullMQ workers) plug in via adapters.
-- **Clean Architecture principles**:
-  - Core business logic independent from frameworks.
-  - Frameworks (NestJS, BullMQ, TypeORM/ORM, Redis client) are delivery details.
-- **Result pattern** (planned):
-  - Type-safe success/error handling across the application layer.
-  - Consistent error mapping at the HTTP boundary.
-
-### Technology stack
-
-- **Backend**: NestJS (TypeScript) with modular, DDD-friendly structure.
-- **Database**: PostgreSQL as the system of record, with migrations.
-- **Cache / workers**: Redis + BullMQ for:
-  - Background jobs (e.g., publishing, recovery scans).
-  - Idempotency and distributed locking for critical flows.
-- **Frontend**: Flutter app (mobile-first, web-capable).
-- **Tooling**:
-  - ESLint + Prettier, Husky pre-commit hooks for backend.
-  - Dart analyzer and formatter for frontend.
-  - Jest for backend tests, Flutter test suite for frontend.
-
-### Quality assurance
-
-- Jest-based unit, integration, and E2E tests for backend.
-- Flutter unit, widget, and integration tests for key user flows.
-- Documentation-driven development:
-  - Architecture, coding standards, testing, and security captured in `docs/`.
-  - Agents and contributors must align changes with documentation.
-
-### Advanced engineering focus
-
-- **Strict idempotency** for worker flows (e.g., scheduled publishing) using Redis and job metadata.
-- Background **recovery scanners** to detect and compensate failed or stuck jobs.
-- Clear separation between:
-  - Commands (state-changing operations, often via jobs).
-  - Queries (fast, read-optimized access, potentially using caching).
-
-### Security & best practices
-
-- JWT-based or equivalent authentication (documented in `docs/security.md`).
-- Input validation via DTOs and Nest validation pipes.
-- Strong environment configuration and secret handling.
-- Rate limiting and safe defaults for HTTP security headers.
-
-### Engineering & DevOps (direction)
-
-- GitHub Issues + Projects + Labels as lightweight project management.
-- Husky + lint-staged (documented in `docs/coding-standards.md`) to keep backend commits clean.
-- CI-ready structure (tests, linting, and coverage scripts are defined for backend once dependencies are installed).
+**Scope:** [`docs/product/SCOPE.md`](docs/product/SCOPE.md) · **Roadmap:** [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md)
 
 ---
 
-## Stack overview
+## Quick start
 
-- **Backend**: NestJS (TypeScript), modular architecture
-- **Frontend**: Flutter (mobile-first, web-capable)
-- **Database**: PostgreSQL
-- **Cache / async**: Redis (caching, rate limiting, later queues)
+### Backend
 
-High-level data flow:
+```bash
+cd backend
+cp .env.example .env   # set APP_PORT, DATABASE_URL, JWT_SECRET, JWT_ACCESS_EXPIRATION
+npm ci
+npx prisma generate
+npm run db:migrate:deploy   # Postgres must be up
+npm run start:dev
+```
+
+API: `http://localhost:3000/api/v1` · Swagger: `http://localhost:3000/api/docs`
+
+### Android (emulator)
+
+```bash
+cd frontend
+flutter pub get
+flutter run   # default API_BASE_URL=http://10.0.2.2:3000/api/v1
+```
+
+### Verify
+
+```bash
+npm run verify:backend          # from repo root
+cd frontend && flutter analyze && flutter test
+```
+
+Release APK requires HTTPS — see [`frontend/README.md`](frontend/README.md).
+
+---
+
+## Implemented vs planned
+
+| Area | Status |
+| ---- | ------ |
+| Auth (JWT register/login) | Implemented |
+| Posts CRUD + Facebook photo / video publish | Implemented (prototype; Meta App Review path separate) |
+| Facebook Login OAuth + Page connect + Messenger webhook/inbox | Implemented (dev / tester path) |
+| Flutter Android app (FR/AR/EN) | Implemented |
+| PR CI (`validate:all` + Flutter analyze/test) | Implemented |
+| Redis / BullMQ / scheduled publish | **Not started** — learning Phase 3 / product v1.1 |
+| Instagram / TikTok | Planned v1.0.1 / v1.0.2 |
+| Public hosted demo | Not available — run locally |
+| Catalog / checkout product link | Idea only — not wired |
+
+## Known gaps
+
+- Default GitHub branch may still be `develop` while `main` lags — promote before relying on `main` as the public tip.
+- Meta production traffic needs App Review / Business Verification beyond Development access.
+- Release Android builds must pass `--dart-define=API_BASE_URL=https://…` (HTTP cleartext is debug-only).
+- No multi-instance / S3 media story yet (tracked separately).
+
+---
+
+## Architecture (short)
+
+Hexagonal Nest modules (`domain` / `application` / `infrastructure` / `presentation`), `Result` + `AppError` (ADR-002), Meta Graph via `GraphHttpClient` (ADR-012), Flutter Bloc (ADR-004).
+
+Key decisions: [`docs/adr/`](docs/adr/) · architecture notes: [`docs/learning/architecture.md`](docs/learning/architecture.md)
+
+Engineering patterns (hexagonal / DDD Nest) were studied from the public [ecommerce-store-api](https://github.com/raouf-b-dev/ecommerce-store-api) reference — **not** a dependency of this repo.
 
 ```mermaid
 flowchart LR
-  user[User] --> flutter[FlutterApp]
-  flutter --> api[BackendAPI(NestJS)]
+  user[Seller] --> flutter[FlutterAndroid]
+  flutter --> api[NestAPI]
   api --> pg[PostgreSQL]
-  api --> redis[Redis]
-  api --> ext[ExternalAPIs (social platforms)]
-  redis <--> jobs[BackgroundWorkers]
+  api --> meta[MetaGraph]
 ```
 
 ---
 
-## Repository layout
+## How this is built
 
-Planned structure (will evolve as the product grows):
+Developed with **AI coding agents (Cursor)** under a docs-first **plan → approve → implement → review** loop. Humans own product and architecture decisions, approval, review, and all git commits. Agents draft code and docs; CI and `npm run verify:backend` catch many mistakes. Agents can be wrong — see the Graph photo postmortem under [`docs/operational/incidents/`](docs/operational/incidents/).
 
-- `backend/` – NestJS application, database migrations, backend tests
-- `frontend/` – Flutter application, UI, domain logic, frontend tests
-- `docs/` – Architecture, coding standards, testing, security, performance
-  - `docs/learning-roadmap.md` – **8-week phased learning plan and phase gates** (mandatory read)
-- `CHANGELOG.md` – Tracks project versioning and history.
-- `AGENTS_LOG.md` – Tracks AI agent interactions, decisions, and session context.
-- `AGENTS.md` – Mandatory pre-flight checklist for AI assistants and bots.
-- `README.md` – You are here
-- `CONTRIBUTING.md` – How to work on this project
-- `AGENTS.md` – **Mandatory guide for AI assistants and automation**
-
----
-
-## For humans and AI assistants (READ FIRST)
-
-**Any human contributor _or_ automated agent MUST read the following _before_ planning or editing anything in this repository:**
-
-1. `AGENTS.md`
-2. `docs/learning-roadmap.md` ← **read this second** — defines the active phase and what is in/out of scope
-3. `docs/architecture.md`
-4. `docs/coding-standards.md`
-5. `docs/backend-nestjs.md` and/or `docs/frontend-flutter.md` (depending on what you touch)
-6. `docs/testing.md`
-
-If you cannot follow these documents, **do not make changes**.
-
-When you propose a plan or submit a change, you should be able to explicitly state:
-
-- Which of the above docs you read.
-- Which sections apply to your change.
-- How your change keeps backend, frontend, tests, and docs in sync.
-
----
-
-## Quickstart (placeholder)
-
-Until the actual app code and tooling are added, this section outlines the intended direction.
-
-- Backend (NestJS)
-  - `cd backend`
-  - Install dependencies, configure environment (`.env.development`), run migrations, then `npm run start:dev`.
-- Frontend (Flutter)
-  - `cd frontend`
-  - `flutter pub get`, configure environment, then `flutter run`.
-
-Exact commands, environment variables, and scripts will be documented in:
-
-- `docs/backend-nestjs.md`
-- `docs/frontend-flutter.md`
-- `docs/testing.md`
+Details: [`docs/ai/AI_USAGE.md`](docs/ai/AI_USAGE.md) · [`AGENTS.md`](AGENTS.md)
 
 ---
 
 ## Contributing
 
-See `CONTRIBUTING.md` for:
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Maintainers use Jira `SPS-XX` branches; external contributors may use `feature/short-description` and must still pass PR checks.
 
-- Branching model and review expectations
-- Required tests and linters to run before pushing
-- Documentation requirements for new features or architectural changes
+## Security
 
----
+See [`SECURITY.md`](SECURITY.md). Never commit `backend/.env` or Meta tokens.
 
 ## License
 
-License information will be added before the project is made public.
-
+[MIT](LICENSE) © Hamani Aymen

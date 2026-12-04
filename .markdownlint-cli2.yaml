@@ -1,0 +1,9 @@
+globs:
+  - "docs/**/*.md"
+  - "*.md"
+  - ".github/**/*.md"
+  - ".cursor/**/*.md"
+  - "frontend/README.md"
+ignores:
+  - "**/node_modules/**"
+  - "**/backend/node_modules/**"

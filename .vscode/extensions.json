@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "GitHub.vscode-pull-request-github",
+    "atlassian.atlascode",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "editorconfig.editorconfig"
+  ]
+}

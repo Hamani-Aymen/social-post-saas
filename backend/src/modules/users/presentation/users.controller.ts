@@ -1,4 +1,5 @@
 import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
+import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { FindUserByIdUseCase } from '../application/use-cases/find-user-by-id.use-case';
 import { UserResponseDto } from './dto/user-response.dto';
 
@@ -12,11 +13,15 @@ import { UserResponseDto } from './dto/user-response.dto';
  * - This shows how modules can interact: Auth orchestrates registration,
  *   but Users owns the domain model.
  */
+@ApiTags('users')
 @Controller({ path: 'users', version: '1' })
 export class UsersController {
   constructor(private readonly findUserById: FindUserByIdUseCase) {}
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get a user by id' })
+  @ApiOkResponse({ type: UserResponseDto })
+  @ApiNotFoundResponse({ description: 'User not found.' })
   async getUser(@Param('id') id: string): Promise<UserResponseDto> {
     const result = await this.findUserById.execute({ id });
 

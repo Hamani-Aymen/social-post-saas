@@ -9,6 +9,7 @@ logs/
 # Env files (backend-specific)
 .env
 .env.*
+!.env.example
 
 # OS / editor
 .DS_Store

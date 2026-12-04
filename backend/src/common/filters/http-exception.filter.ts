@@ -41,10 +41,22 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const status =
       exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
 
+    const exceptionResponse = exception instanceof HttpException ? exception.getResponse() : null;
+
     const message =
       exception instanceof HttpException
-        ? ((exception.getResponse() as { message?: string }).message ?? exception.message)
+        ? typeof exceptionResponse === 'string'
+          ? exceptionResponse
+          : ((exceptionResponse as { message?: string | string[] })?.message ?? exception.message)
         : 'Internal server error';
+
+    const code =
+      typeof exceptionResponse === 'object' &&
+      exceptionResponse !== null &&
+      'code' in exceptionResponse &&
+      typeof (exceptionResponse as { code: unknown }).code === 'string'
+        ? (exceptionResponse as { code: string }).code
+        : undefined;
 
     // Log full error server-side (stack trace) — never send to client.
     this.logger.error(
@@ -56,6 +68,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       statusCode: status,
       error: HttpStatus[status] ?? 'Unknown',
       message,
+      ...(code ? { code } : {}),
       path: request.url,
       timestamp: new Date().toISOString(),
     });

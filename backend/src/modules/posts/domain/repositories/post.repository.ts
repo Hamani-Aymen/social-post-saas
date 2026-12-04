@@ -1,5 +1,5 @@
 import { Post } from '../entities/post.entity';
-import { PaginationParams } from 'common/types/pagination.types';
+import { PostMedia } from '../entities/post-media.entity';
 
 /**
  * Domain repository interface for Post persistence.
@@ -16,6 +16,10 @@ import { PaginationParams } from 'common/types/pagination.types';
  */
 export interface PostRepository {
   save(post: Post): Promise<void>;
+
+  /** Persist post and media in one atomic unit (or fail entirely). */
+  saveWithMedia(post: Post, media: PostMedia[]): Promise<void>;
+
   findById(id: string): Promise<Post | null>;
 
   /**
@@ -27,11 +31,13 @@ export interface PostRepository {
    * not here. That way this interface stays stable even if the meta shape evolves.
    *
    * @param userId  - Owner of the posts.
-   * @param pagination - Page number (1-indexed) and per-page limit.
+   * @param page    - 1-indexed page number.
+   * @param limit   - Items per page.
    */
   findByUserId(
     userId: string,
-    pagination: PaginationParams,
+    page: number,
+    limit: number,
   ): Promise<{ posts: Post[]; total: number }>;
 
   /**
