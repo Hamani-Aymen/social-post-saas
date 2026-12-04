@@ -60,6 +60,6 @@ SPS-41 video remains **single-instance bounded rollout; not horizontally scalabl
 
 ## References
 
-- [`docs/ai/postmortem-2026-08-graph-photo-324.md`](../ai/postmortem-2026-08-graph-photo-324.md)
+- [`docs/operational/incidents/postmortem-2026-08-graph-photo-324.md`](../operational/incidents/postmortem-2026-08-graph-photo-324.md)
 - [`docs/reference/resilience.md`](../reference/resilience.md)
 - [`backend/src/common/http/graph-http.client.ts`](../../backend/src/common/http/graph-http.client.ts)

@@ -4,6 +4,27 @@
 
 This log tracks interactions between users and AI agents (assistants) to maintain context and continuity across sessions.
 
+Public note: entries are engineering evidence of plan → implement → review with AI assist. Device serials, LAN IPs, and Meta probe identifiers are redacted. See [`docs/ai/AI_USAGE.md`](docs/ai/AI_USAGE.md).
+
+---
+
+## Session: 2026-12-04 — Public-ready Gates 1–5 (develop)
+
+### Goal
+
+Public + hiring readiness on `develop` without concealing AI use: security fingerprints, sister-name scrub, AI surface hygiene, README/OSS (LICENSE + SECURITY only), stop before `main` promote.
+
+### Done
+
+- Debug-only Android cleartext; release HTTPS gate in `ApiConfig` + `build_release.ps1`
+- Synthetic Facebook Page fixture; docs scrub of employer-adjacent names; ecommerce-store-api public credit kept
+- `AI_USAGE.md`, postmortem → incidents, LICENSE/SECURITY, hiring README, CONTRIBUTING reorder
+- Untracked `.cursor/mcp.json` + hooks state
+
+### Next
+
+- Human: commit (prefer one commit per gate), `verify:backend` + Flutter analyze/test, gitleaks, Gate 6 promote, visibility flip
+
 ---
 
 ## Session: 2026-09-30 — CodeRabbit SPS-76 review absorb
@@ -497,7 +518,7 @@ Close Step 0 for W1-6 auto `subscribed_apps` on Page connect: record owner R1/R5
 - Owner **acked R5** (read-only reconcile does not persist fresh Page token) with future direction: **best-practice reconnect/refresh UX** (follow-up ticket; not silent mutate in SPS-42)
 - Wrote [`docs/ai/SPS-42-w1-6-subscribed-apps-verification.md`](docs/ai/SPS-42-w1-6-subscribed-apps-verification.md) (contract only; P2002≠R1; probe template)
 - Doc deltas: `integrations.md`, ADR-010, runbook, meta-api process, app-review script, `technical-debt.md` R1/R5
-- Owner Meta probe **PASS** 2026-08-09: POST×2 `{"success":true}`; GET listed Dellali app with `subscribed_fields=["messages"]` (App ID match YES)
+- Owner Meta probe **PASS** 2026-08-09: Graph `subscribed_apps` POST success; GET listed the app with `subscribed_fields=["messages"]` (App ID matched local env — details redacted)
 
 ### Next
 
@@ -553,7 +574,7 @@ Ship scoped Meta Graph HTTP client: no `setGlobalDispatcher`, July 22 multipart,
 
 ### Done
 
-- ADR-012 + postmortem `docs/ai/postmortem-2026-08-graph-photo-324.md`
+- ADR-012 + postmortem `docs/operational/incidents/postmortem-2026-08-graph-photo-324.md`
 - `GraphHttpClient` (`common/http/graph-http.client.ts`): owned Agent 60s connect, AbortSignal profiles, in-flight shutdown, multipart builder; wired into RealFacebookAdapter + OAuth callback
 - Wire multipart contract tests; dep-cruise `no-undici-outside-graph-http-client`
 - resilience.md, CONTRIBUTING Graph gate, SPS-41 verification banner
@@ -885,7 +906,7 @@ Stop running ngrok in a separate terminal every time the API starts for Meta OAu
 - Added `backend/scripts/start-dev-with-tunnel.js` and `npm run start:dev:tunnel`
 - Domain from `NGROK_DOMAIN` or hostname of `FACEBOOK_OAUTH_REDIRECT_URI`
 - Expanded `backend/.env.example` on disk (was gitignored by `backend/.gitignore` `.env.*` until prototype merge cleanup un-ignored it); updated messenger OAuth runbook + Meta operating process
-- Cleartext LAN allowlist: `172.16.2.61` for current Wi‑Fi friend-test IP
+- Cleartext LAN allowlist: device LAN IP for friend-test (redacted for public tree)
 
 ### Note
 
@@ -895,7 +916,7 @@ Stop running ngrok in a separate terminal every time the API starts for Meta OAu
 ### Verify
 
 - With ngrok installed: `cd backend && npm run start:dev:tunnel` → Nest on :3000 + https://$NGROK_DOMAIN
-- Flutter: `flutter run -d BIBAAYXW5DAY7XGY --dart-define=API_BASE_URL=http://172.16.2.61:3000/api/v1`
+- Flutter: `flutter run` on physical device with `--dart-define=API_BASE_URL=http://<lan-ip>:3000/api/v1` (device id / LAN redacted)
 
 ---
 
@@ -1132,7 +1153,7 @@ Implemented full v0.2 path on `feature/SPS-9-apk-demo-auth-posts-crud-end-to-end
 
 ### Key Context for Future Agents
 
-- **Register flow**: `RegisterUseCase` chains register → login; partial failure → *"Account created — please log in"*
+- **Register flow**: `RegisterUseCase` chains register → login; partial failure → _"Account created — please log in"_
 - **Cold launch**: `await setupServiceLocator()` resolves session via `/auth/me` before `runApp`; offline = clear token (v0.2 accepted limitation)
 - **api_client**: hand-maintained until Java or build_runner codegen works; keep in sync with `openapi.json`
 - **APK exit criteria**: implementation done; owner runs manual script in verification doc
@@ -1392,7 +1413,7 @@ Tightened MVP to **Facebook Page video post only** (v1.0); Instagram/TikTok → 
 
 ### Summary
 
-Product definition workshop: owner vision documented (Algeria e-commerce sellers, centralized multi-platform posting). MVP wedge **A (post only)** locked — one video to Facebook, Instagram, TikTok. Hard **no-assumption** rule in `SCOPE.md`. Neutralized LinkedIn/wrong v1 assumptions across product docs, ADRs, features, reference, learning, governance. ADR-001 superseded. Sister repo `c:\dev\ecommerce-store-api` noted for future integration (not MVP).
+Product definition workshop: owner vision documented (Algeria e-commerce sellers, centralized multi-platform posting). MVP wedge **A (post only)** locked — one video to Facebook, Instagram, TikTok. Hard **no-assumption** rule in `SCOPE.md`. Neutralized LinkedIn/wrong v1 assumptions across product docs, ADRs, features, reference, learning, governance. ADR-001 superseded. Public Nest reference ecommerce-store-api noted as engineering patterns only (not MVP integration).
 
 ### Changes Made
 
@@ -1406,7 +1427,7 @@ Product definition workshop: owner vision documented (Algeria e-commerce sellers
 - **Read `SCOPE.md` first** — no product assumptions without owner update.
 - **MVP v1.0**: sync publish video to Facebook + Instagram + TikTok; no inbox, no ads proxy, no AI.
 - **Stashed LinkedIn code**: discardable spike; rewrite integrations on later branch.
-- **ecommerce-store-api**: `c:\dev\ecommerce-store-api` — future catalog/orders; not MVP.
+- **ecommerce-store-api**: public GitHub engineering reference — catalog/orders product idea later; not MVP.
 - **No git operations** from agents (user handles all staging/commits).
 
 ---
