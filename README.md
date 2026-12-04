@@ -63,7 +63,6 @@ Release APK requires HTTPS — see [`frontend/README.md`](frontend/README.md).
 
 ## Known gaps
 
-- Default GitHub branch may still be `develop` while `main` lags — promote before relying on `main` as the public tip.
 - Meta production traffic needs App Review / Business Verification beyond Development access.
 - Release Android builds must pass `--dart-define=API_BASE_URL=https://…` (HTTP cleartext is debug-only).
 - No multi-instance / S3 media story yet (tracked separately).
