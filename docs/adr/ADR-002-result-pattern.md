@@ -8,7 +8,7 @@
 
 ## Context
 
-Use cases returned `Result` via lightweight `ok`/`err` helpers and raw `Error`, forcing controllers to match `error.message` strings (fragile). Docs in `coding-standards.md` already described a richer pattern aligned with phi-api ADR-009.
+Use cases returned `Result` via lightweight `ok`/`err` helpers and raw `Error`, forcing controllers to match `error.message` strings (fragile). Docs in `coding-standards.md` already described a richer `AppError` + operational-flag pattern used in mature Nest codebases.
 
 ## Decision
 
@@ -37,4 +37,3 @@ Use cases returned `Result` via lightweight `ok`/`err` helpers and raw `Error`, 
 ## References
 
 - [`docs/learning/error-handling.md`](../learning/error-handling.md)
-- phi-api `ADR-009` (sibling repo)

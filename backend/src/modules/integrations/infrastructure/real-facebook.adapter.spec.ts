@@ -60,16 +60,16 @@ describe('RealFacebookAdapter', () => {
     const pages = await adapter(
       http,
       mockConfig({
-        FACEBOOK_PAGE_ID: '1288616400997209',
+        FACEBOOK_PAGE_ID: '1234567890123456',
         FACEBOOK_PAGE_ACCESS_TOKEN: 'page-token',
-        FACEBOOK_PAGE_NAME: 'Dellali',
+        FACEBOOK_PAGE_NAME: 'Test Shop Page',
       }),
     ).listAvailablePages();
 
     expect(pages).toEqual([
       {
-        platformPageId: '1288616400997209',
-        name: 'Dellali',
+        platformPageId: '1234567890123456',
+        name: 'Test Shop Page',
         accessToken: 'page-token',
       },
     ]);
@@ -178,7 +178,7 @@ describe('RealFacebookAdapter', () => {
 
   it('publishPost posts text-only feed via postForm', async () => {
     const http = mockGraphHttp();
-    http.postForm.mockResolvedValue(okJson({ id: '1288616400997209_99' }));
+    http.postForm.mockResolvedValue(okJson({ id: '1234567890123456_99' }));
 
     const result = await adapter(http).publishPost({
       pageAccessToken: 'page-token',
@@ -186,7 +186,7 @@ describe('RealFacebookAdapter', () => {
       photoPaths: [],
     });
 
-    expect(result.platformPostId).toBe('1288616400997209_99');
+    expect(result.platformPostId).toBe('1234567890123456_99');
     expect(http.postForm).toHaveBeenCalledWith(
       expect.stringContaining('/me/feed'),
       expect.objectContaining({ message: 'Hello', access_token: 'page-token' }),
@@ -269,7 +269,7 @@ describe('RealFacebookAdapter', () => {
     http.postMultipart.mockResolvedValue(okJson({ start_offset: fileSize, end_offset: fileSize }));
     http.get
       .mockResolvedValueOnce(okJson({ status: { video_status: 'ready' } }))
-      .mockResolvedValueOnce(okJson({ post_id: '1288616400997209_99' }));
+      .mockResolvedValueOnce(okJson({ post_id: '1234567890123456_99' }));
 
     const result = await adapter(http).publishPost({
       pageAccessToken: 'page-token',
@@ -278,7 +278,7 @@ describe('RealFacebookAdapter', () => {
       videoPath: 'uploads/11111111-1111-1111-1111-111111111111.mp4',
     });
 
-    expect(result.platformPostId).toBe('1288616400997209_99');
+    expect(result.platformPostId).toBe('1234567890123456_99');
     expect(result.platformPostId).not.toBe('vid-1');
     expect(http.postForm).toHaveBeenCalled();
     expect(http.postMultipart).toHaveBeenCalledWith(

@@ -159,7 +159,7 @@
 | Q75 | Compress video server-side? | |
 | Q76 | Where media stored? (S3 / local / Meta only) | |
 | Q77 | Backup if Meta bans app? | |
-| Q78 | `ecommerce-store-api` link — when and why? | |
+| Q78 | Optional catalog / storefront API link — when and why? | |
 
 ---
 

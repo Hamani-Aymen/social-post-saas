@@ -81,7 +81,7 @@ Instagram / WhatsApp / TikTok are **v1.0.1 / v1.0.2** — not v1.0. See platform
 | Ad boosting / publicisation proxy (DZD → Meta ads) | v2+                                       |
 | AI auto-reply, order extraction                    | Long-term vision                          |
 | Colis tracking + COD money dashboard               | v2+                                       |
-| Mini-store / catalog / delivery                    | `ecommerce-store-api` — v2+               |
+| Mini-store / catalog / delivery                    | Separate catalog API idea — v2+           |
 | Scheduled publish, BullMQ workers                  | v1.1 + Phase 3                            |
 | Billing, teams, analytics dashboard                | v2+                                       |
 | iOS, Flutter web                                   | After Android MVP stable                  |
@@ -111,11 +111,9 @@ No platform moves into v1.0 without updating this table.
 
 ---
 
-## Sister repo (future, not MVP)
+## Engineering reference (not a product dependency)
 
-| Repo                  | Path                         | Relationship                                 |
-| --------------------- | ---------------------------- | -------------------------------------------- |
-| `ecommerce-store-api` | `c:\dev\ecommerce-store-api` | Catalog, checkout, delivery — **out of MVP** |
+Hexagonal / DDD Nest patterns are studied from the public [ecommerce-store-api](https://github.com/raouf-b-dev/ecommerce-store-api) repository. That project is **not** packaged into this app and is **not** an integration partner for MVP. A future catalog/checkout product idea remains **out of MVP** (see out-of-scope table above).
 
 ---
 

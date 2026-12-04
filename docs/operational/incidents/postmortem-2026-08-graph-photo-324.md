@@ -8,7 +8,7 @@
 
 ## Summary
 
-Photo publish to Dellali 2 failed after Graph HTTP was moved onto undici `graphFetch`. Meta returned `(#324) Requires upload file` or OAuth “active access token” depending on token placement experiments. Restoring the July 22 multipart shape (`globalThis.fetch` + FormData/Blob + form `access_token`) restored `PUBLISHED`. A follow-up ships a scoped `GraphHttpClient` (ADR-012) so adapters cannot choose fetch/FormData ad hoc.
+Photo publish to a connected Facebook Page failed after Graph HTTP was moved onto undici `graphFetch`. Meta returned `(#324) Requires upload file` or OAuth “active access token” depending on token placement experiments. Restoring the July 22 multipart shape (`globalThis.fetch` + FormData/Blob + form `access_token`) restored `PUBLISHED`. A follow-up ships a scoped `GraphHttpClient` (ADR-012) so adapters cannot choose fetch/FormData ad hoc.
 
 ---
 
@@ -16,7 +16,7 @@ Photo publish to Dellali 2 failed after Graph HTTP was moved onto undici `graphF
 
 | When | Event |
 | --- | --- |
-| ~July 22 | Photo smoke OK on Dellali 2 (global fetch multipart) |
+| ~July 22 | Photo smoke OK (global fetch multipart) |
 | 2026-08-04 | Opaque `fetch failed` → surface `error.cause`; undici Agent for connect timeouts |
 | 2026-08-04–05 | Photo routed through undici multipart → `#324` / token flip-flop |
 | 2026-08-05 | OAuth callback raw fetch failed → `graphFetch`; reconnect OK |
@@ -29,13 +29,13 @@ Photo publish to Dellali 2 failed after Graph HTTP was moved onto undici `graphF
 
 - Sellers could not publish photos via Nest/Flutter while video could still publish.
 - Reconnect / “Publish already in progress” confused debugging.
-- Agent time lost on local-optima FormData/token variants instead of last-known-good diff.
+- Agent-assisted debugging spent time on FormData/token variants instead of last-known-good diff.
 
 ---
 
 ## Root cause
 
-**Client multipart encoding change**, not Dellali Page token or JWT. Undici `fetch` + DOM FormData/File for `/me/photos` did not present a file Meta accepts. Sweeping all Graph calls onto one undici helper without a photo wire regression test caused the break.
+**Client multipart encoding change**, not Page token or JWT. Undici `fetch` + DOM FormData/File for `/me/photos` did not present a file Meta accepts. Sweeping all Graph calls onto one undici helper without a photo wire regression test caused the break.
 
 ---
 
@@ -50,7 +50,7 @@ Symptom-driven patches (query vs form token, Blob vs File) before asking “what
 1. July 22 wire shape restored for photo.
 2. ADR-012: injectable `GraphHttpClient`, owned Agent, AbortSignal deadlines, photo-only `UND_ERR_CONNECT_TIMEOUT` retry, video fail-closed, shutdown in-flight tracking.
 3. Wire-level multipart contract tests + live smoke gate.
-4. Scale-out follow-up Jira (named To Do assignee) — not claimed done in this PR.
+4. Scale-out follow-up tracked separately — not claimed done in the Graph HTTP change.
 
 ---
 
@@ -59,12 +59,14 @@ Symptom-driven patches (query vs form token, Blob vs File) before asking “what
 - [x] Scoped GraphHttpClient (ADR-012)
 - [x] Postmortem + SPS-41 single-instance banner
 - [x] Wire contract tests + CONTRIBUTING smoke/waiver
-- [ ] Scale-out ticket: [SPS-68](https://hamaniaymen123.atlassian.net/browse/SPS-68) (assignee: Aymen Hamani, To Do) — S3, ownership, async publish, reconcile, cleanup
+- [ ] Scale-out ticket: [SPS-68](https://hamaniaymen123.atlassian.net/browse/SPS-68) — S3, ownership, async publish, reconcile, cleanup
 - [ ] Owner: live photo+video smoke or signed waiver on Graph HTTP PR
 
 ---
 
 ## References
 
-- [ADR-012](../adr/ADR-012-meta-graph-http-client.md)
-- [SPS-41 verification](./SPS-41-w1-1-video-verification.md) — single-instance bounded rollout
+- [ADR-012](../../adr/ADR-012-meta-graph-http-client.md)
+- [SPS-41 verification](../../ai/SPS-41-w1-1-video-verification.md) — single-instance bounded rollout
+
+This incident is also useful as AI-assisted engineering evidence: an agent-suggested transport change broke production-shaped behavior; recovery came from restoring a known-good wire format and locking it behind ADR-012 + tests. See [`docs/ai/AI_USAGE.md`](../../ai/AI_USAGE.md).

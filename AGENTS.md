@@ -185,7 +185,7 @@ Following this guide strictly is part of that responsibility.
 - App UI must support French, Arabic, and English; long-term vision includes Messenger hub, ad boosting, and colis/COD tracking.
 - Stashed LinkedIn integration spike is wrong product direction—discard on rewrite, do not reuse.
 - `frontend/` was never on the remote; Flutter exists only locally or in stash until a dedicated feature branch adds it.
-- Sister repos in `c:\dev` (`crm-api`, `ecommerce-store-api`, phi-api) are reference patterns; `ecommerce-store-api` is a future catalog/checkout partner, not MVP.
+- Public NestJS reference for hexagonal / DDD patterns: [ecommerce-store-api](https://github.com/raouf-b-dev/ecommerce-store-api) (engineering reference only — not a dependency or integration partner of this repo).
 - Active automation work: `feature/SPS-19-dev-automation-stack` (dev tooling, Cursor config, architecture gates).
 - Scope authority chain: `DISCOVERY_CHECKLIST.md` (readiness) → `SCOPE.md` (in/out) → `PRODUCT_DEFINITION.md` (vision).
 - Commit messages use `SPS-XX <type>(<scope>): <description>`; allowed types match [`commitlint.config.js`](../commitlint.config.js) at repo root (includes `build`, `ci`, `revert`).

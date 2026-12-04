@@ -62,6 +62,9 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
+          # Pin to project LTS matrix (see CHANGELOG SPS-76). Floating `stable`
+          # pulled 3.50.x and failed analyze on material.dart deprecation infos.
+          flutter-version: "3.47.1"
           channel: stable
           cache: true
 

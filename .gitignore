@@ -57,3 +57,7 @@ frontend/android/key.properties
 frontend/android/*.jks
 frontend/android/*.keystore
 
+# Cursor local MCP + machine state (keep rules/commands tracked)
+.cursor/mcp.json
+.cursor/hooks/state/
+

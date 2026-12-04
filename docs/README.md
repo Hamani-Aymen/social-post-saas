@@ -118,7 +118,7 @@
 | [`features/posts.md`](./features/posts.md)                         | Posts module: use cases, storage, scheduling flow |
 | [`features/auth.md`](./features/auth.md)                           | JWT auth: API + Flutter token flow                |
 | [`features/integrations.md`](./features/integrations.md)           | OAuth + sync multi-platform publish (v1.0 MVP)    |
-| [`learning/ecosystem-lessons.md`](./learning/ecosystem-lessons.md) | Lessons from sibling repos in `c:\dev\`           |
+| [`learning/ecosystem-lessons.md`](./learning/ecosystem-lessons.md) | Lessons from public Nest references               |
 
 ---
 
