@@ -56,7 +56,7 @@ Document breaking changes in `CHANGELOG.md` under **Changed** with migration not
 ## 4. Database migrations
 
 - Prisma migrations ship with the API version that requires them.
-- Never run production migrations from automation — see `AGENTS.md` and phi-api incident learnings.
+- Never run production migrations from automation — see `AGENTS.md` (human-only migrate/deploy).
 - A **MINOR** release may include migrations; document upgrade steps in CHANGELOG.
 
 ---

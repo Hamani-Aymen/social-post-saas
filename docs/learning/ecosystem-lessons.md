@@ -1,35 +1,37 @@
-# Ecosystem Lessons — Sibling Repos in `c:\dev\`
+# Ecosystem Lessons — External Nest Patterns
 
-> What to borrow from **phi-api**, **crm-api**, and **ecommerce-store-api** without breaking our learning phase gates.
+> Patterns borrowed from public and prior NestJS work without breaking our learning phase gates.
 
 ---
 
-## phi-api
+## Public reference: ecommerce-store-api
+
+[raouf-b-dev/ecommerce-store-api](https://github.com/raouf-b-dev/ecommerce-store-api) is a **public** NestJS modular-monolith used here as an **engineering reference** (not a package dependency and not an integration partner of this product).
+
+| Strength | Apply here | Phase |
+|----------|------------|-------|
+| `PRODUCT_ROADMAP` / `FEATURE_CATALOG` style | `docs/product/` | Now |
+| Hexagonal / DDD module boundaries | ADR-003, backend modules | v0.2 |
+| `Result` + structured errors (via prior Nest practice) | ADR-002 | v0.2 |
+| Governance Definition of Done | `docs/ai/GOVERNANCE.md` | Now |
+| Architecture tests | Consider after v1.0 | v1.1+ |
+| SAGA + idempotency ideas | Publish pipeline | Phase 3 / v1.1 |
+
+**Do not copy yet:** Full observability stack, BullMQ, Redis idempotency (Phase 3 gate).
+
+---
+
+## Prior Nest practice (unnamed)
+
+Useful habits from earlier Nest projects (kept generic on purpose):
 
 | Strength | Apply here | Phase |
 |----------|------------|-------|
 | ADRs + incident postmortems | `docs/adr/`, `docs/operational/incidents/` | Now |
-| Strict env validation docs | `backend` config module | v0.2 |
-| Multi-site deployment patterns | Reference only (single-tenant SaaS for now) | — |
-| Hard ban on agent deploy/migrate | Already in spirit; keep human-only git | Now |
+| Strict env validation | `backend` config module | v0.2 |
+| Hard ban on agent deploy/migrate | Human-only git commits/pushes | Now |
 
-**Do not copy:** Express + webpack layout; SAP-specific integration style.
-
----
-
-## crm-api / ecommerce-store-api
-
-| Strength | Apply here | Phase |
-|----------|------------|-------|
-| `PRODUCT_ROADMAP` / `FEATURE_CATALOG` | `docs/product/` | Now |
-| `primary-adapters` / `secondary-adapters` | ADR-003, backend modules | v0.2 |
-| `Result` + `AppError` | ADR-002 | v0.2 |
-| Cache decorator with DB fallback | Permission-style repos | Phase 3 |
-| Governance Definition of Done | `docs/ai/GOVERNANCE.md` | Now |
-| Architecture tests (`test:arch`) | Consider after v1.0 | v1.1+ |
-| SAGA + idempotency (ecommerce) | Publish pipeline | Phase 3 / v1.1 |
-
-**Do not copy yet:** Full observability stack, BullMQ, Redis idempotency (Phase 3 gate).
+**Do not copy:** Express + webpack layout; vendor-ERP-specific integration styles.
 
 ---
 
@@ -42,6 +44,5 @@
 ## Reading order (half day)
 
 1. Our [`PRODUCT_ROADMAP.md`](../product/PRODUCT_ROADMAP.md)
-2. ecommerce README “Review in 5 minutes”
-3. phi-api `docs/adr/ADR-009`
-4. crm `RedisPermissionRepository` (cache fallback pattern)
+2. [ecommerce-store-api README](https://github.com/raouf-b-dev/ecommerce-store-api) (“what this is” + limits)
+3. Our ADRs 002–003 and [`docs/ai/GOVERNANCE.md`](../ai/GOVERNANCE.md)

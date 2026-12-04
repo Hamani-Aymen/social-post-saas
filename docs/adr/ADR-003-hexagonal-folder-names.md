@@ -8,7 +8,7 @@
 
 ## Context
 
-Modules used `presentation/` and `infrastructure/`, which is common in NestJS tutorials but does not spell out the dependency direction as clearly as hexagonal terminology used in crm-api and ecommerce-store-api.
+Modules used `presentation/` and `infrastructure/`, which is common in NestJS tutorials but does not spell out the dependency direction as clearly as hexagonal terminology used in public Nest modular monoliths such as [ecommerce-store-api](https://github.com/raouf-b-dev/ecommerce-store-api).
 
 With only three bounded contexts (`auth`, `users`, `posts`), renaming now is low cost; delaying until `integrations/` and Flutter v1 would multiply churn.
 
@@ -27,13 +27,13 @@ Do **not** introduce a `core/` parent folder yet; keep flat `domain/` and `appli
 ## Rationale
 
 - Incoming drivers (HTTP) vs outgoing adapters (DB, APIs) are obvious to new contributors.
-- Matches sibling repos and [`docs/reference/backend-nestjs.md`](../reference/backend-nestjs.md).
+- Matches [ecommerce-store-api](https://github.com/raouf-b-dev/ecommerce-store-api) hexagonal docs and [`docs/reference/backend-nestjs.md`](../reference/backend-nestjs.md).
 
 ## Consequences
 
-- **Positive**: Consistent with ecosystem; easier onboarding.
+- **Positive**: Consistent with public Nest hexagonal practice; easier onboarding.
 - **Negative**: One-time import path updates across modules and tests.
 
 ## References
 
-- ecommerce-store-api `docs/architecture/DDD-HEXAGONAL.md`
+- [ecommerce-store-api](https://github.com/raouf-b-dev/ecommerce-store-api) architecture docs (hexagonal / DDD)

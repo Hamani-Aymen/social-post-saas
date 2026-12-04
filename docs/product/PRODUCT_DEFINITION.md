@@ -25,7 +25,7 @@ Algerian e-commerce merchants sell through **Facebook, Instagram, WhatsApp, Vibe
 ### Medium term
 
 - Unified inbox for comments/DMs on connected channels.
-- Optional tie-in with [`ecommerce-store-api`](../../../ecommerce-store-api) for product pages, COD, and delivery info (reduce chat back-and-forth).
+- Optional later catalog / storefront API for product pages, COD, and delivery info (reduce chat back-and-forth) — product idea only, not wired.
 
 ### Long term
 
@@ -72,7 +72,7 @@ Page (per product family) → post (video / multi-photo) → sponsor/boost
 | "I filmed one video; put it on FB, IG, and TikTok without opening three apps" | v1.0.1+ |
 | "I want all customer messages in one place" | No (v1.2+) |
 | "I want to boost my post but I have no Visa/USDT setup" | No (v2+) |
-| "Buyers ask the same questions; I want a simple product page" | No (`ecommerce-store-api` later) |
+| "Buyers ask the same questions; I want a simple product page" | No (catalog API later) |
 
 ---
 
@@ -129,7 +129,7 @@ PostPlanify, Postmixr — multi-platform scheduling and format adaptation. Usefu
 | A2 | + TikTok | v1.0.2 |
 | B | Post + unified inbox | v1.2+ |
 | C | Ads proxy (DZD/USDT → Meta boost) | v2+ |
-| D | Store lite + delivery info | Partner `ecommerce-store-api` later |
+| D | Store lite + delivery info | Optional catalog API later |
 
 **Rationale:** Smallest provable slice; Facebook is most used in Algeria per owner; one OAuth family (Meta) before TikTok; inbox and ads require more APIs and ops.
 
@@ -152,13 +152,9 @@ PostPlanify, Postmixr — multi-platform scheduling and format adaptation. Usefu
 
 ---
 
-## 11. Sister repo integration (future)
+## 11. Catalog / checkout (future product idea)
 
-| Repo | Path | Role |
-|------|------|------|
-| `ecommerce-store-api` | `c:\dev\ecommerce-store-api` | Enterprise e-commerce API (DDD, checkout, Redis, BullMQ). **Not in MVP.** Future: product catalog + order context for social posts or linked store URLs. |
-
-No API coupling in MVP. Document integration intent only.
+A later product version may link social posts to a catalog or storefront API. **Not in MVP.** No API coupling today. Engineering patterns for modular Nest backends are studied from the public [ecommerce-store-api](https://github.com/raouf-b-dev/ecommerce-store-api) reference (not a dependency of this repo).
 
 ---
 

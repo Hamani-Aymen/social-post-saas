@@ -82,14 +82,14 @@ Use this section to capture ideas without committing to a version. Move rows to 
 | ----------------------------------------- | ---------------------------------------------- | ---------- | ------------------------------------------- |
 | Colis + COD money dashboard               | Sellers lose track of colis/payments at volume | High       | Yalidine/ZR integration; owner Sétif pain   |
 | Ad boosting proxy (DZD/USDT → Meta ads)   | High demand in Algeria                         | High       | Legal/ops; Volz-style bridge                |
-| `ecommerce-store-api` integration         | Catalog + orders + delivery                    | High       | Sister repo at `c:\dev\ecommerce-store-api` |
+| Catalog / checkout API link (future)      | Catalog + orders + delivery                    | High       | Product idea only; not wired               |
 | Teams / workspaces                        | B2B SaaS revenue                               | High       | Multi-tenant data model                     |
 | AI caption / auto-reply                   | Differentiation                                | Medium     | Owner: not MVP                              |
 | Analytics dashboard (impressions, clicks) | Retention                                      | High       | Platform APIs                               |
 | Billing / subscription                    | Monetization                                   | High       | After validation                            |
 | Flutter iOS                               | Market reach                                   | Medium     | After Android stable                        |
 | Content calendar view                     | UX                                             | Medium     | App + API                                   |
-| Compliance / audit log                    | Enterprise                                     | Medium     | phi-api audit patterns                      |
+| Compliance / audit log                    | Enterprise                                     | Medium     | Prior Nest audit-log patterns               |
 
 ---
 

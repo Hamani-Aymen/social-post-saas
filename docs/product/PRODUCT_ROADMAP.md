@@ -121,7 +121,7 @@ This document is the **product track**: what we ship in each version so API and 
 - Multi-page switcher UI (schema ready; UI in v1.0.1)
 - Ad boosting / publicisation proxy
 - AI features / order-state machine
-- `ecommerce-store-api` integration
+- Catalog / checkout API integration (future product idea)
 - BullMQ / scheduled publish (Phase 3 → v1.1)
 - Billing, teams, analytics dashboard
 - LinkedIn
@@ -140,7 +140,7 @@ This document is the **product track**: what we ship in each version so API and 
 | v1.1    | Schedule post for later (background worker)             | Phase 3, [`background-jobs-roadmap.md`](../roadmaps/background-jobs-roadmap.md) |
 | v1.2    | Expanded messaging channels; richer conversation tags   | WhatsApp / IG DM patterns from ADR-010                                          |
 | v1.3    | Media format adaptation (resize/transcode per platform) | Storage + processing decision                                                   |
-| v2.0    | Ad boosting proxy; `ecommerce-store-api` link; billing  | Product + legal review                                                          |
+| v2.0    | Ad boosting proxy; optional catalog API link; billing   | Product + legal review                                                          |
 
 Details in [`FEATURE_CATALOG.md`](./FEATURE_CATALOG.md).
 

@@ -2,7 +2,7 @@
   "name": "social-post-saas-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "NestJS backend for social-post-saas (posts scheduling, workers, Redis, PostgreSQL).",
+  "description": "NestJS backend for social-post-saas (auth, posts, Facebook/Messenger integrations, PostgreSQL).",
   "scripts": {
     "start": "node dist/main.js",
     "start:dev": "nest start --watch",
