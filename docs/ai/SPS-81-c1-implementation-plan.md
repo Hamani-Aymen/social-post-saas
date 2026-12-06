@@ -24,9 +24,13 @@
 - Trigger: reject `occupies_slot` false→true (no re-occupy).
 - FKs to `Post`/`User`: **`onDelete: Restrict`**; hard-delete of post/user with boosts refused (soft-delete/archive later).
 - **`ENDED` free:** delivery `ENDED` frees only via `system_reconcile` audit + `freedByAuditId` (ADR amend); integration test row required.
+- **`progressAt`:** stale clock column; CAS-before-Meta bumps it (not `@updatedAt`).
+- Money CHECKs in SQL: positive daily/duration, lifetime = daily × days, currency string length = 3 (shape only; allow-list stays in domain/config).
 - **Never `prisma db push`** on this schema — it would drop raw CHECKs/triggers/partial indexes. Integration DB = `prisma migrate deploy` only.
-- **Test as `sps_runtime` role** (migration-created app role), not the migrate superuser — so GRANT gaps cannot hide behind admin privileges.
-- **Test first:** Postgres integration for each invariant, including: free without proof; free with foreign boost’s audit id; re-occupy flip; parent delete with boost history; ENDED free with audit; audit-then-update order.
+- **Role:** migration does not create `sps_runtime` or set a password; harness/ops create the role, then GRANTs apply if present. Not a full Nest `DATABASE_URL` role yet.
+- **Test as `sps_runtime`:** harness creates role first; admin separately proves append-only trigger.
+- **Test DB guard:** localhost + name contains `test`, or `SPS_INTEGRATION_ALLOW_DEV_DB=1` (TRUNCATE of all boost tables acknowledged).
+- **Test first:** Postgres integration for each invariant, including: free without proof; free with foreign boost’s audit id; re-occupy flip; parent delete with boost history; ENDED free with audit; audit-then-update order; constraint-name asserts + positive controls.
 
 ## Slice 2 — Pure domain
 
