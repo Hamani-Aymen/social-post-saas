@@ -102,8 +102,12 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). This portfolio repository is not accep
 
 See [`SECURITY.md`](SECURITY.md). Never commit `backend/.env` or Meta tokens.
 
-## License
+## License and reuse
 
-This repository is public for portfolio and recruiter review. No license is granted to reuse its original code, including copying, modifying, or distributing it. Third-party components and assets remain subject to their own licenses. For permission to reuse original project code, contact [Hamani Aymen](https://github.com/Hamani-Aymen).
+This project is published publicly for portfolio, educational inspection, and engineering review. Its original code is not offered under an open-source license. All rights are reserved unless explicit permission is granted.
 
-Removing the MIT license from the current version does not retroactively revoke rights granted under previously published MIT-licensed versions.
+GitHub's [Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users) permit users to view and fork public repositories through GitHub. These platform permissions do not grant a general right to reuse, modify, redistribute, or incorporate the original code into other projects beyond the rights allowed by those terms.
+
+Third-party components, dependencies, and assets remain subject to their respective licenses. For permission to reuse original project code, contact [Hamani Aymen](https://github.com/Hamani-Aymen).
+
+Removing the MIT license from the current version does not revoke rights already granted to recipients of earlier MIT-licensed versions.
