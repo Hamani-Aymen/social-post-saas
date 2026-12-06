@@ -16,7 +16,7 @@ AI-assisted workflow (honest disclosure): [`docs/ai/AI_USAGE.md`](docs/ai/AI_USA
 
 ### External contributors
 
-Maintainers use Jira keys (`feature/SPS-19-short-description`, PR titles with `SPS-19`). If you do not have Jira access, use `feature/short-description` and still fill the PR template and pass CI.
+This repository is public for portfolio and recruiter review, not external code contributions. No license is granted to reuse its original code. Contact [Hamani Aymen](https://github.com/Hamani-Aymen) to discuss permission.
 
 ---
 
