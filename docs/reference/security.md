@@ -1,10 +1,8 @@
 # Security — Rules & Conventions
 
-> **Trio nav**: You are in `reference/` (rules).
-> For CI/CD trust proxy configuration → [`operational/ci-cd-architecture.md`](../operational/ci-cd-architecture.md)
+**Trio nav:** You are in `reference/` (rules). For CI/CD trust proxy configuration, see [`operational/ci-cd-architecture.md`](../operational/ci-cd-architecture.md).
 
-> [!NOTE]
-> **Learning sources**: [OWASP Top 10](https://owasp.org/www-project-top-ten/) · [JWT Best Practices RFC 8725](https://datatracker.ietf.org/doc/html/rfc8725) · [NestJS Security](https://docs.nestjs.com/security/helmet)
+**Learning sources:** [OWASP Top 10](https://owasp.org/www-project-top-ten/) · [JWT Best Practices RFC 8725](https://datatracker.ietf.org/doc/html/rfc8725) · [NestJS Security](https://docs.nestjs.com/security/helmet)
 
 > [!IMPORTANT]
 > **Phase gate for Redis rate limiting**: Per-user Redis-backed rate limiting is Phase 3. Phase 2 uses in-memory per-IP rate limiting on auth routes only.
@@ -131,8 +129,9 @@ Consider:
   - HTTPS in production environments.
 
 ### 7.1 Process-Level & Graceful Shutdown
+
 - **Graceful Shutdown**: Intercept `SIGTERM` and `SIGINT` to safely close the HTTP server and database connection pools before exiting.
-- **Crash Guards**: Log `uncaughtException` as `ERROR` and exit gracefully. Log `unhandledRejection` but do not exit blindly unless the state is unrecoverable. 
+- **Crash Guards**: Log `uncaughtException` as `ERROR` and exit gracefully. Log `unhandledRejection` but do not exit blindly unless the state is unrecoverable.
 
 Document any deviations from secure defaults and why they are necessary.
 
@@ -153,3 +152,14 @@ All new integration code should be audited for:
 - Error handling (e.g., timeouts, retries, circuit breakers).
 - Proper validation of responses.
 
+---
+
+## 9. GitHub repository security
+
+For this public repository, maintainers keep these GitHub controls enabled:
+
+- Secret scanning and push protection.
+- Dependabot vulnerability alerts and security updates.
+- Private vulnerability reporting; reporters should use the repository **Security** tab, not public issues or discussions (see [`SECURITY.md`](../../SECURITY.md)).
+
+Dependabot security-update pull requests require normal human review and CI before merge; do not enable automatic merging without a separate decision.
