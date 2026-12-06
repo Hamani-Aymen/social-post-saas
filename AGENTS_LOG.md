@@ -6,6 +6,68 @@ This log tracks interactions between users and AI agents (assistants) to maintai
 
 ---
 
+## Session: 2026-12-06 — SPS-81 backend verification
+
+### Goal
+
+Resolve the Prettier failure reported while preparing the SPS-81 branch backup.
+
+### Done
+
+- Formatted `backend/test/integration/post-boost-db-invariants.integration-spec.ts` with the backend Prettier configuration.
+- `npm run verify:backend` passed: formatting, lint, type-check, architecture, circular-dependency checks, and 26 unit-test suites / 148 tests.
+- The database integration suite was not rerun in this session; the latest prior evidence remains 19/19 in the 2026-10-04 Slice 1.1 entry below.
+- No Git staging, commit, push, or branch changes were made.
+
+### Next
+
+- Human developer to review/stage/commit and push the SPS-81 branch as a backup, without opening a PR.
+
+---
+
+## Session: 2026-10-04 — SPS-81 Slice 1.1 harness hardening
+
+### Goal
+
+Absorb ChatGPT + Claude Slice 1 review before Slice 2.
+
+### Done
+
+- Removed `CREATE ROLE` / password from product migration; conditional GRANTs if `sps_runtime` exists
+- Test harness creates role (env password via `quote_literal`), DB safety guard, honest TRUNCATE + opt-in, SQLSTATE/constraint asserts, admin append-only trigger proof, positive controls, money CHECKs, `progressAt` stale clock (ADR)
+- Currency DB CHECK = length-3 shape only (allow-list remains domain/config)
+- Evidence: **19/19 PASS** on throwaway `social_post_test` via `DATABASE_URL_TEST` (no `migrate reset` of `social_post`)
+
+### Next
+
+- Slice 2: money pure logic, delivery map, CAS/`progressAt` repository method
+- Optional later: Option B to resync edited migration on `social_post` without full reset
+- Human: commit Slice 1+1.1 backend separately from docs; revoke Explorer ads token before G7a
+
+---
+
+## Session: 2026-10-04 — SPS-81 Slice 1 (DB guards)
+
+### Goal
+
+Owner: **Slice 1** after docs freeze + ENDED ADR conflict fix.
+
+### Done
+
+- ADR-014: every non-`FAILED` free (incl. delivery `ENDED`) writes `system_reconcile` audit + `freedByAuditId` same txn
+- Prisma: `MetaAdAccount`, `PostBoost`, `PostBoostResolutionAudit`, `BoostIdempotencyKey` with explicit `@map` snake_case
+- Migration `20261004150000_sps81_c1_post_boost_guards`: partial uniques, CHECKs, composite free-proof FK, no-reoccupy + append-only triggers (role password removed in 1.1)
+- Integration: harness + invariants as `sps_runtime` on throwaway `DATABASE_URL_TEST` (`RUN_DB_INTEGRATION=1`)
+- **Never `prisma db push`** for this schema (documented in testing.md + schema comment)
+
+### Next
+
+- Slice 1.1 hardening then Slice 2
+- Human: revoke Explorer ads token (`R-PROBE-TOKEN`) before G7a
+- CREATE stays off until G7
+
+---
+
 ## Session: 2026-10-04 — SPS-81 G3 Accept
 
 ### Goal
