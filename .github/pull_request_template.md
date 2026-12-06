@@ -1,3 +1,5 @@
+<!-- Maintainer PR template. This repository is not accepting external code contributions. -->
+
 ## Related Ticket(s)
 
 Resolves [SPS-XXX](https://hamaniaymen123.atlassian.net/browse/SPS-XXX)
