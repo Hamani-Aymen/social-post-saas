@@ -61,11 +61,24 @@ Test types:
 > Stop: `npm run db:down`.
 > If the database isn't running, Prisma will fail with `P1001`. If you see `Cannot read properties of undefined (reading 'user')`, this is typically a Prisma DI initialization issue — ensure all NestJS decorators are properly imported from `@nestjs/common`.
 
+**SPS-81 PostBoost DB invariants (Slice 1 / 1.1):**
+
+- Path: `backend/test/integration/post-boost-db-invariants.integration-spec.ts`
+- Build DB with **`npx prisma migrate deploy` only** — never `prisma db push` (raw CHECKs/triggers/partial indexes would be dropped).
+- Prefer `DATABASE_URL_TEST` (setup derives `…/social_post_test` when unset). Host must be `localhost` / `127.0.0.1`. DB name must contain `test`, **or** set `SPS_INTEGRATION_ALLOW_DEV_DB=1`.
+- Create throwaway DB once: `node scripts/ensure-integration-db.js`.
+- Harness creates `sps_runtime` with `SPS_RUNTIME_PASSWORD` (local default) **before** migrate; migration only GRANTs if the role exists (no password in migration SQL). `migrate deploy` uses `DATABASE_URL_TEST`.
+- Run (PowerShell): `node scripts/ensure-integration-db.js; $env:RUN_DB_INTEGRATION='1'; npm run test:integration:db`
+- Without `RUN_DB_INTEGRATION=1` the suite is skipped (so `validate:all` unit Jest stays DB-free).
+- Assertions connect as **`sps_runtime`**; admin proves append-only **trigger** independently of GRANT.
+- Evidence target: full Slice 1.1 suite (**19** tests) with constraint-name / SQLSTATE asserts — not the old 15/15 figure.
+
 Structure:
 
 - Either:
   - Place unit/integration tests next to source files inside `__tests__` directories (e.g., `__tests__/posts.service.spec.ts`).
   - Keep E2E tests at the project root under `backend/test/e2e/`.
+  - Keep Postgres invariant / migrate-deploy integration specs under `backend/test/integration/`.
 
 **Test Naming Rules**:
 Follow Arrange-Act-Assert and use descriptive descriptions:

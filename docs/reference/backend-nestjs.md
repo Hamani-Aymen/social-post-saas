@@ -117,6 +117,7 @@ Too low level for this phase. Raw SQL is faster to execute but removes the type-
 **Guidelines (Prisma-specific):**
 
 - Use `prisma migrate dev` (never edit migration files manually unless you really know why).
+- **SPS-81 / ADR-014 exception:** boost tables ship raw CHECKs, partial uniques, and triggers in SQL. **Never `prisma db push`** on this schema — it drops those guards. Apply with `prisma migrate deploy` (or `migrate dev` when authoring). Integration tests must use migrate, not push.
 - Keep domain logic out of Prisma models — a Prisma model is a DB record, not a domain entity. Map it to a domain class in your repository implementation.
 - Prefer repository or data-access classes that:
   - Encapsulate Prisma queries.
