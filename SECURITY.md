@@ -11,7 +11,7 @@
 
 **Do not open a public GitHub issue for security vulnerabilities.**
 
-Prefer GitHub **Private vulnerability reporting** on this repository (Settings → Code security → Private vulnerability reporting). Enable that setting after the repo is public so reports have a private channel.
+Use GitHub **Private vulnerability reporting** from the repository's **Security** tab → **Report a vulnerability**. Do not disclose vulnerabilities in public issues or discussions. If private reporting is unavailable to you, contact [Hamani Aymen](https://github.com/Hamani-Aymen) before sharing technical details publicly.
 
 Include:
 

@@ -1,13 +1,12 @@
-# social-post-saas (Dellali)
+# Dellali — Facebook publishing and Messenger for Algerian sellers
 
-NestJS + Flutter app for **Algerian e-commerce sellers**: publish to a **Facebook Page** and handle Messenger inbox from one Android app.
+An Android-first portfolio prototype for **Algerian e-commerce sellers**: publish photo or video posts to a **Facebook Page** and handle Messenger conversations from one app.
+
+**Status:** Working prototype, not a hosted service. Meta production access requires App Review beyond the development/tester path.
 
 **Stack:** NestJS · TypeScript · Prisma · PostgreSQL · Flutter (Bloc) · Meta Graph API
 
-<p>
-  <a href="https://github.com/Hamani-Aymen/social-post-saas/actions/workflows/pr-checks.yml"><img src="https://github.com/Hamani-Aymen/social-post-saas/actions/workflows/pr-checks.yml/badge.svg" alt="PR Checks"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License"></a>
-</p>
+[![PR Checks](https://github.com/Hamani-Aymen/social-post-saas/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/Hamani-Aymen/social-post-saas/actions/workflows/pr-checks.yml)
 
 **Scope:** [`docs/product/SCOPE.md`](docs/product/SCOPE.md) · **Roadmap:** [`docs/product/PRODUCT_ROADMAP.md`](docs/product/PRODUCT_ROADMAP.md)
 
@@ -97,7 +96,7 @@ Details: [`docs/ai/AI_USAGE.md`](docs/ai/AI_USAGE.md) · [`AGENTS.md`](AGENTS.md
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). Maintainers use Jira `SPS-XX` branches; external contributors may use `feature/short-description` and must still pass PR checks.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). This portfolio repository is not accepting external code contributions.
 
 ## Security
 
@@ -105,4 +104,6 @@ See [`SECURITY.md`](SECURITY.md). Never commit `backend/.env` or Meta tokens.
 
 ## License
 
-[MIT](LICENSE) © Hamani Aymen
+This repository is public for portfolio and recruiter review. No license is granted to reuse its original code, including copying, modifying, or distributing it. Third-party components and assets remain subject to their own licenses. For permission to reuse original project code, contact [Hamani Aymen](https://github.com/Hamani-Aymen).
+
+Removing the MIT license from the current version does not retroactively revoke rights granted under previously published MIT-licensed versions.
