@@ -17,6 +17,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test:integration:db": "jest --config ./test/jest-integration.json --forceExit",
     "openapi:export": "ts-node -r tsconfig-paths/register -P tsconfig.json scripts/export-openapi.ts",
     "db:generate": "prisma generate",
     "db:migrate:status": "prisma migrate status",
