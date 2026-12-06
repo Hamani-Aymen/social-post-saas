@@ -8,6 +8,31 @@ Public note: entries are engineering evidence of plan → implement → review w
 
 ---
 
+## Session: 2026-12-06 — SPS-85 public portfolio readiness
+
+### Goal
+
+Present the public repository accurately for portfolio and recruiter review while avoiding an unintended reuse grant.
+
+### Done
+
+- Removed the root MIT `LICENSE` file and README MIT badge/claim.
+- Reframed README around the Dellali prototype, clarified status, no-reuse terms, and historical MIT rights; converted the CI badge to Markdown.
+- Aligned README, CONTRIBUTING, and the PR template with the no-external-contributions policy; updated SECURITY reporting guidance.
+- Documented GitHub repository-level security controls in [`docs/reference/security.md`](docs/reference/security.md); corrected a legacy Markdown emphasis style issue in this log.
+- Added GitHub About description/topics; enabled private vulnerability reporting, Dependabot alerts/security updates, secret scanning, and push protection.
+- Updated the changelog; no product scope, application code, or repository visibility changes.
+- Noted that removal does not retroactively revoke rights granted under previously published MIT-licensed versions; Git history remains intact.
+
+### Verify
+
+- `git diff --check` — passed.
+- `npx markdownlint-cli2 --no-globs README.md CONTRIBUTING.md SECURITY.md CHANGELOG.md AGENTS_LOG.md docs/reference/security.md .github/pull_request_template.md` — passed (7 files).
+- Confirmed the feature branch has no MIT badge/link, the root `LICENSE` file is absent, and root/backend package manifests declare no project license.
+- GitHub API confirms the About description/topics and private vulnerability reporting, Dependabot alerts/security updates, secret scanning, and push protection are enabled. The API still reports `MIT License` from the unchanged default branch (`main`); it will reflect this branch's removal only after the change is reviewed and merged.
+
+---
+
 ## Session: 2026-12-04 — Gate 6 + public tip close-out
 
 ### Goal
@@ -1174,7 +1199,7 @@ Implemented full v0.2 path on `feature/SPS-9-apk-demo-auth-posts-crud-end-to-end
 
 ### Key Context for Future Agents
 
-- **Register flow**: `RegisterUseCase` chains register → login; partial failure → _"Account created — please log in"_
+- **Register flow**: `RegisterUseCase` chains register → login; partial failure → *"Account created — please log in"*
 - **Cold launch**: `await setupServiceLocator()` resolves session via `/auth/me` before `runApp`; offline = clear token (v0.2 accepted limitation)
 - **api_client**: hand-maintained until Java or build_runner codegen works; keep in sync with `openapi.json`
 - **APK exit criteria**: implementation done; owner runs manual script in verification doc

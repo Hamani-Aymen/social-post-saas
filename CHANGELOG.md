@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Public readiness:** MIT [`LICENSE`](LICENSE), [`SECURITY.md`](SECURITY.md), hiring-oriented [`README.md`](README.md), [`docs/ai/AI_USAGE.md`](docs/ai/AI_USAGE.md) (honest AI-assisted workflow). Graph photo postmortem moved to [`docs/operational/incidents/postmortem-2026-08-graph-photo-324.md`](docs/operational/incidents/postmortem-2026-08-graph-photo-324.md).
+- **Public readiness:** [`SECURITY.md`](SECURITY.md), hiring-oriented [`README.md`](README.md), [`docs/ai/AI_USAGE.md`](docs/ai/AI_USAGE.md) (honest AI-assisted workflow). Graph photo postmortem moved to [`docs/operational/incidents/postmortem-2026-08-graph-photo-324.md`](docs/operational/incidents/postmortem-2026-08-graph-photo-324.md).
 - **Auth session (disposition A):** Documented runtime **401 → force-logout** target ([SPS-77](https://hamaniaymen123.atlassian.net/browse/SPS-77)); access/refresh tokens deferred to [SPS-78](https://hamaniaymen123.atlassian.net/browse/SPS-78). See [`docs/features/auth.md`](docs/features/auth.md) § Session expiry / 401. No client code in this note — implement on SPS-77.
 - **Integrations:** Track Disconnect Facebook Login (clear `FacebookAuth` + Graph revoke + cascade Pages) as [SPS-79](https://hamaniaymen123.atlassian.net/browse/SPS-79) — ticket/docs only; not implemented yet.
 - **Video publish:** [SPS-80](https://hamaniaymen123.atlassian.net/browse/SPS-80) rewritten — reliable feed `post_id` (retry + Page fallback), move upload budgets to env, phase-specific Flutter UX (no “maybe published” primary copy).
@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **SPS-85 public profile:** Clarified portfolio-prototype status, no-reuse terms, and historical MIT rights in README; aligned CONTRIBUTING, the PR template, and SECURITY reporting guidance. Added GitHub About description/topics and enabled private vulnerability reporting, Dependabot alerts/security updates, secret scanning, and push protection. Public visibility and Git history remain unchanged.
 - **Public tip:** Repo is public; GitHub default branch is `main` (Gate 6 promote). README Known gaps no longer claims `main` lags `develop`. Historical `phi-api` / `crm-api` doc nicknames retained in old commits by owner choice (tip already scrubbed).
 - **Public hygiene:** Android cleartext + LAN defaults are debug-only; release APK requires HTTPS `API_BASE_URL`. Facebook adapter fixture uses synthetic Page id/name. Scrubbed employer-adjacent sibling project names from docs; kept public [ecommerce-store-api](https://github.com/raouf-b-dev/ecommerce-store-api) engineering credit. Cursor `mcp.json` and hooks state no longer tracked.
 - **SPS-41 / Graph:** After video poll `ready`, `platformPostId` is Meta feed `post_id` (fail closed if missing — never Graph video id). `ftyp` detection accepts allowlisted compatible brands. Env: strict digit `APP_PORT`; canonical `VIDEO_PUBLISH_ENABLED`; `FACEBOOK_ADAPTER` trim/lowercase; dotenv preload **main.ts only**.
