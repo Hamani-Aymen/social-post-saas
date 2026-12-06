@@ -21,9 +21,12 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  posts         Post[]
-  pages         Page[]
-  facebookAuth  FacebookAuth?
+  posts            Post[]
+  pages            Page[]
+  facebookAuth     FacebookAuth?
+  metaAdAccounts   MetaAdAccount[]
+  postBoosts       PostBoost[]
+  boostIdempotency BoostIdempotencyKey[]
 }
 
 // ---------------------------------------------------------------------------
@@ -80,8 +83,9 @@ model Post {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  targets PostTarget[]
-  media   PostMedia[]
+  targets    PostTarget[]
+  media      PostMedia[]
+  postBoosts PostBoost[]
 
   @@index([userId, createdAt(sort: Desc)])
 }
@@ -188,4 +192,137 @@ model Message {
 enum MessageDirection {
   IN
   OUT
+}
+
+// ---------------------------------------------------------------------------
+// SPS-81 C1 — Meta Marketing seller-billed boost (ADR-014)
+// Raw CHECKs / partial uniques / triggers live in the SQL migration.
+// NEVER run `prisma db push` — it drops those guards. Use migrate deploy only.
+// ---------------------------------------------------------------------------
+
+enum PostBoostProvisioningStatus {
+  PENDING
+  CREATING
+  SUCCEEDED
+  FAILED
+  UNKNOWN
+  CLEANUP_REQUIRED
+}
+
+enum PostBoostDeliveryStatus {
+  NONE
+  UNKNOWN
+  IN_REVIEW
+  ACTIVE
+  PAUSED
+  REJECTED
+  ENDED
+  WITH_ISSUES
+  CAMPAIGN_PAUSED
+  ADSET_PAUSED
+  ARCHIVED
+  DELETED
+  UNMAPPED
+}
+
+enum PostBoostAuditResolvedBy {
+  system_reconcile
+  human_runbook
+}
+
+model MetaAdAccount {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  metaAdAccountId String   @map("meta_ad_account_id")
+  name            String?
+  currency        String
+  isSelected      Boolean  @default(false) @map("is_selected")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  boosts PostBoost[]
+
+  @@unique([userId, metaAdAccountId])
+  @@index([userId])
+  @@map("meta_ad_accounts")
+}
+
+model PostBoost {
+  id              String @id @default(uuid())
+  userId          String @map("user_id")
+  user            User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  postId          String @map("post_id")
+  post            Post   @relation(fields: [postId], references: [id], onDelete: Restrict)
+  metaAdAccountId String @map("meta_ad_account_id")
+  metaAdAccount   MetaAdAccount @relation(fields: [metaAdAccountId], references: [id], onDelete: Restrict)
+
+  provisioningStatus PostBoostProvisioningStatus @map("provisioning_status")
+  deliveryStatus     PostBoostDeliveryStatus     @default(NONE) @map("delivery_status")
+  occupiesSlot       Boolean                     @map("occupies_slot")
+
+  // Composite free-proof FK: (freed_by_audit_id, id) → audit (id, post_boost_id).
+  freedByAuditId String?                   @map("freed_by_audit_id")
+  freedByAudit   PostBoostResolutionAudit? @relation("PostBoostFreedByAudit", fields: [freedByAuditId, id], references: [id, postBoostId], onDelete: Restrict)
+
+  dailySpendTargetMinor   BigInt @map("daily_spend_target_minor")
+  durationDays            Int    @map("duration_days")
+  lifetimeBudgetMinor     BigInt @map("lifetime_budget_minor")
+  accountCurrencyAtCreate String @map("account_currency_at_create")
+  contractVersion         Int    @map("contract_version")
+  requestFingerprint      String @map("request_fingerprint")
+
+  promotionObjectId     String @map("promotion_object_id")
+  promotionObjectSource String @map("promotion_object_source")
+
+  metaCampaignId   String? @map("meta_campaign_id")
+  metaAdSetId      String? @map("meta_ad_set_id")
+  metaAdCreativeId String? @map("meta_ad_creative_id")
+  metaAdId         String? @map("meta_ad_id")
+
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  // In-flight clock for stale→UNKNOWN; bumped only by CAS-before-Meta (not @updatedAt).
+  progressAt DateTime @map("progress_at")
+
+  audits      PostBoostResolutionAudit[] @relation("PostBoostAudits")
+  idempotency BoostIdempotencyKey?
+
+  @@unique([freedByAuditId, id])
+  @@index([userId])
+  @@index([postId])
+  @@map("post_boosts")
+}
+
+model PostBoostResolutionAudit {
+  id                    String                   @id @default(uuid())
+  postBoostId           String                   @map("post_boost_id")
+  postBoost             PostBoost                @relation("PostBoostAudits", fields: [postBoostId], references: [id], onDelete: Restrict)
+  resolvedBy            PostBoostAuditResolvedBy @map("resolved_by")
+  resolutionEvidenceRef String                   @map("resolution_evidence_ref")
+  createdAt             DateTime                 @default(now()) @map("created_at")
+
+  freesBoost PostBoost? @relation("PostBoostFreedByAudit")
+
+  @@unique([id, postBoostId])
+  @@index([postBoostId])
+  @@map("post_boost_resolution_audits")
+}
+
+/// Idempotency scope: (userId, postId, key) per ADR-014.
+model BoostIdempotencyKey {
+  id                 String    @id @default(uuid())
+  userId             String    @map("user_id")
+  user               User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  postId             String    @map("post_id")
+  key                String
+  requestFingerprint String    @map("request_fingerprint")
+  postBoostId        String?   @unique @map("post_boost_id")
+  postBoost          PostBoost? @relation(fields: [postBoostId], references: [id], onDelete: Restrict)
+  createdAt          DateTime  @default(now()) @map("created_at")
+  expiresAt          DateTime  @map("expires_at")
+
+  @@unique([userId, postId, key])
+  @@index([userId, postId])
+  @@map("boost_idempotency_keys")
 }
